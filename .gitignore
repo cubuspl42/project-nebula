@@ -115,14 +115,13 @@ fabric.properties
 hs_err_pid*
 replay_pid*
 
+.kotlin/
+
 ### macOS ###
 # General
 .DS_Store
 .AppleDouble
 .LSOverride
-
-# Icon must end with two \r
-Icon
 
 # Thumbnails
 ._*
