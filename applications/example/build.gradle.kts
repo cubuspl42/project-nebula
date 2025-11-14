@@ -1,3 +1,6 @@
+import dev.toolkt.gradlePlugins.kotlinExtra.ExperimentalLanguageFeature
+import dev.toolkt.gradlePlugins.kotlinExtra.experimentalLanguageFeatures
+
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
 }
@@ -14,6 +17,12 @@ kotlin {
     js(IR) {
         browser()
         nodejs()
+    }
+
+    compilerOptions {
+        experimentalLanguageFeatures.addAll(
+            ExperimentalLanguageFeature.ConsistentDataClassCopyVisibility,
+        )
     }
 
     sourceSets {
