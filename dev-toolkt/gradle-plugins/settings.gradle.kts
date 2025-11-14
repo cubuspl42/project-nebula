@@ -1,4 +1,4 @@
-rootProject.name = "gradle-plugins"
+rootProject.name = "dev-toolkt-gradle-plugins"
 
 dependencyResolutionManagement {
     versionCatalogs {

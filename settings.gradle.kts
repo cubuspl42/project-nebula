@@ -8,4 +8,6 @@ pluginManagement {
     includeBuild("build-logic")
 }
 
+includeBuild("dev-toolkt")
+
 include("applications:example")

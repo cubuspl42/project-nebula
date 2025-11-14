@@ -12,6 +12,10 @@ kotlin {
     compilerOptionsWithDefaults()
 
     sourceSets {
+        commonMain.dependencies {
+            implementation(libs.devToolkt.collections)
+        }
+
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
