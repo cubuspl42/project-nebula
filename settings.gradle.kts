@@ -5,7 +5,7 @@ pluginManagement {
         gradlePluginPortal()
     }
 
-    includeBuild("dev-toolkt/gradle-plugins")
+    includeBuild("build-logic")
 }
 
 include("applications:example")

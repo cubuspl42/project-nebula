@@ -6,7 +6,8 @@ kotlin-extra = "0.0.1"
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlinGradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 kotlinGradlePlugin-api = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin-api", version.ref = "kotlin" }
+kotlinGradlePlugin-extra = { module = "dev.toolkt.gradlePlugins:kotlin-gradle-plugin-extra", version.ref = "kotlin-extra" }
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
-kotlin-extra = { id = "dev.toolkt.kotlin.extra", version.ref = "kotlin-extra" }
+# kotlin-extra = { id = "dev.toolkt.kotlin.extra", version.ref = "kotlin-extra" }

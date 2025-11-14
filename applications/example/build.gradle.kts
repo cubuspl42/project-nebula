@@ -1,29 +1,15 @@
-import dev.toolkt.gradlePlugins.kotlinExtra.ExperimentalLanguageFeature
-import dev.toolkt.gradlePlugins.kotlinExtra.experimentalLanguageFeatures
-
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
 }
 
-repositories {
-    mavenCentral()
-}
+repositoriesWithDefaults()
 
 kotlin {
-    jvm()
+    jvmWithDefaults()
 
-    jvmToolchain(24)
+    jsWithDefaults()
 
-    js(IR) {
-        browser()
-        nodejs()
-    }
-
-    compilerOptions {
-        experimentalLanguageFeatures.addAll(
-            ExperimentalLanguageFeature.ConsistentDataClassCopyVisibility,
-        )
-    }
+    compilerOptionsWithDefaults()
 
     sourceSets {
         commonTest.dependencies {
