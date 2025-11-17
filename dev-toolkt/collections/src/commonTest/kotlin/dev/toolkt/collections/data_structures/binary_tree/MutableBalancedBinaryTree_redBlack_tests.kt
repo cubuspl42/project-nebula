@@ -539,9 +539,30 @@ class MutableBalancedBinaryTree_redBlack_tests {
                 rightChild = NodeData(
                     payload = 2000.0,
                     color = RedBlackColor.Red,
-                    leftChild = RedBlackTreeTestUtils.buildBalance(
-                        requiredBlackDepth = 4,
-                        payloadRange = 1000.0..2000.0,
+                    leftChild = NodeData(
+                        payload = 1500.0,
+                        color = RedBlackColor.Black,
+                        leftChild = RedBlackTreeTestUtils.buildBalance(
+                            requiredBlackDepth = 3,
+                            payloadRange = 1000.0..1500.0,
+                        ),
+                        rightChild = NodeData(
+                            payload = 1750.0,
+                            color = RedBlackColor.Black,
+                            leftChild = RedBlackTreeTestUtils.buildBalance(
+                                requiredBlackDepth = 2,
+                                payloadRange = 1500.0..1750.0,
+                            ),
+                            // Predecessor
+                            rightChild = NodeData(
+                                payload = 1800.0,
+                                color = RedBlackColor.Black,
+                                leftChild = NodeData(
+                                    payload = 1775.0,
+                                    color = RedBlackColor.Red,
+                                ),
+                            ),
+                        ),
                     ),
                     rightChild = NodeData(
                         payload = 3000.0,
@@ -569,9 +590,15 @@ class MutableBalancedBinaryTree_redBlack_tests {
         )
 
         val nodeHandle = tree.getHandleTraversing(payload = 2000.0)
+        val expectedPredecessorHandle = tree.getHandleTraversing(payload = 1800.0)
 
-        tree.removeVerified(
+        val predecessorHandle = tree.removeVerified(
             nodeHandle = nodeHandle,
+        )
+
+        assertEquals(
+            expected = expectedPredecessorHandle,
+            actual = predecessorHandle,
         )
     }
 
@@ -593,9 +620,22 @@ class MutableBalancedBinaryTree_redBlack_tests {
                 rightChild = NodeData(
                     payload = 2000.0,
                     color = RedBlackColor.Red,
-                    leftChild = RedBlackTreeTestUtils.buildBalance(
-                        requiredBlackDepth = 3,
-                        payloadRange = 1000.0..2000.0,
+                    leftChild = NodeData(
+                        payload = 1500.0,
+                        color = RedBlackColor.Black,
+                        leftChild = RedBlackTreeTestUtils.buildBalance(
+                            requiredBlackDepth = 2,
+                            payloadRange = 1000.0..1500.0,
+                        ),
+                        // Predecessor
+                        rightChild = NodeData(
+                            payload = 1750.0,
+                            color = RedBlackColor.Black,
+                            leftChild = NodeData(
+                                payload = 1650.0,
+                                color = RedBlackColor.Red,
+                            ),
+                        ),
                     ),
                     rightChild = NodeData(
                         payload = 3000.0,
@@ -618,10 +658,16 @@ class MutableBalancedBinaryTree_redBlack_tests {
             ),
         )
 
-        val nodeHandle = tree.getHandleTraversing(payload = 2800.0)
+        val nodeHandle = tree.getHandleTraversing(payload = 2000.0)
+        val expectedPredecessorHandle = tree.getHandleTraversing(payload = 1750.0)
 
-        tree.removeVerified(
+        val predecessorHandle = tree.removeVerified(
             nodeHandle = nodeHandle,
+        )
+
+        assertEquals(
+            expected = expectedPredecessorHandle,
+            actual = predecessorHandle,
         )
     }
 
@@ -646,6 +692,7 @@ class MutableBalancedBinaryTree_redBlack_tests {
                     leftChild = NodeData(
                         payload = 1500.0,
                         color = RedBlackColor.Black,
+                        // Predecessor
                         leftChild = NodeData(
                             payload = 1250.0,
                             color = RedBlackColor.Red,
@@ -660,9 +707,15 @@ class MutableBalancedBinaryTree_redBlack_tests {
         )
 
         val nodeHandle = tree.getHandleTraversing(payload = 1500.0)
+        val expectedPredecessorHandle = tree.getHandleTraversing(payload = 1250.0)
 
-        tree.removeVerified(
+        val predecessorHandle = tree.removeVerified(
             nodeHandle = nodeHandle,
+        )
+
+        assertEquals(
+            expected = expectedPredecessorHandle,
+            actual = predecessorHandle,
         )
     }
 
@@ -680,8 +733,12 @@ class MutableBalancedBinaryTree_redBlack_tests {
 
         val nodeHandle = tree.currentRootHandle!!
 
-        tree.removeVerified(
+        val predecessorHandle = tree.removeVerified(
             nodeHandle = nodeHandle,
+        )
+
+        assertNull(
+            actual = predecessorHandle,
         )
     }
 
@@ -699,8 +756,12 @@ class MutableBalancedBinaryTree_redBlack_tests {
 
         val nodeHandle = tree.currentRootHandle!!
 
-        tree.removeVerified(
+        val predecessorHandle = tree.removeVerified(
             nodeHandle = nodeHandle,
+        )
+
+        assertNull(
+            actual = predecessorHandle,
         )
     }
 
@@ -711,6 +772,7 @@ class MutableBalancedBinaryTree_redBlack_tests {
     fun testRemove_leaf_red() {
         // Black height: 3
         val tree = RedBlackTreeTestUtils.loadVerified(
+            // Predecessor
             rootData = NodeData(
                 payload = 1000.0,
                 color = RedBlackColor.Red,
@@ -739,9 +801,15 @@ class MutableBalancedBinaryTree_redBlack_tests {
         )
 
         val nodeHandle = tree.getHandleTraversing(payload = 1200.0)
+        val expectedPredecessorHandle = tree.currentRootHandle!!
 
-        tree.removeVerified(
+        val predecessorHandle = tree.removeVerified(
             nodeHandle = nodeHandle,
+        )
+
+        assertEquals(
+            expected = expectedPredecessorHandle,
+            actual = predecessorHandle,
         )
     }
 
@@ -755,6 +823,7 @@ class MutableBalancedBinaryTree_redBlack_tests {
     fun testRemove_blackLeaf_rootParent() {
         // Black height: 3
         val tree = RedBlackTreeTestUtils.loadVerified(
+            // Predecessor
             rootData = NodeData(
                 payload = 1000.0,
                 color = RedBlackColor.Red,
@@ -762,6 +831,7 @@ class MutableBalancedBinaryTree_redBlack_tests {
                     requiredBlackDepth = 2,
                     payloadRange = 0.0..1000.0,
                 ),
+                // Removed node
                 rightChild = NodeData(
                     payload = 2000.0,
                     color = RedBlackColor.Black,
@@ -770,9 +840,15 @@ class MutableBalancedBinaryTree_redBlack_tests {
         )
 
         val nodeHandle = tree.getHandleTraversing(payload = 2000.0)
+        val expectedPredecessorHandle = tree.currentRootHandle!!
 
-        tree.removeVerified(
+        val predecessorHandle = tree.removeVerified(
             nodeHandle = nodeHandle,
+        )
+
+        assertEquals(
+            expected = expectedPredecessorHandle,
+            actual = predecessorHandle,
         )
     }
 
@@ -805,8 +881,12 @@ class MutableBalancedBinaryTree_redBlack_tests {
 
         val nodeHandle = tree.getHandleTraversing(payload = 1500.0)
 
-        tree.removeVerified(
+        val predecessorHandle = tree.removeVerified(
             nodeHandle = nodeHandle,
+        )
+
+        assertNull(
+            actual = predecessorHandle,
         )
     }
 
@@ -821,7 +901,7 @@ class MutableBalancedBinaryTree_redBlack_tests {
     fun testRemove_blackLeaf_blackCloseFamily_to_blackCloseFamily() {
         // Black height: 4
         val tree = RedBlackTreeTestUtils.loadVerified(
-            // Parent's parent (grandparent)
+            // Parent's parent (grandparent) / predecessor
             rootData = NodeData(
                 payload = 1000.0,
                 color = RedBlackColor.Black,
@@ -859,9 +939,15 @@ class MutableBalancedBinaryTree_redBlack_tests {
         )
 
         val nodeHandle = tree.getHandleTraversing(payload = 1250.0)
+        val expectedPredecessorHandle = tree.getHandleTraversing(payload = 1000.0)
 
-        tree.removeVerified(
+        val predecessorHandle = tree.removeVerified(
             nodeHandle = nodeHandle,
+        )
+
+        assertEquals(
+            expected = expectedPredecessorHandle,
+            actual = predecessorHandle,
         )
     }
 
@@ -883,7 +969,7 @@ class MutableBalancedBinaryTree_redBlack_tests {
                 leftChild = NodeData(
                     payload = 1000.0,
                     color = RedBlackColor.Black,
-                    // Parent
+                    // Parent / predecessor
                     leftChild = NodeData(
                         payload = 500.0,
                         color = RedBlackColor.Black,
@@ -922,9 +1008,15 @@ class MutableBalancedBinaryTree_redBlack_tests {
         )
 
         val nodeHandle = tree.getHandleTraversing(payload = 750.0)
+        val expectedPredecessorHandle = tree.getHandleTraversing(payload = 500.0)
 
-        tree.removeVerified(
+        val predecessorHandle = tree.removeVerified(
             nodeHandle = nodeHandle,
+        )
+
+        assertEquals(
+            expected = expectedPredecessorHandle,
+            actual = predecessorHandle,
         )
     }
 
@@ -938,7 +1030,7 @@ class MutableBalancedBinaryTree_redBlack_tests {
     fun testRemove_blackLeaf_blackCloseFamily_to_blackParentBlackNephews() {
         // Black height: 3
         val tree = RedBlackTreeTestUtils.loadVerified(
-            // Parent's parent (grandparent)
+            // Parent's parent (grandparent) / predecessor
             rootData = NodeData(
                 payload = 2000.0,
                 color = RedBlackColor.Red,
@@ -976,9 +1068,15 @@ class MutableBalancedBinaryTree_redBlack_tests {
         )
 
         val nodeHandle = tree.getHandleTraversing(payload = 2500.0)
+        val expectedPredecessorHandle = tree.currentRootHandle!!
 
-        tree.removeVerified(
+        val predecessorHandle = tree.removeVerified(
             nodeHandle = nodeHandle,
+        )
+
+        assertEquals(
+            expected = expectedPredecessorHandle,
+            actual = predecessorHandle,
         )
     }
 
@@ -1019,7 +1117,7 @@ class MutableBalancedBinaryTree_redBlack_tests {
                         ),
                     ),
                 ),
-                // Parent
+                // Parent / predecessor
                 rightChild = NodeData(
                     payload = 3000.0,
                     color = RedBlackColor.Black,
@@ -1038,9 +1136,15 @@ class MutableBalancedBinaryTree_redBlack_tests {
         )
 
         val nodeHandle = tree.getHandleTraversing(payload = 3500.0)
+        val expectedPredecessorHandle = tree.getHandleTraversing(payload = 3000.0)
 
-        tree.removeVerified(
+        val predecessorHandle = tree.removeVerified(
             nodeHandle = nodeHandle,
+        )
+
+        assertEquals(
+            expected = expectedPredecessorHandle,
+            actual = predecessorHandle,
         )
     }
 
@@ -1109,8 +1213,12 @@ class MutableBalancedBinaryTree_redBlack_tests {
 
         val nodeHandle = tree.getHandleTraversing(payload = 1000.0)
 
-        tree.removeVerified(
+        val predecessorHandle = tree.removeVerified(
             nodeHandle = nodeHandle,
+        )
+
+        assertNull(
+            actual = predecessorHandle,
         )
     }
 
@@ -1128,7 +1236,7 @@ class MutableBalancedBinaryTree_redBlack_tests {
             rootData = NodeData(
                 payload = 2000.0,
                 color = RedBlackColor.Red,
-                // Parent
+                // Parent / predecessor
                 leftChild = NodeData(
                     payload = 1000.0,
                     color = RedBlackColor.Black,
@@ -1172,9 +1280,15 @@ class MutableBalancedBinaryTree_redBlack_tests {
         )
 
         val nodeHandle = tree.getHandleTraversing(payload = 1500.0)
+        val expectedPredecessorHandle = tree.getHandleTraversing(payload = 1000.0)
 
-        tree.removeVerified(
+        val predecessorHandle = tree.removeVerified(
             nodeHandle = nodeHandle,
+        )
+
+        assertEquals(
+            expected = expectedPredecessorHandle,
+            actual = predecessorHandle,
         )
     }
 
@@ -1188,7 +1302,7 @@ class MutableBalancedBinaryTree_redBlack_tests {
     fun testRemove_blackLeaf_redSibling_to_redCloseNephewBlackDistantNephew() {
         // Black height: 4
         val tree = RedBlackTreeTestUtils.loadVerified(
-            // Grandparent
+            // Grandparent / predecessor
             rootData = NodeData(
                 payload = 2000.0,
                 color = RedBlackColor.Black,
@@ -1244,9 +1358,15 @@ class MutableBalancedBinaryTree_redBlack_tests {
         )
 
         val nodeHandle = tree.getHandleTraversing(payload = 2500.0)
+        val expectedPredecessorHandle = tree.currentRootHandle!!
 
-        tree.removeVerified(
+        val predecessorHandle = tree.removeVerified(
             nodeHandle = nodeHandle,
+        )
+
+        assertEquals(
+            expected = expectedPredecessorHandle,
+            actual = predecessorHandle,
         )
     }
 
@@ -1264,7 +1384,7 @@ class MutableBalancedBinaryTree_redBlack_tests {
             rootData = NodeData(
                 payload = 2000.0,
                 color = RedBlackColor.Red,
-                // Parent
+                // Parent / predecessor
                 leftChild = NodeData(
                     payload = 1000.0,
                     color = RedBlackColor.Black,
@@ -1314,9 +1434,15 @@ class MutableBalancedBinaryTree_redBlack_tests {
         )
 
         val nodeHandle = tree.getHandleTraversing(payload = 1500.0)
+        val expectedPredecessorHandle = tree.getHandleTraversing(payload = 1000.0)
 
-        tree.removeVerified(
+        val predecessorHandle = tree.removeVerified(
             nodeHandle = nodeHandle,
+        )
+
+        assertEquals(
+            expected = expectedPredecessorHandle,
+            actual = predecessorHandle,
         )
     }
 
@@ -1357,8 +1483,12 @@ class MutableBalancedBinaryTree_redBlack_tests {
 
         val nodeHandle = tree.getHandleTraversing(payload = 250.0)
 
-        tree.removeVerified(
+        val predecessorHandle = tree.removeVerified(
             nodeHandle = nodeHandle,
+        )
+
+        assertNull(
+            actual = predecessorHandle,
         )
     }
 
@@ -1378,7 +1508,7 @@ class MutableBalancedBinaryTree_redBlack_tests {
                     requiredBlackDepth = 2,
                     payloadRange = 0.0..1000.0,
                 ),
-                // Parent
+                // Parent / predecessor
                 rightChild = NodeData(
                     payload = 3000.0,
                     color = RedBlackColor.Red,
@@ -1403,13 +1533,18 @@ class MutableBalancedBinaryTree_redBlack_tests {
         )
 
         val nodeHandle = tree.getHandleTraversing(payload = 3500.0)
+        val expectedPredecessorHandle = tree.getHandleTraversing(payload = 3000.0)
 
-        tree.removeVerified(
+        val predecessorHandle = tree.removeVerified(
             nodeHandle = nodeHandle,
+        )
+
+        assertEquals(
+            expected = expectedPredecessorHandle,
+            actual = predecessorHandle,
         )
     }
 
-    // TODO: Create a test for Case #2 -> Case #6 with red close nephew (or prove that it's impossible!)
     /**
      * Complex removal (black leaf)
      * Case #6: Distant nephew is red (sibling is black) [parent: black]
@@ -1452,8 +1587,12 @@ class MutableBalancedBinaryTree_redBlack_tests {
 
         val nodeHandle = tree.getHandleTraversing(payload = 250.0)
 
-        tree.removeVerified(
+        val predecessorHandle = tree.removeVerified(
             nodeHandle = nodeHandle,
+        )
+
+        assertNull(
+            actual = predecessorHandle,
         )
     }
 
@@ -1490,8 +1629,12 @@ class MutableBalancedBinaryTree_redBlack_tests {
 
         val nodeHandle = tree.getHandleTraversing(payload = 250.0)
 
-        tree.removeVerified(
+        val predecessorHandle = tree.removeVerified(
             nodeHandle = nodeHandle,
+        )
+
+        assertNull(
+            actual = predecessorHandle,
         )
     }
 }

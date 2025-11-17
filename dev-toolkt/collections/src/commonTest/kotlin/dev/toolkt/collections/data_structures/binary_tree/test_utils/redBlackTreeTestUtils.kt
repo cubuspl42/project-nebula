@@ -33,12 +33,14 @@ fun <PayloadT : Comparable<PayloadT>> MutableRedBlackBinaryTree<PayloadT>.insert
 
 fun <PayloadT : Comparable<PayloadT>> MutableRedBlackBinaryTree<PayloadT>.removeVerified(
     nodeHandle: BinaryTree.NodeHandle<PayloadT, RedBlackColor>,
-) {
-    remove(
+): BinaryTree.NodeHandle<PayloadT, RedBlackColor>? {
+    val predecessorHandle = remove(
         nodeHandle = nodeHandle,
     )
 
     verify()
+
+    return predecessorHandle
 }
 
 fun <PayloadT> RedBlackBinaryTree<PayloadT>.verify() {
@@ -65,7 +67,6 @@ private fun <PayloadT> RedBlackBinaryTree<PayloadT>.verifySubtreeColor(
 
     val leftChildHandle = getLeftChild(nodeHandle = nodeHandle)
     val rightChildHandle = getRightChild(nodeHandle = nodeHandle)
-
 
     val leftSubtreeVerificationResult = leftChildHandle?.let {
         verifySubtreeColor(
