@@ -687,6 +687,56 @@ internal class MutableBinaryTreeImpl<PayloadT, ColorT> private constructor(
         return elevatedNode.pack()
     }
 
+    override fun collapse(
+        nodeHandle: BinaryTree.NodeHandle<PayloadT, ColorT>,
+        side: Side,
+    ): BinaryTree.NodeHandle<PayloadT, ColorT> {
+        val node = nodeHandle.unpack()
+
+        val upLink = node.upLink
+
+        val neighbourRelation = node.getInOrderNeighbourRelation(
+            side = side,
+        )?.asDescendant ?: throw IllegalStateException("The node doesn't have a child on the given side")
+
+        val oppositeDownLink = node.getDownLink(
+            side = side.opposite,
+        )
+
+        if (oppositeDownLink is ChildLink) {
+            throw IllegalStateException("The node has a child on the opposite side")
+        }
+
+        val singleChild = neighbourRelation.directChild
+        val descendantNeighbour = neighbourRelation.descendantNeighbour
+
+        run {
+            val loopLink = descendantNeighbour.getDownLink(side = side.opposite)
+
+            if (loopLink?.neighbour != node) {
+                throw AssertionError("Inconsistent loop link")
+            }
+        }
+
+        upLink.relink(
+            newChild = singleChild,
+        )
+
+        ProperNode.linkUp(
+            descendant = descendantNeighbour,
+            side = side.opposite,
+            ascendant = oppositeDownLink?.neighbour,
+        )
+
+        upLink.parent.asProper?.updateSubtreeSizeRecursively(
+            delta = -1,
+        )
+
+        node.invalidate()
+
+        return descendantNeighbour.pack()
+    }
+
     private fun collapse(
         node: ProperNode<PayloadT, ColorT>,
         side: Side,
@@ -738,7 +788,7 @@ internal class MutableBinaryTreeImpl<PayloadT, ColorT> private constructor(
     override fun swap(
         nodeHandle: BinaryTree.NodeHandle<PayloadT, ColorT>,
         side: Side,
-    ) {
+    ): BinaryTree.NodeHandle<PayloadT, ColorT> {
         val topNode = nodeHandle.unpack()
         val topUpLink = topNode.upLink
 
@@ -791,6 +841,8 @@ internal class MutableBinaryTreeImpl<PayloadT, ColorT> private constructor(
 
         // Relink the neighbour's subtree from the primary side
         relinkTopNode()
+
+        return neighbour.pack()
     }
 
     /**

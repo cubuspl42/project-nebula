@@ -1,8 +1,6 @@
 package dev.toolkt.collections.data_structures.binary_tree
 
 import dev.toolkt.collections.data_structures.binary_tree.balancing_strategies.BinaryTreeBalancingStrategy
-import dev.toolkt.collections.data_structures.binary_tree.balancing_strategies.BinaryTreeBalancingStrategy.RebalanceResult
-import dev.toolkt.core.utils.assert
 
 internal class MutableBalancedBinaryTreeImpl<PayloadT, ColorT> private constructor(
     /**
@@ -64,63 +62,128 @@ internal class MutableBalancedBinaryTreeImpl<PayloadT, ColorT> private construct
 
     override fun remove(
         nodeHandle: BinaryTree.NodeHandle<PayloadT, ColorT>,
-    ) {
-        val leftChildHandle = internalTree.getLeftChild(nodeHandle = nodeHandle)
-        val rightChildHandle = internalTree.getRightChild(nodeHandle = nodeHandle)
+    ): BinaryTree.NodeHandle<PayloadT, ColorT>? = remove(
+        nodeHandle = nodeHandle,
+        hasRecursed = false,
+    )
 
-        if (leftChildHandle != null && rightChildHandle != null) {
-            // If the node has two children, we can't directly remove it, but we can swap it with its successor. The
-            // successor is guaranteed to be the node's descendant, as it has children on both its sides.
-            internalTree.swap(
-                nodeHandle = nodeHandle,
-                side = BinaryTree.Side.Right,
-            )
-
-            // After the swap, the node has at most one child (as the descendant successor was guaranteed to have at
-            // most one child), so we can proceed to direct removal.
-        }
-
-        removeDirectly(nodeHandle = nodeHandle)
-    }
-
-    /**
-     * Remove the node directly, which is possible only if it has at most one child.
-     */
-    private fun removeDirectly(
+    private fun remove(
         nodeHandle: BinaryTree.NodeHandle<PayloadT, ColorT>,
-    ) {
+        hasRecursed: Boolean,
+    ): BinaryTree.NodeHandle<PayloadT, ColorT>? {
         val leftChildHandle = internalTree.getLeftChild(nodeHandle = nodeHandle)
         val rightChildHandle = internalTree.getRightChild(nodeHandle = nodeHandle)
 
-        assert(leftChildHandle == null || rightChildHandle == null) {
-            "The node must have at most one child, but has both left and right children"
-        }
+        when {
+            leftChildHandle != null -> {
+                when {
+                    rightChildHandle != null -> { // left: non-null, right: non-null
+                        if (hasRecursed) {
+                            throw IllegalStateException("Recursion should not happen when removing a node with two children")
+                        }
 
-        val singleChildHandle = leftChildHandle ?: rightChildHandle
+                        // If the node has two children, we can't directly remove it, but we can swap it with its
+                        // in-order neighbor. As the node has children on both sides, we can pick the neighbour we prefer.
+                        // As the removal procedure has to return a handle to the removed node's predecessor, we choose
+                        // the predecessor here (i.e. left side).
+                        val predecessorHandle = internalTree.swap(
+                            nodeHandle = nodeHandle,
+                            side = BinaryTree.Side.Left,
+                        )
 
-        when (singleChildHandle) {
-            null -> { // The node is a leaf
-                val relativeLocation = internalTree.locateRelatively(nodeHandle = nodeHandle)
-                val leafColor = internalTree.getColor(nodeHandle = nodeHandle)
+                        // Recursively call the removal procedure after the node was transplanted to a new location
+                        // within the tree. The recursion will stop, as the node to be removed can't have two children
+                        // at this point (as it was swapped with the in-order neighbour descendant, which couldn't have
+                        // had two children).
+                        remove(
+                            nodeHandle = nodeHandle,
+                            hasRecursed = true,
+                        )
 
-                internalTree.cutOff(leafHandle = nodeHandle)
+                        return predecessorHandle
+                    }
 
-                if (relativeLocation != null) {
-                    balancingStrategy.rebalanceAfterCutOff(
-                        internalTree = internalTree,
-                        cutOffLeafLocation = relativeLocation,
-                        cutOffLeafColor = leafColor,
-                    )
+                    else -> { // left: non-null, right: null
+                        val nodeLocation = internalTree.locate(
+                            nodeHandle = nodeHandle,
+                        )
+
+                        // The node has a single child on the left side, so we can collapse it
+                        val predecessorHandle = internalTree.collapse(
+                            nodeHandle = nodeHandle,
+                            side = BinaryTree.Side.Left,
+                        )
+
+                        val elevatedNodeHandle = internalTree.resolve(
+                            location = nodeLocation,
+                        ) ?: throw IllegalStateException("Failed to resolve elevated node after collapsing")
+
+                        balancingStrategy.rebalanceAfterCollapse(
+                            internalTree = internalTree,
+                            elevatedNodeHandle = elevatedNodeHandle,
+                        )
+
+                        return predecessorHandle
+                    }
                 }
             }
 
-            else -> { // The node has exactly one child
-                val elevatedNodeHandle = internalTree.collapse(nodeHandle = nodeHandle)
+            else -> {
+                when {
+                    rightChildHandle != null -> { // left: null, right: non-null
+                        val nodeLocation = internalTree.locate(
+                            nodeHandle = nodeHandle,
+                        )
 
-                balancingStrategy.rebalanceAfterCollapse(
-                    internalTree = internalTree,
-                    elevatedNodeHandle = elevatedNodeHandle,
-                )
+                        // The node has a single child on the right side, so we can collapse it
+                        val successorHandle = internalTree.collapse(
+                            nodeHandle = nodeHandle,
+                            side = BinaryTree.Side.Right,
+                        )
+
+                        val elevatedNodeHandle = internalTree.resolve(
+                            location = nodeLocation,
+                        ) ?: throw IllegalStateException("Failed to resolve elevated node after collapsing")
+
+                        balancingStrategy.rebalanceAfterCollapse(
+                            internalTree = internalTree,
+                            elevatedNodeHandle = elevatedNodeHandle,
+                        )
+
+                        // The in-order predecessor (if present) will be directly accessible via the up-link, as the
+                        // successor can't have a left child
+                        return internalTree.getInOrderPredecessor(
+                            nodeHandle = successorHandle,
+                        )
+                    }
+
+                    else -> { // left: null, right: null
+                        val leafColor = internalTree.getColor(
+                            nodeHandle = nodeHandle,
+                        )
+
+                        // The in-order predecessor (if present) will be directly accessible via the up-link, as a leaf
+                        // node has no children
+                        val predecessorHandle = internalTree.getInOrderPredecessor(
+                            nodeHandle = nodeHandle,
+                        )
+
+                        // The node is a leaf, so we can simply cut it off
+                        val cutOffLeafLocation = internalTree.cutOff(
+                            leafHandle = nodeHandle,
+                        )
+
+                        if (cutOffLeafLocation is BinaryTree.RelativeLocation) {
+                            balancingStrategy.rebalanceAfterCutOff(
+                                internalTree = internalTree,
+                                cutOffLeafLocation = cutOffLeafLocation,
+                                cutOffLeafColor = leafColor,
+                            )
+                        }
+
+                        return predecessorHandle
+                    }
+                }
             }
         }
     }

@@ -70,10 +70,11 @@ interface MutableBalancedBinaryTree<PayloadT, ColorT> : BalancedBinaryTree<Paylo
      * May result in the tree re-balancing.
      *
      * @throws IllegalArgumentException if the node is not a leaf
+     * @return The node handle to the predecessor of the removed node, or `null` if the removed node had no predecessor
      */
     fun remove(
         nodeHandle: BinaryTree.NodeHandle<PayloadT, ColorT>,
-    )
+    ): BinaryTree.NodeHandle<PayloadT, ColorT>?
 }
 
 tailrec fun <PayloadT, ColorT> MutableBalancedBinaryTree<PayloadT, ColorT>.insertAll(

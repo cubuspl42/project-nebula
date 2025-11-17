@@ -71,7 +71,19 @@ interface MutableBinaryTree<PayloadT, ColorT> : BinaryTree<PayloadT, ColorT> {
     ): BinaryTree.NodeHandle<PayloadT, ColorT>
 
     /**
-     * Swap two node corresponding to the [nodeHandle] with its in-order neighbour descendant on the given [side].
+     * Remove a node corresponding to the given [nodeHandle] from the tree by replacing it with its only child on the
+     * given [side].
+     *
+     * @throws IllegalArgumentException if the node is a leaf, has one child (but on the other side), or has two children
+     * @return A handle to the in-order neighbour descendant on the given [side]
+     */
+    fun collapse(
+        nodeHandle: BinaryTree.NodeHandle<PayloadT, ColorT>,
+        side: BinaryTree.Side,
+    ): BinaryTree.NodeHandle<PayloadT, ColorT>
+
+    /**
+     * Swap the node corresponding to the [nodeHandle] with its in-order neighbour descendant on the given [side].
      *
      * Doesn't affect the colors from the tree's structure perspective, meaning that the first node will have the second
      * node's original color after the swap and the second node will have the first node's original color.
@@ -79,11 +91,12 @@ interface MutableBinaryTree<PayloadT, ColorT> : BinaryTree<PayloadT, ColorT> {
      * Both nodes will still be reachable by their original handles after the swap.
      *
      * @throws IllegalStateException if the node doesn't have any children on the given [side]
+     * @return A handle to the in-order neighbour descendant on the given [side] that the [nodeHandle] was swapped with
      */
     fun swap(
         nodeHandle: BinaryTree.NodeHandle<PayloadT, ColorT>,
         side: BinaryTree.Side,
-    )
+    ): BinaryTree.NodeHandle<PayloadT, ColorT>
 
     /**
      * Rotate the subtree starting at node corresponding to [pivotNodeHandle] in the given direction.
