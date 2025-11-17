@@ -1037,6 +1037,19 @@ internal class MutableBinaryTreeImpl<PayloadT, ColorT> private constructor(
         return neighbour.pack()
     }
 
+    override fun hasInOrderNeighbour(
+        nodeHandle: BinaryTree.NodeHandle<PayloadT, ColorT>,
+        side: Side,
+    ): Boolean {
+        val node = nodeHandle.unpack()
+
+        // Get the down-link on the respective side. Regardless if it's a child link or a neighbour link, its presence
+        // indicates the presence of an in-order neighbour on the respective side.
+        val downLink = node.getDownLink(side = side)
+
+        return downLink != null
+    }
+
     /**
      * Get the handle to the parent of the node associated with the given [nodeHandle].
      */

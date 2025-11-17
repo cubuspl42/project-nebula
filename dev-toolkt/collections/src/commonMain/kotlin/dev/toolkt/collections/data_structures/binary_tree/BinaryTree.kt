@@ -145,6 +145,15 @@ interface BinaryTree<out PayloadT, out ColorT> {
     ): NodeHandle<PayloadT, ColorT>?
 
     /**
+     * Check whether the node associated with the given [nodeHandle] has an in-order neighbour from the given [side].
+     * This method is more efficient than [getInOrderNeighbour] if only presence of the neighbour is of interest.
+     */
+    fun hasInOrderNeighbour(
+        nodeHandle: NodeHandle<@UnsafeVariance PayloadT, @UnsafeVariance ColorT>,
+        side: Side,
+    ): Boolean
+
+    /**
      * Get the handle to the parent of the node associated with the given [nodeHandle].
      */
     fun getParent(
@@ -152,10 +161,10 @@ interface BinaryTree<out PayloadT, out ColorT> {
     ): NodeHandle<PayloadT, ColorT>?
 }
 
-fun <PayloadT, ColorT> BinaryTree<PayloadT, ColorT>.isEmpty(): Boolean = size == 0
+fun <PayloadT, ColorT> BinaryTree<PayloadT, ColorT>.isEmpty(): Boolean = currentRootHandle == null
 
 fun <PayloadT, ColorT> BinaryTree<PayloadT, ColorT>.traverse(): Sequence<BinaryTree.NodeHandle<PayloadT, ColorT>> {
-    val minimalNodeHandle = getMinimalDescendant() ?: return emptySequence()
+    val minimalNodeHandle = getLeftMostDescendant() ?: return emptySequence()
 
     return generateSequence(
         minimalNodeHandle,
@@ -295,7 +304,7 @@ fun <PayloadT, ColorT> BinaryTree<PayloadT, ColorT>.locateRelatively(
     )
 }
 
-fun <PayloadT, ColorT> BinaryTree<PayloadT, ColorT>.getMinimalDescendant(): BinaryTree.NodeHandle<PayloadT, ColorT>? =
+fun <PayloadT, ColorT> BinaryTree<PayloadT, ColorT>.getLeftMostDescendant(): BinaryTree.NodeHandle<PayloadT, ColorT>? =
     getSideMostDescendant(
         side = BinaryTree.Side.Left,
     )
@@ -348,9 +357,23 @@ fun <PayloadT, ColorT> BinaryTree<PayloadT, ColorT>.getInOrderPredecessor(
     side = BinaryTree.Side.Left,
 )
 
+fun <PayloadT, ColorT> BinaryTree<PayloadT, ColorT>.hasInOrderPredecessor(
+    nodeHandle: BinaryTree.NodeHandle<PayloadT, ColorT>,
+): Boolean = hasInOrderNeighbour(
+    nodeHandle = nodeHandle,
+    side = BinaryTree.Side.Left,
+)
+
 fun <PayloadT, ColorT> BinaryTree<PayloadT, ColorT>.getInOrderSuccessor(
     nodeHandle: BinaryTree.NodeHandle<PayloadT, ColorT>,
 ): BinaryTree.NodeHandle<PayloadT, ColorT>? = getInOrderNeighbour(
+    nodeHandle = nodeHandle,
+    side = BinaryTree.Side.Right,
+)
+
+fun <PayloadT, ColorT> BinaryTree<PayloadT, ColorT>.hasInOrderSuccessor(
+    nodeHandle: BinaryTree.NodeHandle<PayloadT, ColorT>,
+): Boolean = hasInOrderNeighbour(
     nodeHandle = nodeHandle,
     side = BinaryTree.Side.Right,
 )
