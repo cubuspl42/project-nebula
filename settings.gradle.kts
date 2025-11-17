@@ -5,7 +5,9 @@ pluginManagement {
         gradlePluginPortal()
     }
 
-    includeBuild("build-logic")
+    includeBuild("build-logic") {
+        name = "project-nebula-build-logic"
+    }
 }
 
 includeBuild("dev-toolkt")

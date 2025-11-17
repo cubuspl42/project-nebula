@@ -7,7 +7,9 @@ dependencyResolutionManagement {
         }
     }
 
-    includeBuild("build-logic")
+    includeBuild("build-logic") {
+        name = "dev-toolkt-build-logic"
+    }
 }
 
 include("collections")
