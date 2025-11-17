@@ -113,7 +113,6 @@ interface BinaryTree<out PayloadT, out ColorT> {
     ) : Location<PayloadT, ColorT> {
         val siblingSide: Side
             get() = side.opposite
-
     }
 
     val currentRootHandle: NodeHandle<PayloadT, ColorT>?

@@ -63,10 +63,6 @@ internal class MutableBinaryTreeImpl<PayloadT, ColorT> private constructor(
             Valid, Invalid,
         }
 
-        data class IntegrityVerificationResult(
-            val computedSubtreeSize: Int,
-        )
-
         /**
          * An in-order predecessor / successor relation
          */
@@ -394,34 +390,6 @@ internal class MutableBinaryTreeImpl<PayloadT, ColorT> private constructor(
             mutableColor = color
         }
 
-        fun verifyIntegrity(
-            expectedParent: ParentNode<PayloadT, ColorT>,
-        ): IntegrityVerificationResult {
-            requireValid()
-
-            if (parent != expectedParent) {
-                throw AssertionError("Inconsistent parent, expected: $expectedParent, actual: ${this.parent}")
-            }
-
-            val computedLeftSubtreeSize = leftChild?.verifyIntegrity(
-                expectedParent = this,
-            )?.computedSubtreeSize ?: 0
-
-            val computedRightSubtreeSize = rightChild?.verifyIntegrity(
-                expectedParent = this,
-            )?.computedSubtreeSize ?: 0
-
-            val computedTotalSubtreeSize = computedLeftSubtreeSize + 1 + computedRightSubtreeSize
-
-            if (mutableSubtreeSize != computedTotalSubtreeSize) {
-                throw AssertionError("Inconsistent cached subtree size, true: $computedTotalSubtreeSize, cached: $mutableSubtreeSize")
-            }
-
-            return IntegrityVerificationResult(
-                computedSubtreeSize = computedTotalSubtreeSize,
-            )
-        }
-
         fun updateSubtreeSizeRecursively(
             /**
              * The number of gained descendants. If negative, it means the node
@@ -690,9 +658,9 @@ internal class MutableBinaryTreeImpl<PayloadT, ColorT> private constructor(
 
         val upLink = node.upLink
 
-        val properParent = upLink.parent.asProper
-
         upLink.unlink()
+
+        val properParent = upLink.parent.asProper
 
         properParent?.updateSubtreeSizeRecursively(
             delta = -1,

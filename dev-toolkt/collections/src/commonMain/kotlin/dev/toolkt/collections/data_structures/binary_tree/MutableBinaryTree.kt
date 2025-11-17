@@ -54,6 +54,7 @@ interface MutableBinaryTree<PayloadT, ColorT> : BinaryTree<PayloadT, ColorT> {
      * Remove the leaf corresponding to the given [leafHandle] from the tree.
      *
      * @throws IllegalArgumentException if the node is not really a leaf
+     * @return The location where the leaf was before being cut off
      */
     fun cutOff(
         leafHandle: BinaryTree.NodeHandle<PayloadT, ColorT>,

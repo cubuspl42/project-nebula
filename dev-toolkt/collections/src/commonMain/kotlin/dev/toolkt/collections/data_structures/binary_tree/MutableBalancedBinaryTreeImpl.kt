@@ -69,12 +69,15 @@ internal class MutableBalancedBinaryTreeImpl<PayloadT, ColorT> private construct
         val rightChildHandle = internalTree.getRightChild(nodeHandle = nodeHandle)
 
         if (leftChildHandle != null && rightChildHandle != null) {
-            // If the node has two children, we can't directly remove it, but we can swap it with its successor
-            // After the swap, the node has at most one child (as the successor was guaranteed to have at most one child)
+            // If the node has two children, we can't directly remove it, but we can swap it with its successor. The
+            // successor is guaranteed to be the node's descendant, as it has children on both its sides.
             internalTree.swap(
                 nodeHandle = nodeHandle,
                 side = BinaryTree.Side.Right,
             )
+
+            // After the swap, the node has at most one child (as the descendant successor was guaranteed to have at
+            // most one child), so we can proceed to direct removal.
         }
 
         removeDirectly(nodeHandle = nodeHandle)
@@ -82,12 +85,10 @@ internal class MutableBalancedBinaryTreeImpl<PayloadT, ColorT> private construct
 
     /**
      * Remove the node directly, which is possible only if it has at most one child.
-     *
-     * @
      */
     private fun removeDirectly(
         nodeHandle: BinaryTree.NodeHandle<PayloadT, ColorT>,
-    ): RebalanceResult<PayloadT, ColorT> {
+    ) {
         val leftChildHandle = internalTree.getLeftChild(nodeHandle = nodeHandle)
         val rightChildHandle = internalTree.getRightChild(nodeHandle = nodeHandle)
 
@@ -97,29 +98,23 @@ internal class MutableBalancedBinaryTreeImpl<PayloadT, ColorT> private construct
 
         val singleChildHandle = leftChildHandle ?: rightChildHandle
 
-        return when (singleChildHandle) {
-            null -> {
+        when (singleChildHandle) {
+            null -> { // The node is a leaf
                 val relativeLocation = internalTree.locateRelatively(nodeHandle = nodeHandle)
                 val leafColor = internalTree.getColor(nodeHandle = nodeHandle)
 
                 internalTree.cutOff(leafHandle = nodeHandle)
 
-                when {
-                    relativeLocation != null -> balancingStrategy.rebalanceAfterCutOff(
+                if (relativeLocation != null) {
+                    balancingStrategy.rebalanceAfterCutOff(
                         internalTree = internalTree,
                         cutOffLeafLocation = relativeLocation,
                         cutOffLeafColor = leafColor,
                     )
-
-                    // If we cut off the root, there's no need to rebalance
-                    else -> RebalanceResult(
-                        retractionHeight = 0,
-                        finalLocation = BinaryTree.RootLocation,
-                    )
                 }
             }
 
-            else -> {
+            else -> { // The node has exactly one child
                 val elevatedNodeHandle = internalTree.collapse(nodeHandle = nodeHandle)
 
                 balancingStrategy.rebalanceAfterCollapse(
