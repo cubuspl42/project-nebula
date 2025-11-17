@@ -562,6 +562,8 @@ internal class MutableBinaryTreeImpl<PayloadT, ColorT> private constructor(
         override val isValid: Boolean
             get() = properNode.isValid
 
+        override fun getPayload(): PayloadT = properNode.payload
+
         fun resolve(): ProperNode<PayloadT, ColorT> {
             if (!properNode.isValid) {
                 throw IllegalStateException("The node has been invalidated")

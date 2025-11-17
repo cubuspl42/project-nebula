@@ -24,11 +24,11 @@ interface MutableStableCollection<E> : MutableCollection<E>, StableCollection<E>
     ): Handle<E>?
 
     /**
-     * Removes the element corresponding to the given handle from the collection.
+     * Removes the element corresponding to the given [handle] from the collection.
      *
      * Guarantees logarithmic time complexity or better.
      *
-     * @return the element that has been removed, or null if the corresponding element has already been removed
+     * @return the element that has been removed, or null if the corresponding element has been removed earlier
      */
     fun removeVia(
         handle: Handle<E>,

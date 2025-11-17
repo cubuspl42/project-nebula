@@ -7,7 +7,7 @@ import dev.toolkt.collections.data_structures.binary_tree.getLeftMostDescendant
 import dev.toolkt.collections.data_structures.binary_tree.hasInOrderSuccessor
 import dev.toolkt.collections.data_structures.binary_tree.isEmpty
 
-internal class MutableBalancedBinaryTreeIterator<PayloadT, ColorT> private constructor(
+internal class MutableBalancedBinaryTreeIterator<out PayloadT, out ColorT> private constructor(
     /**
      * The tree being iterated over.
      */

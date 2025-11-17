@@ -80,6 +80,8 @@ interface BinaryTree<out PayloadT, out ColorT> {
          * right after the operation is completed.
          */
         val isValid: Boolean
+
+        fun getPayload(): PayloadT
     }
 
     sealed interface Location<out PayloadT, out ColorT> {
