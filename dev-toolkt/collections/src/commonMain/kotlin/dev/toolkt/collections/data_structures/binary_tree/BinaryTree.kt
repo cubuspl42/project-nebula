@@ -34,14 +34,12 @@ interface BinaryTree<out PayloadT, out ColorT> {
         internal abstract val opposite: Side
 
         /**
-         * The rotation direction that makes the parent take the position of
-         * the child on this side
+         * The rotation direction that makes the parent take the position of the child on this side
          */
         internal abstract val directionTo: RotationDirection
 
         /**
-         * The rotation direction that makes the child on this side take the
-         * position of its parent
+         * The rotation direction that makes the child on this side take the position of its parent
          */
         internal val directionFrom: RotationDirection
             get() = directionTo.opposite
@@ -72,17 +70,14 @@ interface BinaryTree<out PayloadT, out ColorT> {
     }
 
     /**
-     * A stable handle to the node inside the tree. Invalidates once the node is
-     * removed through this handle. If two handles correspond to the same node,
-     * they compare equal.
+     * A stable handle to the node inside the tree. Invalidates once the node is removed through this handle. If two
+     * handles correspond to the same node, they compare equal.
      */
     interface NodeHandle<out PayloadT, out ColorT> {
         /**
-         * Check whether this handle is valid, i.e. the node it refers to
-         * is still present in the tree. Invalid handles cannot be used,
-         * even for read-only operations. All node handles returned by
-         * [BinaryTree] operations are valid right after the operation
-         * is completed.
+         * Check whether this handle is valid, i.e. the node it refers to is still present in the tree. Invalid handles
+         * cannot be used, even for read-only operations. All node handles returned by [BinaryTree] operations are valid
+         * right after the operation is completed.
          */
         val isValid: Boolean
     }
@@ -170,8 +165,7 @@ fun <PayloadT, ColorT> BinaryTree<PayloadT, ColorT>.traverse(): Sequence<BinaryT
 }
 
 /**
- * Get the handle to the child on the given [side] of the node associated
- * with the given [nodeHandle].
+ * Get the handle to the child on the given [side] of the node associated with the given [nodeHandle].
  */
 fun <PayloadT, ColorT> BinaryTree<PayloadT, ColorT>.getChild(
     nodeHandle: BinaryTree.NodeHandle<PayloadT, ColorT>,
@@ -181,9 +175,8 @@ fun <PayloadT, ColorT> BinaryTree<PayloadT, ColorT>.getChild(
 )
 
 /**
- * Get children of this node, starting from the given [side]. The first
- * child will be the "closer" child, the second one will be the "distant"
- * child.
+ * Get children of this node, starting from the given [side]. The first child will be the "closer" child, the second
+ * one will be the "distant" child.
  */
 fun <PayloadT, ColorT> BinaryTree<PayloadT, ColorT>.getChildren(
     nodeHandle: BinaryTree.NodeHandle<PayloadT, ColorT>,
@@ -281,8 +274,8 @@ fun <PayloadT, ColorT> BinaryTree<PayloadT, ColorT>.locate(
 ) ?: BinaryTree.RootLocation
 
 /**
- * @return A relative location of the node associated with [nodeHandle] in the tree,
- * or null if the node is the root of the tree (i.e. has no parent).
+ * @return A relative location of the node associated with [nodeHandle] in the tree, or null if the node is the root of
+ * the tree (i.e. has no parent).
  */
 fun <PayloadT, ColorT> BinaryTree<PayloadT, ColorT>.locateRelatively(
     nodeHandle: BinaryTree.NodeHandle<PayloadT, ColorT>,
