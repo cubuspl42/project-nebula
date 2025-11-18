@@ -13,3 +13,4 @@ dependencyResolutionManagement {
 }
 
 include("collections")
+include("reactive")
