@@ -1,6 +1,6 @@
 package dev.toolkt.reactive
 
-sealed class Cell<out ValueT> {
+abstract class Cell<out ValueT> {
     sealed interface Notification<out ValueT>
 
     sealed interface UpdateNotification<out ValueT> : Notification<ValueT> {

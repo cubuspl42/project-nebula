@@ -1,6 +1,6 @@
 package dev.toolkt.reactive
 
-sealed class EventStream<out EventT> {
+abstract class EventStream<out EventT> {
     internal data object Never : EventStream<Nothing>()
 
     sealed interface Notification<out EventT>
