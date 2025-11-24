@@ -12,5 +12,8 @@ dependencyResolutionManagement {
     }
 }
 
-include("collections")
-include("reactive")
+include(
+    "collections",
+    "reactive",
+    "js-api-compat",
+)
