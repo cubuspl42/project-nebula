@@ -11,11 +11,11 @@ import kotlin.test.Test
 class EventStream_hold_tests {
     @Test
     fun test_passiveSample_sourceNever() {
-        val subjectCell = TestUtils.spawnStatefulEntity {
+        val subjectCell = CellTestUtils.spawnStatefulCell {
             EventStream.Never.hold(initialValue = 10)
         }
 
-        CellTestUtils.verifyPassiveSample(
+        CellTestUtils.verifySample(
             subjectCell = subjectCell,
             expectedValue = 10,
         )
@@ -25,11 +25,11 @@ class EventStream_hold_tests {
     fun test_passiveSample_initial() {
         val sourceEventStream = EventStreamTestUtils.createInputEventStream<Int>()
 
-        val subjectCell = TestUtils.spawnStatefulEntity {
+        val subjectCell = CellTestUtils.spawnStatefulCell {
             sourceEventStream.hold(initialValue = 10)
         }
 
-        CellTestUtils.verifyPassiveSample(
+        CellTestUtils.verifySample(
             subjectCell = subjectCell,
             expectedValue = 10,
         )
@@ -39,7 +39,7 @@ class EventStream_hold_tests {
     fun test_passiveSample_afterSourceEmits() {
         val sourceEventStream = EventStreamTestUtils.createInputEventStream<Int>()
 
-        val subjectCell = TestUtils.spawnStatefulEntity {
+        val subjectCell = CellTestUtils.spawnStatefulCell {
             sourceEventStream.hold(initialValue = 10)
         }
 
@@ -49,7 +49,7 @@ class EventStream_hold_tests {
             ),
         )
 
-        CellTestUtils.verifyPassiveSample(
+        CellTestUtils.verifySample(
             subjectCell = subjectCell,
             expectedValue = 11,
         )
@@ -59,7 +59,7 @@ class EventStream_hold_tests {
     fun test_update() {
         val sourceEventStream = EventStreamTestUtils.createInputEventStream<Int>()
 
-        val subjectCell = TestUtils.spawnStatefulEntity {
+        val subjectCell = CellTestUtils.spawnStatefulCell {
             sourceEventStream.hold(initialValue = 10)
         }
 
@@ -71,5 +71,18 @@ class EventStream_hold_tests {
             expectedOldValue = 10,
             expectedNewValue = 11,
         )
+    }
+
+    @Test
+    fun test_update_atSpawn() {
+        val sourceEventStream = EventStreamTestUtils.createInputEventStream<Int>()
+
+        CellTestUtils.spawnStatefulCellUpdating(
+            inputStimulation = sourceEventStream.emit(emittedEvent = 11),
+            expectedOldValue = 10,
+            expectedUpdatedValue = 11,
+        ) {
+            sourceEventStream.hold(initialValue = 10)
+        }
     }
 }

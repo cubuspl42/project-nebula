@@ -13,10 +13,8 @@ class HoldCellVertex<ValueT>(
     initialValue: ValueT,
 ) : AbstractStatefulWarmCellVertex<ValueT>(
     initialValue = initialValue,
-    initialOngoingUpdate = sourceVertex.ongoingEmission?.let { sourceOngoingEmission ->
-        buildUpdate(sourceEmission = sourceOngoingEmission)
-    },
-), LiveEventStreamVertex.BasicSubscriber<ValueT> {
+
+    ), LiveEventStreamVertex.BasicSubscriber<ValueT> {
     companion object {
         fun <ValueT> buildUpdate(
             sourceEmission: EventStreamVertex.Emission<ValueT>,
@@ -47,5 +45,12 @@ class HoldCellVertex<ValueT>(
             facade = this,
             subscriber = this,
         )
+
+        sourceVertex.ongoingEmission?.let { sourceOngoingEmission ->
+            exposeUpdate(
+                propagationContext = propagationContext,
+                update = buildUpdate(sourceEmission = sourceOngoingEmission),
+            )
+        }
     }
 }

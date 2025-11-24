@@ -1,10 +1,7 @@
 package dev.toolkt.reactive.cell
 
 import dev.toolkt.reactive.Cell
-import dev.toolkt.reactive.EventStream
-import dev.toolkt.reactive.hold
 import dev.toolkt.reactive.map
-import dev.toolkt.reactive.test_utils.TestUtils
 import dev.toolkt.reactive.test_utils.cell.CellTestUtils
 import kotlin.test.Test
 
@@ -18,7 +15,7 @@ class Cell_map_tests {
 
         val subjectCell = sourceCell.map { it.toString() }
 
-        CellTestUtils.verifyPassiveSample(
+        CellTestUtils.verifySample(
             subjectCell = subjectCell,
             expectedValue = "10",
         )
@@ -30,7 +27,7 @@ class Cell_map_tests {
             constValue = 10,
         ).map { it.toString() }
 
-        CellTestUtils.verifyPassiveSample(
+        CellTestUtils.verifySample(
             subjectCell = subjectCell,
             expectedValue = "10",
         )

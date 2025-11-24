@@ -6,12 +6,10 @@ import dev.toolkt.reactive.internal.cell.CellVertex.Update
 import dev.toolkt.reactive.internal.cell.WarmCellVertex
 import dev.toolkt.reactive.internal.cell.WarmCellVertex.Observer
 
-abstract class AbstractWarmCellVertex<ValueT>(
-    initialOngoingUpdate: Update<ValueT>?,
-) : WarmCellVertex<ValueT>, CommittableVertex {
+abstract class AbstractWarmCellVertex<ValueT>() : WarmCellVertex<ValueT>, CommittableVertex {
     private var _registeredObservers: MutableSet<Observer<ValueT>> = mutableSetOf<Observer<ValueT>>()
 
-    private var _ongoingUpdate: Update<ValueT>? = initialOngoingUpdate
+    private var _ongoingUpdate: Update<ValueT>? = null
 
     private var _isEnqueuedForCommitment = false
 

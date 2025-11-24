@@ -15,7 +15,6 @@ internal class TestInputCell<ValueT>(
 ) : Cell<ValueT>() {
     private val _vertex = object : AbstractStatefulWarmCellVertex<ValueT>(
         initialValue = initialValue,
-        initialOngoingUpdate = null,
     ), CommittableVertex {
         fun exposeAndPropagateUpdatedValue(
             propagationContext: Transactions.PropagationContext,

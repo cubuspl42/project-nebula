@@ -20,7 +20,7 @@ data object EventStream_hold_garbageCollection_testSuite : AsyncTestGroup() {
             val sourceEventStream = EventStreamTestUtils.createInputEventStream<Int>()
 
             JsCellTestUtils.ensureCollectible {
-                TestUtils.spawnStatefulEntity {
+                CellTestUtils.spawnStatefulCell {
                     sourceEventStream.hold(initialValue = 10)
                 }
             }
@@ -32,7 +32,7 @@ data object EventStream_hold_garbageCollection_testSuite : AsyncTestGroup() {
             val sourceEventStream = EventStreamTestUtils.createInputEventStream<Int>()
 
             JsCellTestUtils.ensureCollectible {
-                val subjectCell = TestUtils.spawnStatefulEntity {
+                val subjectCell = CellTestUtils.spawnStatefulCell {
                     sourceEventStream.hold(initialValue = 10)
                 }
 

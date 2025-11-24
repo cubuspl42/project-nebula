@@ -1,12 +1,15 @@
 package dev.toolkt.reactive.test_utils.cell
 
 import dev.toolkt.reactive.Cell
+import dev.toolkt.reactive.MomentContext
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.cell.WarmCellVertex
 import dev.toolkt.reactive.test_utils.TestInputStimulation
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 internal object CellTestUtils {
     fun <ValueT> createInputCell(
@@ -15,7 +18,79 @@ internal object CellTestUtils {
         initialValue = initialValue,
     )
 
-    fun <ValueT> verifyPassiveSample(
+    /**
+     * Spawn a stateful cell, not expecting it to update during spawn.
+     */
+    fun <ValueT : Any> spawnStatefulCell(
+        spawn: context(MomentContext) () -> Cell<ValueT>,
+    ): Cell<ValueT> = Transactions.execute { propagationContext ->
+
+        val subjectCell = with(
+            MomentContext(
+                propagationContext = propagationContext,
+            ),
+        ) {
+            spawn()
+        }
+
+        val ongoingUpdate = subjectCell.vertex.ongoingUpdate
+
+        assertNull(
+            actual = ongoingUpdate,
+            message = "Spawned subject cell has an ongoing update unexpectedly",
+        )
+
+        return@execute subjectCell
+    }
+
+    /**
+     * Spawn a stateful cell, expecting it to update during spawn to [expectedUpdatedValue].
+     */
+    fun <ValueT> spawnStatefulCellUpdating(
+        inputStimulation: TestInputStimulation? = null,
+        expectedOldValue: ValueT,
+        expectedUpdatedValue: ValueT,
+        spawn: context(MomentContext) () -> Cell<ValueT>,
+    ): Cell<ValueT> = Transactions.execute { propagationContext ->
+        inputStimulation?.stimulate(
+            propagationContext = propagationContext,
+        )
+
+        val subjectCell = with(
+            MomentContext(
+                propagationContext = propagationContext,
+            ),
+        ) {
+            spawn()
+        }
+
+        val subjectVertex = subjectCell.vertex
+
+        val sampledOldValue = subjectVertex.getOldValue()
+
+        assertEquals(
+            expected = expectedOldValue,
+            actual = sampledOldValue,
+            message = "Spawned subject cell's old value did not match expected old value",
+        )
+
+        val ongoingUpdate = subjectVertex.ongoingUpdate
+
+        assertNotNull(
+            actual = ongoingUpdate,
+            message = "Spawned subject cell has no ongoing update unexpectedly",
+        )
+
+        assertEquals(
+            expected = expectedUpdatedValue,
+            actual = ongoingUpdate.updatedValue,
+        )
+
+        return@execute subjectCell
+    }
+
+
+    fun <ValueT> verifySample(
         subjectCell: Cell<ValueT>,
         expectedValue: ValueT,
     ) {
@@ -28,7 +103,7 @@ internal object CellTestUtils {
         assertEquals(
             expected = expectedValue,
             actual = sampledValue,
-            message = "Passive sample of subject cell did not yield the expected value",
+            message = "Sampled value of subject cell did not yield the expected value",
         )
     }
 
