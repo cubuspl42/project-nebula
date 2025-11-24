@@ -5,18 +5,17 @@ import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.event_stream.EventStreamVertex
 import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex
 import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex.Subscriber
-import dev.toolkt.reactive.internal.utils.weak_bag.MutableWeakBag
+import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex.SubscriberStatus
+import dev.toolkt.reactive.internal.utils.weak_bag.MutableBag
 import kotlin.jvm.JvmInline
 
 abstract class AbstractLiveEventStreamVertex<EventT> : LiveEventStreamVertex<EventT>, CommittableVertex {
     @JvmInline
-    private value class WeakSubscriberHandleImpl<EventT>(
-        val internalHandle: MutableWeakBag.Handle<Subscriber<EventT>>,
-    ) : LiveEventStreamVertex.WeakSubscriberHandle
+    private value class SubscriberHandleImpl<EventT>(
+        val internalHandle: MutableBag.Handle<Subscriber<EventT>>,
+    ) : LiveEventStreamVertex.SubscriberHandle
 
-    private val _registeredStrongSubscribers: MutableSet<Subscriber<EventT>> = mutableSetOf<Subscriber<EventT>>()
-
-    private val _registeredWeakSubscribers: MutableWeakBag<Subscriber<EventT>> = MutableWeakBag<Subscriber<EventT>>()
+    private val _registeredSubscribers: MutableBag<Subscriber<EventT>> = MutableBag()
 
     private var _ongoingEmission: EventStreamVertex.Emission<EventT>? = null
 
@@ -25,61 +24,34 @@ abstract class AbstractLiveEventStreamVertex<EventT> : LiveEventStreamVertex<Eve
     final override val ongoingEmission: EventStreamVertex.Emission<EventT>?
         get() = _ongoingEmission
 
-    final override fun registerStrongSubscriber(
+    override fun registerSubscriber(
         propagationContext: Transactions.PropagationContext,
         subscriber: Subscriber<EventT>,
-    ) {
-        val registeredSubscribers = this._registeredStrongSubscribers
+    ): LiveEventStreamVertex.SubscriberHandle {
+        val internalHandle = _registeredSubscribers.add(subscriber)
 
-        val wasAdded = registeredSubscribers.add(
-            subscriber
-        )
-
-        if (!wasAdded) {
-            throw IllegalStateException("Subscriber is already registered.")
-        }
-
-        if (registeredSubscribers.size == 1) {
+        if (_registeredSubscribers.size == 1) {
             onFirstSubscriberActivated(
                 propagationContext = propagationContext,
             )
         }
-    }
 
-    final override fun unregisterStrongSubscriber(
-        subscriber: Subscriber<EventT>,
-    ) {
-        val wasRemoved = _registeredStrongSubscribers.remove(subscriber)
-
-        if (!wasRemoved) {
-            throw IllegalStateException("Subscriber is not registered.")
-        }
-
-        if (_registeredStrongSubscribers.isEmpty()) {
-            onLastSubscriberDeactivated()
-        }
-    }
-
-    final override fun registerWeakSubscriber(
-        propagationContext: Transactions.PropagationContext,
-        subscriber: Subscriber<EventT>,
-    ): LiveEventStreamVertex.WeakSubscriberHandle {
-        val internalHandle = _registeredWeakSubscribers.add(subscriber)
-
-        return WeakSubscriberHandleImpl(
+        return SubscriberHandleImpl(
             internalHandle = internalHandle,
         )
     }
 
-    final override fun unregisterWeakSubscriber(
-        handle: LiveEventStreamVertex.WeakSubscriberHandle,
+    override fun unregisterSubscriber(
+        handle: LiveEventStreamVertex.SubscriberHandle,
     ) {
         @Suppress("UNCHECKED_CAST") val handleImpl =
-            handle as? WeakSubscriberHandleImpl<EventT> ?: throw IllegalArgumentException("Invalid handle")
+            handle as? SubscriberHandleImpl<EventT> ?: throw IllegalArgumentException("Invalid handle")
 
-        _registeredWeakSubscribers.remove(
-            handleImpl.internalHandle,
-        )
+        _registeredSubscribers.remove(handleImpl.internalHandle)
+
+        if (_registeredSubscribers.size == 0) {
+            onLastSubscriberDeactivated()
+        }
     }
 
     final override fun commit() {
@@ -127,18 +99,14 @@ abstract class AbstractLiveEventStreamVertex<EventT> : LiveEventStreamVertex<Eve
         propagationContext: Transactions.PropagationContext,
         emission: EventStreamVertex.Emission<EventT>?,
     ) {
-        _registeredStrongSubscribers.forEach { subscriber ->
-            subscriber.handleEmission(
+        _registeredSubscribers.forEach { subscriber ->
+            val subscriberStatus = subscriber.handleEmissionWithStatus(
                 propagationContext = propagationContext,
                 emission = emission,
             )
-        }
 
-        _registeredWeakSubscribers.forEach { subscriber ->
-            subscriber.handleEmission(
-                propagationContext = propagationContext,
-                emission = emission,
-            )
+            // Remove the subscriber if it's unreachable
+            subscriberStatus == SubscriberStatus.Unreachable
         }
     }
 

@@ -5,7 +5,7 @@ import dev.toolkt.reactive.EventStream
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.event_stream.EventStreamVertex.Emission
 import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex
-import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex.Subscriber
+import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex.BasicSubscriber
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
@@ -32,9 +32,9 @@ internal object EventStreamTestUtils {
         // Register a subscriber within a separate transaction, as this is the most natural scenario. It would be worth
         // testing the case when the subscriber is registered within the same transaction as the stimulation, though.
         Transactions.execute { propagationContext ->
-            subjectVertex.registerStrongSubscriber(
+            subjectVertex.registerSubscriber(
                 propagationContext = propagationContext,
-                subscriber = object : Subscriber<EventT> {
+                subscriber = object : BasicSubscriber<EventT> {
                     override fun handleEmission(
                         propagationContext: Transactions.PropagationContext,
                         emission: Emission<EventT>?,

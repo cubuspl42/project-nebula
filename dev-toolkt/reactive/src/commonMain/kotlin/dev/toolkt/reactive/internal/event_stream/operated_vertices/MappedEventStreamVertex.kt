@@ -3,13 +3,16 @@ package dev.toolkt.reactive.internal.event_stream.operated_vertices
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.event_stream.EventStreamVertex
 import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex
-import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex.Subscriber
+import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex.BasicSubscriber
+import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex.SubscriberHandle
 import dev.toolkt.reactive.internal.event_stream.abstract_vertices.AbstractStatelessEventStreamVertex
 
 class MappedEventStreamVertex<EventT, TransformedEventT>(
     private val sourceVertex: LiveEventStreamVertex<EventT>,
     private val transform: (EventT) -> TransformedEventT,
-) : AbstractStatelessEventStreamVertex<TransformedEventT>(), Subscriber<EventT> {
+) : AbstractStatelessEventStreamVertex<TransformedEventT>(), BasicSubscriber<EventT> {
+    private var subscriptionHandle: SubscriberHandle? = null
+
     /**
      * Handle the emission of the source event stream.
      */
@@ -37,7 +40,11 @@ class MappedEventStreamVertex<EventT, TransformedEventT>(
     override fun activate(
         propagationContext: Transactions.PropagationContext,
     ): EventStreamVertex.Emission<TransformedEventT>? {
-        sourceVertex.registerStrongSubscriber(
+        if (subscriptionHandle != null) {
+            throw IllegalStateException("Vertex seems to be already active")
+        }
+
+        subscriptionHandle = sourceVertex.registerSubscriber(
             propagationContext = propagationContext,
             subscriber = this,
         )
@@ -46,8 +53,13 @@ class MappedEventStreamVertex<EventT, TransformedEventT>(
     }
 
     override fun deactivate() {
-        sourceVertex.unregisterStrongSubscriber(
-            subscriber = this,
+        val subscriptionHandle =
+            this.subscriptionHandle ?: throw IllegalStateException("Vertex doesn't seem to be active")
+
+        sourceVertex.unregisterSubscriber(
+            handle = subscriptionHandle,
         )
+
+        this.subscriptionHandle = null
     }
 }

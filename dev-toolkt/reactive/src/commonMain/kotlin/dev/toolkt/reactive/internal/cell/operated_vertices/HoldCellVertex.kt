@@ -16,7 +16,7 @@ class HoldCellVertex<ValueT>(
     initialOngoingUpdate = sourceVertex.ongoingEmission?.let { sourceOngoingEmission ->
         buildUpdate(sourceEmission = sourceOngoingEmission)
     },
-), LiveEventStreamVertex.Subscriber<ValueT> {
+), LiveEventStreamVertex.BasicSubscriber<ValueT> {
     companion object {
         fun <ValueT> buildUpdate(
             sourceEmission: EventStreamVertex.Emission<ValueT>,
