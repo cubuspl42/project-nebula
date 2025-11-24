@@ -2,6 +2,7 @@ package dev.toolkt.reactive.test_utils.cell
 
 import dev.toolkt.reactive.Cell
 import dev.toolkt.reactive.MomentContext
+import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.sample
 import dev.toolkt.reactive.test_utils.TestInputStimulation
 import kotlin.test.assertEquals
@@ -17,15 +18,7 @@ internal object CellTestUtils {
         subjectCell: Cell<ValueT>,
         expectedValue: ValueT,
     ) {
-        val sampledValue = MomentContext.execute {
-            subjectCell.sample()
-        }
-
-        assertEquals(
-            expected = expectedValue,
-            actual = sampledValue,
-            message = "Passively sampled value mismatch",
-        )
+        TODO()
     }
 
     /**

@@ -1,0 +1,30 @@
+package dev.toolkt.reactive.internal.event_stream.abstract_vertices
+
+import dev.toolkt.reactive.internal.Transactions
+import dev.toolkt.reactive.internal.event_stream.EventStreamVertex
+
+abstract class AbstractStatelessEventStreamVertex<EventT> : AbstractLiveEventStreamVertex<EventT>() {
+    final override fun onFirstSubscriberActivated(
+        propagationContext: Transactions.PropagationContext,
+    ) {
+        val emissionOnActivation = activate(
+            propagationContext = propagationContext,
+        )
+
+        exposeEmission(
+            propagationContext = propagationContext,
+            emission = emissionOnActivation,
+        )
+    }
+
+    final override fun onLastSubscriberDeactivated(
+    ) {
+        deactivate()
+    }
+
+    abstract fun activate(
+        propagationContext: Transactions.PropagationContext,
+    ): EventStreamVertex.Emission<EventT>?
+
+    abstract fun deactivate()
+}

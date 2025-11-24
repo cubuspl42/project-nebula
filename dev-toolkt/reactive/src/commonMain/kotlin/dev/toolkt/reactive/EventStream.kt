@@ -1,7 +1,18 @@
 package dev.toolkt.reactive
 
+import dev.toolkt.reactive.internal.event_stream.EventStreamVertex
+import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex
+import dev.toolkt.reactive.internal.event_stream.TerminatedEventStreamVertex
+import dev.toolkt.reactive.internal.event_stream.operated_vertices.MappedEventStreamVertex
+
 abstract class EventStream<out EventT> {
-    internal data object Never : EventStream<Nothing>()
+    internal data object Never : EventStream<Nothing>() {
+        override val vertex: EventStreamVertex<Nothing> = TerminatedEventStreamVertex()
+    }
+
+    internal data class Ordinary<EventT>(
+        override val vertex: EventStreamVertex<EventT>,
+    ) : EventStream<EventT>()
 
     sealed interface Notification<out EventT>
 
@@ -93,6 +104,8 @@ abstract class EventStream<out EventT> {
             eventStream3: EventStream<EventT>,
         ): EventStream<EventT> = TODO()
     }
+
+    abstract val vertex: EventStreamVertex<EventT>
 }
 
 /**
@@ -141,7 +154,16 @@ fun <EventT> EventStream<EventT>.subscribe(
 
 fun <EventT, TransformedEventT> EventStream<EventT>.map(
     transform: (EventT) -> TransformedEventT,
-): EventStream<TransformedEventT> = TODO()
+): EventStream<TransformedEventT> = EventStream.Ordinary(
+    vertex = when (val sourceVertex = this.vertex) {
+        is LiveEventStreamVertex -> MappedEventStreamVertex(
+            sourceVertex = sourceVertex,
+            transform = transform,
+        )
+
+        is TerminatedEventStreamVertex -> TerminatedEventStreamVertex()
+    },
+)
 
 fun <EventT, TransformedEventT : Any> EventStream<EventT>.mapNotNull(
     transform: (EventT) -> TransformedEventT?,
