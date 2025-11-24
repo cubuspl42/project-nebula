@@ -10,11 +10,6 @@ interface LiveEventStreamVertex<out EventT> : EventStreamVertex<EventT> {
         )
     }
 
-    enum class SubscriberState {
-        Active,
-        Inactive,
-    }
-
     fun registerSubscriber(
         propagationContext: Transactions.PropagationContext,
         subscriber: Subscriber<EventT>,

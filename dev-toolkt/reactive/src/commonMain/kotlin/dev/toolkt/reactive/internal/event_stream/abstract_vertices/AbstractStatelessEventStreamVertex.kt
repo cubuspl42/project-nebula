@@ -17,8 +17,7 @@ abstract class AbstractStatelessEventStreamVertex<EventT> : AbstractLiveEventStr
         )
     }
 
-    final override fun onLastSubscriberDeactivated(
-    ) {
+    final override fun onLastSubscriberDeactivated() {
         deactivate()
     }
 

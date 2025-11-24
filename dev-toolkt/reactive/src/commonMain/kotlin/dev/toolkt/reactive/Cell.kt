@@ -1,6 +1,25 @@
 package dev.toolkt.reactive
 
+import dev.toolkt.reactive.internal.cell.CellVertex
+import dev.toolkt.reactive.internal.cell.FrozenCellVertex
+import dev.toolkt.reactive.internal.cell.PureCellVertex
+import dev.toolkt.reactive.internal.cell.WarmCellVertex
+import dev.toolkt.reactive.internal.cell.operated_vertices.MappedFrozenCellVertex
+import dev.toolkt.reactive.internal.cell.operated_vertices.MappedWarmCellVertex
+
 abstract class Cell<out ValueT> {
+    internal class Const<out ValueT>(
+        constValue: ValueT,
+    ) : Cell<ValueT>() {
+        override val vertex: CellVertex<ValueT> = PureCellVertex(
+            value = constValue,
+        )
+    }
+
+    internal class Ordinary<out ValueT>(
+        override val vertex: CellVertex<ValueT>,
+    ) : Cell<ValueT>()
+
     sealed interface Notification<out ValueT>
 
     sealed interface UpdateNotification<out ValueT> : Notification<ValueT> {
@@ -108,6 +127,8 @@ abstract class Cell<out ValueT> {
             outerCell: Cell<EventStream<ValueT>>,
         ): EventStream<ValueT> = TODO()
     }
+
+    abstract val vertex: CellVertex<ValueT>
 }
 
 fun <ValueT> Cell<ValueT>.observe(
@@ -122,7 +143,19 @@ context(momentContext: MomentContext) fun <ValueT> Cell<ValueT>.sample(): ValueT
 
 fun <ValueT, TransformedValueT> Cell<ValueT>.map(
     transform: (ValueT) -> TransformedValueT,
-): Cell<TransformedValueT> = TODO()
+): Cell<TransformedValueT> = Cell.Ordinary(
+    vertex = when(val sourceVertex = this.vertex) {
+        is FrozenCellVertex -> MappedFrozenCellVertex(
+            sourceVertex = sourceVertex,
+            transform = transform,
+        )
+
+        is WarmCellVertex -> MappedWarmCellVertex(
+            sourceVertex = sourceVertex,
+            transform = transform,
+        )
+    }
+)
 
 // TODO: Optimize this
 val <ValueT> Cell<ValueT>.newValues: EventStream<ValueT>

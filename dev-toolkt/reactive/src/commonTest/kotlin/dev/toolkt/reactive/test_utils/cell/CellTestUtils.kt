@@ -1,11 +1,12 @@
 package dev.toolkt.reactive.test_utils.cell
 
 import dev.toolkt.reactive.Cell
-import dev.toolkt.reactive.MomentContext
 import dev.toolkt.reactive.internal.Transactions
-import dev.toolkt.reactive.sample
+import dev.toolkt.reactive.internal.cell.CellVertex
+import dev.toolkt.reactive.internal.cell.WarmCellVertex
 import dev.toolkt.reactive.test_utils.TestInputStimulation
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 
 internal object CellTestUtils {
     fun <ValueT> createInputCell(
@@ -18,7 +19,17 @@ internal object CellTestUtils {
         subjectCell: Cell<ValueT>,
         expectedValue: ValueT,
     ) {
-        TODO()
+        val subjectVertex = subjectCell.vertex
+
+        val sampledValue = Transactions.execute {
+            subjectVertex.getOldValue()
+        }
+
+        assertEquals(
+            expected = expectedValue,
+            actual = sampledValue,
+            message = "Passive sample of subject cell did not yield the expected value",
+        )
     }
 
     /**
@@ -31,7 +42,14 @@ internal object CellTestUtils {
         expectedOldValue: ValueT,
         expectedNewValue: ValueT,
     ) {
-        TODO()
+        verifyReceivedVertexUpdate(
+            subjectCell = subjectCell,
+            inputStimulation = inputStimulation,
+            expectedOldValue = expectedOldValue,
+            expectedUpdate = CellVertex.Update(
+                updatedValue = expectedNewValue,
+            ),
+        )
     }
 
     /**
@@ -43,6 +61,88 @@ internal object CellTestUtils {
         inputStimulation: TestInputStimulation,
         expectedUnaffectedValue: ValueT,
     ) {
-        TODO()
+        verifyReceivedVertexUpdate(
+            subjectCell = subjectCell,
+            inputStimulation = inputStimulation,
+            expectedOldValue = expectedUnaffectedValue,
+            expectedUpdate = null,
+        )
+    }
+
+    private fun <ValueT> verifyReceivedVertexUpdate(
+        subjectCell: Cell<ValueT>,
+        inputStimulation: TestInputStimulation,
+        expectedOldValue: ValueT,
+        expectedUpdate: CellVertex.Update<ValueT>?,
+    ) {
+        val subjectCellVertex = subjectCell.vertex
+
+        assertIs<WarmCellVertex<ValueT>>(
+            value = subjectCellVertex,
+            message = "Subject cell vertex is already frozen",
+        )
+
+        var receivedUpdate: CellVertex.Update<ValueT>? = null
+
+        Transactions.execute { propagationContext ->
+            subjectCellVertex.registerObserver(
+                propagationContext = propagationContext,
+                observer = object : WarmCellVertex.Observer<ValueT> {
+                    override fun handleUpdate(
+                        propagationContext: Transactions.PropagationContext,
+                        update: CellVertex.Update<ValueT>?,
+                    ) {
+                        receivedUpdate = update
+                    }
+                },
+            )
+        }
+
+        val preSampledValue = Transactions.execute {
+            subjectCellVertex.getOldValue()
+        }
+
+        assertEquals(
+            expected = expectedOldValue,
+            actual = preSampledValue,
+            message = "Pre-update sampled value mismatch",
+        )
+
+        val intraSampledValue = Transactions.execute(
+            propagate = { processingContext ->
+                inputStimulation.stimulate(
+                    propagationContext = processingContext,
+                )
+
+                subjectCellVertex.getOldValue()
+            },
+        )
+
+        assertEquals(
+            expected = expectedUpdate,
+            actual = receivedUpdate,
+            message = "Received update mismatch",
+        )
+
+        assertEquals(
+            expected = expectedOldValue,
+            actual = intraSampledValue,
+            message = "Intra-update sampled value mismatch",
+        )
+
+        val postSampledValue = Transactions.execute {
+            subjectCellVertex.getOldValue()
+        }
+
+        val expectedNewValue = when (expectedUpdate) {
+            null -> expectedOldValue
+            else -> expectedUpdate.updatedValue
+        }
+
+        assertEquals(
+            expected = expectedNewValue,
+            actual = postSampledValue,
+            message = "Post-update sampled value mismatch",
+        )
     }
 }

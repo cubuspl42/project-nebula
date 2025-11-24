@@ -6,11 +6,11 @@ import dev.toolkt.reactive.internal.event_stream.TerminatedEventStreamVertex
 import dev.toolkt.reactive.internal.event_stream.operated_vertices.MappedEventStreamVertex
 
 abstract class EventStream<out EventT> {
-    internal data object Never : EventStream<Nothing>() {
+    internal object Never : EventStream<Nothing>() {
         override val vertex: EventStreamVertex<Nothing> = TerminatedEventStreamVertex()
     }
 
-    internal data class Ordinary<EventT>(
+    internal class Ordinary<EventT>(
         override val vertex: EventStreamVertex<EventT>,
     ) : EventStream<EventT>()
 
