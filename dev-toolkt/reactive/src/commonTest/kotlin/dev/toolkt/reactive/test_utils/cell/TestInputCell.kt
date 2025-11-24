@@ -5,6 +5,7 @@ import dev.toolkt.reactive.internal.CommittableVertex
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.cell.CellVertex.Update
+import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractStatefulWarmCellVertex
 import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractWarmCellVertex
 import dev.toolkt.reactive.internal.event_stream.EventStreamVertex
 import dev.toolkt.reactive.test_utils.TestInputStimulation
@@ -12,11 +13,10 @@ import dev.toolkt.reactive.test_utils.TestInputStimulation
 internal class TestInputCell<ValueT>(
     initialValue: ValueT,
 ) : Cell<ValueT>() {
-    private val _vertex = object : AbstractWarmCellVertex<ValueT>(), CommittableVertex {
-        private var _value: ValueT = initialValue
-
-        override fun getOldValue(): ValueT = _value
-
+    private val _vertex = object : AbstractStatefulWarmCellVertex<ValueT>(
+        initialValue = initialValue,
+        initialOngoingUpdate = null,
+    ), CommittableVertex {
         fun exposeAndPropagateUpdatedValue(
             propagationContext: Transactions.PropagationContext,
             updatedValue: ValueT,
@@ -27,14 +27,6 @@ internal class TestInputCell<ValueT>(
                     updatedValue = updatedValue,
                 ),
             )
-        }
-
-        override fun commit(
-            ongoingUpdate: Update<ValueT>?,
-        ) {
-            if (ongoingUpdate != null) {
-                _value = ongoingUpdate.updatedValue
-            }
         }
     }
 

@@ -4,12 +4,12 @@ import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex.Update
 import dev.toolkt.reactive.internal.cell.WarmCellVertex
 import dev.toolkt.reactive.internal.cell.WarmCellVertex.Observer
-import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractStatelessCellVertex
+import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractStatelessWarmCellVertex
 
 class MappedWarmCellVertex<ValueT, TransformedValueT>(
     private val sourceVertex: WarmCellVertex<ValueT>,
     private val transform: (ValueT) -> TransformedValueT,
-) : AbstractStatelessCellVertex<TransformedValueT>(), Observer<ValueT> {
+) : AbstractStatelessWarmCellVertex<TransformedValueT>(), Observer<ValueT> {
     /**
      * Handle the update of the source event stream.
      */

@@ -1,3 +1,7 @@
 package dev.toolkt.reactive
 
-class MomentContext internal constructor()
+import dev.toolkt.reactive.internal.Transactions
+
+class MomentContext internal constructor(
+    internal val propagationContext: Transactions.PropagationContext,
+)

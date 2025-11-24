@@ -8,7 +8,7 @@ import dev.toolkt.reactive.internal.cell.operated_vertices.MappedFrozenCellVerte
 import dev.toolkt.reactive.internal.cell.operated_vertices.MappedWarmCellVertex
 
 abstract class Cell<out ValueT> {
-    internal class Const<out ValueT>(
+    class Const<out ValueT>(
         constValue: ValueT,
     ) : Cell<ValueT>() {
         override val vertex: CellVertex<ValueT> = PureCellVertex(
@@ -144,7 +144,7 @@ context(momentContext: MomentContext) fun <ValueT> Cell<ValueT>.sample(): ValueT
 fun <ValueT, TransformedValueT> Cell<ValueT>.map(
     transform: (ValueT) -> TransformedValueT,
 ): Cell<TransformedValueT> = Cell.Ordinary(
-    vertex = when(val sourceVertex = this.vertex) {
+    vertex = when (val sourceVertex = this.vertex) {
         is FrozenCellVertex -> MappedFrozenCellVertex(
             sourceVertex = sourceVertex,
             transform = transform,

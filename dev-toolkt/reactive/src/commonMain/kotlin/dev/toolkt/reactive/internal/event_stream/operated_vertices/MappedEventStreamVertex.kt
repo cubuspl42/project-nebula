@@ -37,7 +37,7 @@ class MappedEventStreamVertex<EventT, TransformedEventT>(
     override fun activate(
         propagationContext: Transactions.PropagationContext,
     ): EventStreamVertex.Emission<TransformedEventT>? {
-        sourceVertex.registerSubscriber(
+        sourceVertex.registerStrongSubscriber(
             propagationContext = propagationContext,
             subscriber = this,
         )
@@ -46,7 +46,7 @@ class MappedEventStreamVertex<EventT, TransformedEventT>(
     }
 
     override fun deactivate() {
-        sourceVertex.unregisterSubscriber(
+        sourceVertex.unregisterStrongSubscriber(
             subscriber = this,
         )
     }

@@ -14,6 +14,14 @@ kotlin {
     compilerOptionsWithDefaults()
 
     sourceSets {
+        commonMain.dependencies {
+            implementation(libs.devToolkt.platform)
+        }
+
+        jsMain.dependencies {
+            implementation(libs.devToolkt.jsApiCompat)
+        }
+
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }

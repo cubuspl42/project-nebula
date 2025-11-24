@@ -1,5 +1,7 @@
 package dev.toolkt.reactive
 
+import dev.toolkt.reactive.internal.cell.PureCellVertex
+import dev.toolkt.reactive.internal.cell.operated_vertices.HoldCellVertex
 import dev.toolkt.reactive.internal.event_stream.EventStreamVertex
 import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex
 import dev.toolkt.reactive.internal.event_stream.TerminatedEventStreamVertex
@@ -193,7 +195,19 @@ context(momentContext: MomentContext) fun <EventT> EventStream<EventT>.take(
 
 context(momentContext: MomentContext) fun <EventT> EventStream<EventT>.hold(
     initialValue: EventT,
-): Cell<EventT> = TODO()
+): Cell<EventT> = Cell.Ordinary(
+    vertex = when (val sourceVertex = this.vertex) {
+        is LiveEventStreamVertex -> HoldCellVertex(
+            propagationContext = momentContext.propagationContext,
+            sourceVertex = sourceVertex,
+            initialValue = initialValue,
+        )
+
+        is TerminatedEventStreamVertex -> PureCellVertex(
+            value = initialValue,
+        )
+    }
+)
 
 context(momentContext: MomentContext) fun <EventT, AccT> EventStream<EventT>.accumulate(
     initialAccValue: AccT,

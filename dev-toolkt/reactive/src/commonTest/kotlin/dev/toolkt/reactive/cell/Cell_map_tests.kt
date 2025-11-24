@@ -1,6 +1,10 @@
 package dev.toolkt.reactive.cell
 
+import dev.toolkt.reactive.Cell
+import dev.toolkt.reactive.EventStream
+import dev.toolkt.reactive.hold
 import dev.toolkt.reactive.map
+import dev.toolkt.reactive.test_utils.TestUtils
 import dev.toolkt.reactive.test_utils.cell.CellTestUtils
 import kotlin.test.Test
 
@@ -13,6 +17,18 @@ class Cell_map_tests {
         )
 
         val subjectCell = sourceCell.map { it.toString() }
+
+        CellTestUtils.verifyPassiveSample(
+            subjectCell = subjectCell,
+            expectedValue = "10",
+        )
+    }
+
+    @Test
+    fun test_passiveSample_sourceConst() {
+        val subjectCell = Cell.Const(
+            constValue = 10,
+        ).map { it.toString() }
 
         CellTestUtils.verifyPassiveSample(
             subjectCell = subjectCell,
