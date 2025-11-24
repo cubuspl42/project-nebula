@@ -16,4 +16,5 @@ include(
     "collections",
     "reactive",
     "js-api-compat",
+    "platform",
 )

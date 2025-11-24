@@ -8,6 +8,7 @@ kotlinGradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", ver
 kotlinGradlePlugin-api = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin-api", version.ref = "kotlin" }
 kotlinGradlePlugin-extra = { module = "dev.toolkt.gradlePlugins:kotlin-gradle-plugin-extra", version.ref = "kotlin-extra" }
 devToolkt-collections = { module = "dev.toolkt:collections" }
+devToolkt-jsApiCompat = { module = "dev.toolkt:js-api-compat" }
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
