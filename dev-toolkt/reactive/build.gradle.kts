@@ -1,3 +1,5 @@
+import kotlin.time.Duration.Companion.seconds
+
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
 }
@@ -9,7 +11,9 @@ setDevToolktGroup()
 kotlin {
     jvmWithDefaults()
 
-    jsWithDefaults()
+    jsWithDefaults(
+        testTimeoutDuration = 15.seconds,
+    )
 
     compilerOptionsWithDefaults()
 
@@ -24,6 +28,8 @@ kotlin {
 
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }

@@ -145,4 +145,24 @@ internal object CellTestUtils {
             message = "Post-update sampled value mismatch",
         )
     }
+
+    fun <ValueT> registerNoopObserver(
+        subjectCell: Cell<ValueT>,
+    ) {
+        val subjectCellVertex = subjectCell.vertex as? WarmCellVertex<ValueT>
+            ?: throw IllegalStateException("Subject cell vertex is already frozen")
+
+        Transactions.execute { propagationContext ->
+            subjectCellVertex.registerObserver(
+                propagationContext = propagationContext,
+                observer = object : WarmCellVertex.Observer<ValueT> {
+                    override fun handleUpdate(
+                        propagationContext: Transactions.PropagationContext,
+                        update: CellVertex.Update<ValueT>?,
+                    ) {
+                    }
+                },
+            )
+        }
+    }
 }
