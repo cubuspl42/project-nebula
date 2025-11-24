@@ -1,10 +1,8 @@
-package dev.toolkt.reactive.event_stream
+package dev.toolkt.reactive
 
-import dev.toolkt.reactive.MomentContext
-import dev.toolkt.reactive.cell.Cell
-import dev.toolkt.reactive.cell.sample
+sealed class EventStream<out EventT> {
+    internal data object Never : EventStream<Nothing>()
 
-sealed interface EventStream<out EventT> {
     sealed interface Notification<out EventT>
 
     sealed interface EmissionNotification<out EventT> : Notification<EventT> {
@@ -55,7 +53,7 @@ sealed interface EventStream<out EventT> {
 
     interface Subscriber<EventT> {
         fun handleNotification(
-            notification: EventStream.Notification<EventT>,
+            notification: Notification<EventT>,
         )
     }
 

@@ -1,10 +1,6 @@
-package dev.toolkt.reactive.cell
+package dev.toolkt.reactive
 
-import dev.toolkt.reactive.MomentContext
-import dev.toolkt.reactive.event_stream.EventStream
-import dev.toolkt.reactive.event_stream.hold
-
-sealed interface Cell<out ValueT> {
+sealed class Cell<out ValueT> {
     sealed interface Notification<out ValueT>
 
     sealed interface UpdateNotification<out ValueT> : Notification<ValueT> {
