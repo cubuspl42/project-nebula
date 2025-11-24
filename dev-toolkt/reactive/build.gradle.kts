@@ -15,11 +15,11 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(libs.devToolkt.platform)
+            implementation(project(":platform"))
         }
 
         jsMain.dependencies {
-            implementation(libs.devToolkt.jsApiCompat)
+            implementation(project(":js-api-compat"))
         }
 
         commonTest.dependencies {

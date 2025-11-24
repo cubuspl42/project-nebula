@@ -15,7 +15,7 @@ kotlin {
 
     sourceSets {
         jsMain.dependencies {
-            implementation(libs.devToolkt.jsApiCompat)
+            implementation(project(":js-api-compat"))
         }
 
         commonTest.dependencies {
