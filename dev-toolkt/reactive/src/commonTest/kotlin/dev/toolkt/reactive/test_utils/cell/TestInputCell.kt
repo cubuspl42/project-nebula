@@ -6,8 +6,6 @@ import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.cell.CellVertex.Update
 import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractStatefulWarmCellVertex
-import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractWarmCellVertex
-import dev.toolkt.reactive.internal.event_stream.EventStreamVertex
 import dev.toolkt.reactive.test_utils.TestInputStimulation
 
 internal class TestInputCell<ValueT>(
@@ -16,21 +14,41 @@ internal class TestInputCell<ValueT>(
     private val _vertex = object : AbstractStatefulWarmCellVertex<ValueT>(
         initialValue = initialValue,
     ), CommittableVertex {
-        fun exposeAndPropagateUpdatedValue(
+        fun update(
             propagationContext: Transactions.PropagationContext,
-            updatedValue: ValueT,
+            newValue: ValueT,
         ) {
             exposeAndPropagateUpdate(
                 propagationContext = propagationContext,
                 update = Update(
-                    updatedValue = updatedValue,
+                    updatedValue = newValue,
                 ),
             )
         }
 
-        fun exposeAndPropagateNullUpdate(
+        fun correctUpdate(
+            propagationContext: Transactions.PropagationContext,
+            correctedNewValue: ValueT,
+        ) {
+            if (ongoingUpdate == null) {
+                throw IllegalStateException("No ongoing update to correct")
+            }
+
+            exposeAndPropagateUpdate(
+                propagationContext = propagationContext,
+                update = Update(
+                    updatedValue = correctedNewValue,
+                ),
+            )
+        }
+
+        fun revokeUpdate(
             propagationContext: Transactions.PropagationContext,
         ) {
+            if (ongoingUpdate == null) {
+                throw IllegalStateException("No ongoing update to revoke")
+            }
+
             exposeAndPropagateUpdate(
                 propagationContext = propagationContext,
                 update = null,
@@ -44,9 +62,22 @@ internal class TestInputCell<ValueT>(
         override fun stimulate(
             propagationContext: Transactions.PropagationContext,
         ) {
-            _vertex.exposeAndPropagateUpdatedValue(
+            _vertex.update(
                 propagationContext = propagationContext,
-                updatedValue = newValue,
+                newValue = newValue,
+            )
+        }
+    }
+
+    fun correctUpdate(
+        correctedNewValue: ValueT,
+    ): TestInputStimulation = object : TestInputStimulation {
+        override fun stimulate(
+            propagationContext: Transactions.PropagationContext,
+        ) {
+            _vertex.correctUpdate(
+                propagationContext = propagationContext,
+                correctedNewValue = correctedNewValue,
             )
         }
     }
@@ -55,7 +86,7 @@ internal class TestInputCell<ValueT>(
         override fun stimulate(
             propagationContext: Transactions.PropagationContext,
         ) {
-            _vertex.exposeAndPropagateNullUpdate(
+            _vertex.revokeUpdate(
                 propagationContext = propagationContext,
             )
         }

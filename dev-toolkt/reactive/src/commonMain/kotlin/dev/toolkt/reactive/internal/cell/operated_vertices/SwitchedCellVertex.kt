@@ -4,11 +4,11 @@ import dev.toolkt.reactive.Cell
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.cell.CellVertex.Update
-import dev.toolkt.reactive.internal.cell.FrozenCellVertex
 import dev.toolkt.reactive.internal.cell.WarmCellVertex
 import dev.toolkt.reactive.internal.cell.WarmCellVertex.Observer
 import dev.toolkt.reactive.internal.cell.WarmCellVertex.ObserverHandle
 import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractStatelessWarmCellVertex
+import dev.toolkt.reactive.internal.cell.getNewValue
 import dev.toolkt.reactive.internal.cell.utils.WarmCellVertexUtils.unregisterUpstreamSourceObserver
 
 class SwitchedCellVertex<ValueT>(
@@ -66,10 +66,37 @@ class SwitchedCellVertex<ValueT>(
             propagationContext: Transactions.PropagationContext,
             update: Update<ValueT>?,
         ) {
-            exposeAndPropagateUpdate(
-                propagationContext = propagationContext,
-                update = update,
-            )
+            when (update) {
+                null -> { // The inner source cell vertex update is revoked
+                    when (val updatedInnerSourceVertex = this@SwitchedCellVertex.updatedInnerSourceVertex) {
+                        null -> { // The inner source cell vertex revoking the update is the _stable_ inner cell vertex
+                            // Revoke the update
+                            exposeAndPropagateUpdate(
+                                propagationContext = propagationContext,
+                                update = null,
+                            )
+                        }
+
+                        else -> { // The inner source cell vertex revoking the update is the _updated_ inner cell vertex
+                            // Correct the update, falling back to the old value of the updated inner cell
+                            exposeAndPropagateUpdate(
+                                propagationContext = propagationContext,
+                                update = Update(
+                                    updatedValue = updatedInnerSourceVertex.getOldValue(),
+                                ),
+                            )
+                        }
+                    }
+                }
+
+                else -> { // The inner source cell vertex has a proper update (potentially a correction)
+                    // Propagate the update (potentially correcting the previous one)
+                    exposeAndPropagateUpdate(
+                        propagationContext = propagationContext,
+                        update = update,
+                    )
+                }
+            }
         }
     }
 
@@ -80,12 +107,34 @@ class SwitchedCellVertex<ValueT>(
         propagationContext: Transactions.PropagationContext,
         update: Update<Cell<ValueT>>?,
     ) {
-        val previousNewInnerSourceVertex = updatedInnerSourceVertex ?: stableInnerSourceVertex
-        ?: throw IllegalStateException("Vertex doesn't seem to be active")
-
         when (update) {
             null -> { // The outer source vertex update is revoked
-                when (val ongoingInnerUpdate = previousNewInnerSourceVertex.ongoingUpdate) {
+                val stableInnerSourceVertex =
+                    this.stableInnerSourceVertex ?: throw IllegalStateException("Vertex doesn't seem to be active")
+
+                // Unregister from the previous updated inner vertex (now revoked)
+
+                val updatedInnerSourceVertex = this.updatedInnerSourceVertex
+                    ?: throw IllegalStateException("The outer source vertex doesn't seem to have updated")
+
+                unregisterUpstreamSourceObserver(
+                    sourceVertex = updatedInnerSourceVertex,
+                    upstreamObserverHandle = upstreamNewInnerObserverHandle,
+                )
+
+                // Forget the previous updated inner vertex
+
+                this.updatedInnerSourceVertex = null
+
+                // Re-subscribe to the stable inner vertex
+
+                this.upstreamNewInnerObserverHandle =
+                    (stableInnerSourceVertex as? WarmCellVertex<ValueT>)?.registerObserver(
+                        propagationContext = propagationContext,
+                        observer = innerSourceObserver,
+                    )
+
+                when (val ongoingStableInnerUpdate = stableInnerSourceVertex.ongoingUpdate) {
                     null -> { // The inner cell doesn't have an ongoing update, so revoke the update of this vertex
                         exposeAndPropagateUpdate(
                             propagationContext = propagationContext,
@@ -93,18 +142,23 @@ class SwitchedCellVertex<ValueT>(
                         )
                     }
 
-                    else -> { // The inner cell has an ongoing update, so let's use it for the correction
+                    else -> { // The stable inner cell has an ongoing update, so let's use it for the correction
                         exposeAndPropagateUpdate(
                             propagationContext = propagationContext,
-                            update = ongoingInnerUpdate,
+                            update = ongoingStableInnerUpdate,
                         )
                     }
                 }
             }
 
             else -> { // The inner source vertex has a proper update (potentially a correction)
-                val updatedInnerSourceCell: Cell<ValueT> = update.updatedValue
-                val handledUpdatedInnerSourceVertex = updatedInnerSourceCell.vertex
+                val stableInnerSourceVertex = this@SwitchedCellVertex.stableInnerSourceVertex
+                    ?: throw IllegalStateException("Vertex doesn't seem to be active")
+
+                val previousNewInnerSourceVertex = updatedInnerSourceVertex ?: stableInnerSourceVertex
+
+                val handledUpdatedInnerSourceCell: Cell<ValueT> = update.updatedValue
+                val handledUpdatedInnerSourceVertex = handledUpdatedInnerSourceCell.vertex
 
                 if (handledUpdatedInnerSourceVertex == previousNewInnerSourceVertex) {
                     // If the source inner vertex doesn't effectively change, we can just ignore the update.
@@ -112,7 +166,11 @@ class SwitchedCellVertex<ValueT>(
                     return
                 }
 
+                // Store link to the updated inner source vertex
+
                 this.updatedInnerSourceVertex = handledUpdatedInnerSourceVertex
+
+                // Unsubscribe from the previous updated inner source vertex / stable source verte
 
                 val previousUpstreamNewInnerObserverHandle = this.upstreamNewInnerObserverHandle
 
@@ -121,22 +179,20 @@ class SwitchedCellVertex<ValueT>(
                     upstreamObserverHandle = previousUpstreamNewInnerObserverHandle,
                 )
 
+                // Subscribe to the handled updated inner source vertex
+
                 this.upstreamNewInnerObserverHandle =
                     (handledUpdatedInnerSourceVertex as? WarmCellVertex<ValueT>)?.registerObserver(
                         propagationContext = propagationContext,
                         observer = innerSourceObserver,
                     )
 
-                val handledInnerNewValue =
-                    when (val ongoingInnerUpdate = handledUpdatedInnerSourceVertex.ongoingUpdate) {
-                        null -> handledUpdatedInnerSourceVertex.getOldValue()
-                        else -> ongoingInnerUpdate.updatedValue
-                    }
+                // Propagate the update
 
                 exposeAndPropagateUpdate(
                     propagationContext = propagationContext,
                     update = Update(
-                        updatedValue = handledInnerNewValue,
+                        updatedValue = handledUpdatedInnerSourceVertex.getNewValue(),
                     ),
                 )
             }

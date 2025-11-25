@@ -19,3 +19,8 @@ sealed interface CellVertex<out ValueT> : Vertex {
 
     fun getOldValue(): ValueT
 }
+
+fun <ValueT> CellVertex<ValueT>.getNewValue(): ValueT = when (val ongoingUpdate = this.ongoingUpdate) {
+    null -> getOldValue()
+    else -> ongoingUpdate.updatedValue
+}
