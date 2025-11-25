@@ -6,6 +6,7 @@ import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.cell.FrozenCellVertex
 import dev.toolkt.reactive.internal.cell.WarmCellVertex
+import dev.toolkt.reactive.internal.cell.WarmCellVertex.Observer
 import dev.toolkt.reactive.test_utils.TestInputStimulation
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -25,7 +26,6 @@ internal object CellTestUtils {
     fun <ValueT : Any> spawnStatefulCell(
         spawn: context(MomentContext) () -> Cell<ValueT>,
     ): Cell<ValueT> = Transactions.execute { propagationContext ->
-
         val subjectCell = with(
             MomentContext(
                 propagationContext = propagationContext,
@@ -92,7 +92,7 @@ internal object CellTestUtils {
 
     class ObservingVerifier<ValueT>(
         private val subjectVertex: WarmCellVertex<ValueT>,
-    ) : WarmCellVertex.Observer<ValueT> {
+    ) : Observer<ValueT> {
         private var receivedUpdate: CellVertex.Update<ValueT>? = null
 
         private var upstreamObserverHandle: WarmCellVertex.ObserverHandle? =
@@ -328,16 +328,19 @@ internal object CellTestUtils {
         observingVerifier.stop()
     }
 
+    /**
+     * Register a no-op observer on the [subjectCell].
+     */
     fun <ValueT> registerNoopObserver(
         subjectCell: Cell<ValueT>,
     ) {
-        val subjectCellVertex = subjectCell.vertex as? WarmCellVertex<ValueT>
+        val subjectVertex = subjectCell.vertex as? WarmCellVertex<ValueT>
             ?: throw IllegalStateException("Subject cell vertex is already frozen")
 
         Transactions.execute { propagationContext ->
-            subjectCellVertex.registerObserver(
+            subjectVertex.registerObserver(
                 propagationContext = propagationContext,
-                observer = object : WarmCellVertex.Observer<ValueT> {
+                observer = object : Observer<ValueT> {
                     override fun handleUpdate(
                         propagationContext: Transactions.PropagationContext,
                         update: CellVertex.Update<ValueT>?,

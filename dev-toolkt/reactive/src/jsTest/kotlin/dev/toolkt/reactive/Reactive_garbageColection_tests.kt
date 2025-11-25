@@ -1,6 +1,7 @@
 package dev.toolkt.reactive
 
 import dev.toolkt.reactive.event_stream.EventStream_hold_garbageCollection_testGroup
+import dev.toolkt.reactive.event_stream.EventStream_single_garbageCollection_testGroup
 import dev.toolkt.reactive.test_utils.JsGarbageCollectorUtils
 import dev.toolkt.reactive.test_utils.JsGarbageCollectorUtils.withContinuousGarbageCollectorPressure
 import dev.toolkt.reactive.test_utils.async.AsyncTestSuite
@@ -20,6 +21,7 @@ class Reactive_garbageCollection_tests {
     private data object TestSuite : AsyncTestSuite() {
         override val groups = listOf(
             EventStream_hold_garbageCollection_testGroup,
+            EventStream_single_garbageCollection_testGroup,
         )
     }
 

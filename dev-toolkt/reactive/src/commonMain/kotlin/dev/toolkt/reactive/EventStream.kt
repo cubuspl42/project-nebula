@@ -6,6 +6,7 @@ import dev.toolkt.reactive.internal.event_stream.EventStreamVertex
 import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex
 import dev.toolkt.reactive.internal.event_stream.TerminatedEventStreamVertex
 import dev.toolkt.reactive.internal.event_stream.operated_vertices.MappedEventStreamVertex
+import dev.toolkt.reactive.internal.event_stream.operated_vertices.SingleEventStreamVertex
 
 abstract class EventStream<out EventT> {
     internal object Never : EventStream<Nothing>() {
@@ -187,7 +188,17 @@ fun <EventT> EventStream<EventT>.filterAt(
     predicate: context(MomentContext) (EventT) -> Boolean,
 ): EventStream<EventT> = TODO()
 
-context(momentContext: MomentContext) fun <EventT> EventStream<EventT>.single(): EventStream<EventT> = TODO()
+context(momentContext: MomentContext) fun <EventT> EventStream<EventT>.single(): EventStream<EventT> =
+    EventStream.Ordinary(
+        vertex = when (val sourceVertex = this.vertex) {
+            is LiveEventStreamVertex -> SingleEventStreamVertex(
+                propagationContext = momentContext.propagationContext,
+                sourceVertex = sourceVertex,
+            )
+
+            is TerminatedEventStreamVertex -> TerminatedEventStreamVertex()
+        }
+    )
 
 context(momentContext: MomentContext) fun <EventT> EventStream<EventT>.take(
     count: Int,

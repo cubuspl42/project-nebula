@@ -13,8 +13,7 @@ class HeldCellVertex<ValueT>(
     initialValue: ValueT,
 ) : AbstractStatefulWarmCellVertex<ValueT>(
     initialValue = initialValue,
-
-    ), LiveEventStreamVertex.BasicSubscriber<ValueT> {
+), LiveEventStreamVertex.BasicSubscriber<ValueT> {
     companion object {
         fun <ValueT> buildUpdate(
             sourceEmission: EventStreamVertex.Emission<ValueT>,

@@ -6,6 +6,7 @@ import dev.toolkt.reactive.internal.Transaction
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.Vertex
 import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex.BasicSubscriber
+import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex.LooseSubscription
 
 interface LiveEventStreamVertex<out EventT> : EventStreamVertex<EventT> {
     interface Subscriber<in EventT> {
@@ -67,6 +68,10 @@ interface LiveEventStreamVertex<out EventT> : EventStreamVertex<EventT> {
 
     interface SubscriberHandle
 
+    interface LooseSubscription {
+        fun cancel()
+    }
+
     fun registerSubscriber(
         propagationContext: Transactions.PropagationContext,
         subscriber: Subscriber<EventT>,
@@ -93,7 +98,7 @@ fun <EventT> LiveEventStreamVertex<EventT>.registerLooseSubscriber(
     propagationContext: Transactions.PropagationContext,
     dependentVertex: Vertex,
     subscriber: BasicSubscriber<EventT>,
-) {
+): LooseSubscription {
     val weakSubscriberHandle = registerSubscriber(
         propagationContext = propagationContext,
         subscriber = subscriber.weaklyReferenced(),
@@ -113,7 +118,7 @@ fun <EventT> LiveEventStreamVertex<EventT>.registerLooseSubscriber(
      * In a corner case scenario when the source event stream emits rarely (or never), but it continuously gets new
      * short-lived loose observers, the abandoned subscriber entries would constitute a significant memory leak.
      */
-    FinalizationTransactionRegistry.register(
+    val finalizationHandle = FinalizationTransactionRegistry.register(
         target = dependentVertex,
         finalizationTransaction = object : Transaction<Unit>() {
             override fun propagate(
@@ -125,4 +130,16 @@ fun <EventT> LiveEventStreamVertex<EventT>.registerLooseSubscriber(
             }
         },
     )
+
+    return object : LooseSubscription {
+        override fun cancel() {
+            // TODO: If vertex succession is implemented, then this vertex might not contain the given subscription, as
+            //  would possibly be migrated!
+            unregisterSubscriber(
+                handle = weakSubscriberHandle,
+            )
+
+            finalizationHandle.unregister()
+        }
+    }
 }

@@ -20,14 +20,18 @@ internal object EventStreamTestUtils {
      * Spawn a stateful event stream, not expecting it to emit during spawn.
      */
     fun <EventT> spawnStatefulEventStream(
+        inputStimulation: TestInputStimulation? = null,
         spawn: context(MomentContext) () -> EventStream<EventT>,
     ): EventStream<EventT> = Transactions.execute { propagationContext ->
-
         val subjectEventStream = with(
             MomentContext(
                 propagationContext = propagationContext,
             ),
         ) {
+            inputStimulation?.stimulate(
+                propagationContext = propagationContext,
+            )
+
             spawn()
         }
 
@@ -225,5 +229,28 @@ internal object EventStreamTestUtils {
         )
 
         subscribingVerifier.stop()
+    }
+
+    /**
+     * Register a no-op subscriber on the [subjectEventStream].
+     */
+    fun <EventT> registerNoopSubscriber(
+        subjectEventStream: EventStream<EventT>,
+    ) {
+        val subjectVertex = subjectEventStream.vertex as? LiveEventStreamVertex<EventT>
+            ?: throw IllegalStateException("Subject cell vertex is already frozen")
+
+        Transactions.execute { propagationContext ->
+            subjectVertex.registerSubscriber(
+                propagationContext = propagationContext,
+                subscriber = object : BasicSubscriber<EventT> {
+                    override fun handleEmission(
+                        propagationContext: Transactions.PropagationContext,
+                        emission: Emission<EventT>?,
+                    ) {
+                    }
+                },
+            )
+        }
     }
 }

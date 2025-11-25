@@ -8,7 +8,7 @@ internal object JsCellTestUtils {
     suspend fun <ValueT> ensureCollectible(
         buildCell: () -> Cell<ValueT>,
     ) {
-        val (subjectCellWeakRef, subjectCellVertexWeakRef) = run {
+        val (subjectCellWeakRef, subjectVertexWeakRef) = run {
             val subjectCell = buildCell()
 
             Pair(
@@ -18,6 +18,6 @@ internal object JsCellTestUtils {
 
         subjectCellWeakRef.awaitCollection()
 
-        subjectCellVertexWeakRef.awaitCollection()
+        subjectVertexWeakRef.awaitCollection()
     }
 }

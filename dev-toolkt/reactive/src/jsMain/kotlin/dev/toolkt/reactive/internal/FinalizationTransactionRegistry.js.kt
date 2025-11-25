@@ -3,7 +3,11 @@ package dev.toolkt.reactive.internal
 import dev.toolkt.js.FinalizationRegistry
 
 actual object FinalizationTransactionRegistry {
-    private val finalizationRegistry = FinalizationRegistry<Transaction<Any?>, Nothing> { transaction ->
+    actual interface Handle {
+        actual fun unregister()
+    }
+
+    private val finalizationRegistry = FinalizationRegistry<Transaction<Any?>, Transaction<Any?>> { transaction ->
         // The FinalizationRegistry API guarantees that the cleanup functions will be called in a separate job, so it's
         // safe to just execute the transaction in-place.
         transaction.execute()
@@ -12,10 +16,19 @@ actual object FinalizationTransactionRegistry {
     actual fun register(
         target: Any,
         finalizationTransaction: Transaction<Any?>,
-    ) {
+    ): Handle {
         finalizationRegistry.register(
             target = target,
             heldValue = finalizationTransaction,
+            unregisterToken = finalizationTransaction,
         )
+
+        return object : Handle {
+            override fun unregister() {
+                finalizationRegistry.unregister(
+                    unregisterToken = finalizationTransaction,
+                )
+            }
+        }
     }
 }
