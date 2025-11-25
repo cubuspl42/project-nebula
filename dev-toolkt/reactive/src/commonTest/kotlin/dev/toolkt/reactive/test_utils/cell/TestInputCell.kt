@@ -27,6 +27,15 @@ internal class TestInputCell<ValueT>(
                 ),
             )
         }
+
+        fun exposeAndPropagateNullUpdate(
+            propagationContext: Transactions.PropagationContext,
+        ) {
+            exposeAndPropagateUpdate(
+                propagationContext = propagationContext,
+                update = null,
+            )
+        }
     }
 
     fun update(
@@ -38,6 +47,16 @@ internal class TestInputCell<ValueT>(
             _vertex.exposeAndPropagateUpdatedValue(
                 propagationContext = propagationContext,
                 updatedValue = newValue,
+            )
+        }
+    }
+
+    fun revokeUpdate(): TestInputStimulation = object : TestInputStimulation {
+        override fun stimulate(
+            propagationContext: Transactions.PropagationContext,
+        ) {
+            _vertex.exposeAndPropagateNullUpdate(
+                propagationContext = propagationContext,
             )
         }
     }

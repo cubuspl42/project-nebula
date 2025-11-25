@@ -4,6 +4,7 @@ import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.cell.FrozenCellVertex
 import dev.toolkt.reactive.internal.cell.PureCellVertex
 import dev.toolkt.reactive.internal.cell.WarmCellVertex
+import dev.toolkt.reactive.internal.cell.operated_vertices.Mapped2WarmCellVertex
 import dev.toolkt.reactive.internal.cell.operated_vertices.MappedFrozenCellVertex
 import dev.toolkt.reactive.internal.cell.operated_vertices.MappedWarmCellVertex
 
@@ -91,7 +92,13 @@ abstract class Cell<out ValueT> {
             cell1: Cell<ValueT1>,
             cell2: Cell<ValueT2>,
             transform: (ValueT1, ValueT2) -> ResultT,
-        ): Cell<ResultT> = TODO()
+        ): Cell<ResultT> = Cell.Ordinary(
+            vertex = Mapped2WarmCellVertex(
+                sourceVertex1 = cell1.vertex,
+                sourceVertex2 = cell2.vertex,
+                transform = transform,
+            )
+        )
 
         fun <ValueT1, ValueT2, ValueT3, ResultT> map3(
             cell1: Cell<ValueT1>,
