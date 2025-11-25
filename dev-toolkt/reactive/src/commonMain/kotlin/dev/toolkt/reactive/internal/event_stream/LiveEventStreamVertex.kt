@@ -61,8 +61,7 @@ interface LiveEventStreamVertex<out EventT> : EventStreamVertex<EventT> {
     }
 
     enum class SubscriberStatus {
-        Reachable,
-        Unreachable,
+        Reachable, Unreachable,
     }
 
     interface SubscriberHandle

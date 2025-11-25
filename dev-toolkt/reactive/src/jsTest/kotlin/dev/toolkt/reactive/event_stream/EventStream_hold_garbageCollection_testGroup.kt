@@ -1,15 +1,15 @@
 package dev.toolkt.reactive.event_stream
 
-import dev.toolkt.reactive.async_test_utils.AsyncTest
-import dev.toolkt.reactive.async_test_utils.AsyncTestGroup
+import dev.toolkt.reactive.test_utils.async.AsyncTest
+import dev.toolkt.reactive.test_utils.async.AsyncTestGroup
 import dev.toolkt.reactive.hold
-import dev.toolkt.reactive.test_utils.TestUtils
 import dev.toolkt.reactive.test_utils.cell.CellTestUtils
 import dev.toolkt.reactive.test_utils.cell.JsCellTestUtils
 import dev.toolkt.reactive.test_utils.event_stream.EventStreamTestUtils
+import kotlin.test.assertFalse
 
 @Suppress("ClassName")
-data object EventStream_hold_garbageCollection_testSuite : AsyncTestGroup() {
+data object EventStream_hold_garbageCollection_testGroup : AsyncTestGroup() {
     override val tests = listOf(
         collectible_nonObserved_test,
         collectible_observed_test,

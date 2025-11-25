@@ -1,4 +1,4 @@
-package dev.toolkt.reactive.async_test_utils
+package dev.toolkt.reactive.test_utils.async
 
 abstract class AsyncTest {
     data class Result(

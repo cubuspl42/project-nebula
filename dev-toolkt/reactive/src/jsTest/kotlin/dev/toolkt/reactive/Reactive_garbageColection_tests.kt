@@ -1,12 +1,32 @@
 package dev.toolkt.reactive
 
-import dev.toolkt.reactive.async_test_utils.runTestAsyncSuite
+import dev.toolkt.reactive.event_stream.EventStream_hold_garbageCollection_testGroup
+import dev.toolkt.reactive.test_utils.JsGarbageCollectorUtils
+import dev.toolkt.reactive.test_utils.JsGarbageCollectorUtils.withContinuousGarbageCollectorPressure
+import dev.toolkt.reactive.test_utils.async.AsyncTestSuite
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 @Suppress("ClassName")
 class Reactive_garbageCollection_tests {
-    @Test
-    fun test_garbageCollection() = runTestAsyncSuite(
-        suite = Reactive_garbageCollection_testSuite,
+    val config = JsGarbageCollectorUtils.PressureConfig(
+        minBlockSize = 128 * 1024, // 128 KiB
+        maxBlockSize = 8 * 1024 * 1024, // 8 MiB
+        minAllocationDelay = 1.milliseconds,
+        maxAllocationDelay = 100.milliseconds,
     )
+
+    private data object TestSuite : AsyncTestSuite() {
+        override val groups = listOf(
+            EventStream_hold_garbageCollection_testGroup,
+        )
+    }
+
+    @Test
+    fun test_garbageCollection() = runTest {
+        withContinuousGarbageCollectorPressure(config = config) {
+            TestSuite.runAndPrintResult()
+        }
+    }
 }
