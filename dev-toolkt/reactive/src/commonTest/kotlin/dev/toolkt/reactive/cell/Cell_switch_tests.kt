@@ -45,6 +45,46 @@ class Cell_switch_tests {
     }
 
     @Test
+    fun test_passiveSample_outerAndInnerConst() {
+        val innerSourceCell = Cell.Const(
+            constValue = 10,
+        )
+
+        val outerSourceCell = Cell.Const(
+            constValue = innerSourceCell,
+        )
+
+        val subjectCell = Cell.switch(outerSourceCell)
+
+        CellTestUtils.verifyFrozen(
+            subjectCell = subjectCell,
+            expectedFrozenValue = 10,
+        )
+    }
+
+    @Test
+    fun test_update_onlyCurrentInnerUpdates_outerConst() {
+        val innerSourceCell = CellTestUtils.createInputCell(
+            initialValue = 10,
+        )
+
+        val outerSourceCell = Cell.Const(
+            constValue = innerSourceCell,
+        )
+
+        val subjectCell = Cell.switch(outerSourceCell)
+
+        CellTestUtils.verifyUpdatesAsExpected(
+            subjectCell = subjectCell,
+            inputStimulation = innerSourceCell.update(
+                newValue = 11,
+            ),
+            expectedOldValue = 10,
+            expectedNewValue = 11,
+        )
+    }
+
+    @Test
     fun test_update_onlyCurrentInnerUpdates_initial() {
         val innerSourceCell = CellTestUtils.createInputCell(
             initialValue = 10,

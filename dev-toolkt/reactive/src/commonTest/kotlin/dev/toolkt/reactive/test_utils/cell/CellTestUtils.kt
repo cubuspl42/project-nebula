@@ -4,6 +4,7 @@ import dev.toolkt.reactive.Cell
 import dev.toolkt.reactive.MomentContext
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
+import dev.toolkt.reactive.internal.cell.FrozenCellVertex
 import dev.toolkt.reactive.internal.cell.WarmCellVertex
 import dev.toolkt.reactive.test_utils.TestInputStimulation
 import kotlin.test.assertEquals
@@ -229,11 +230,19 @@ internal object CellTestUtils {
         )
     }
 
+    /**
+     * Verify that the [subjectCell] is still warm and samples to [expectedValue].
+     */
     fun <ValueT> verifySample(
         subjectCell: Cell<ValueT>,
         expectedValue: ValueT,
     ) {
         val subjectVertex = subjectCell.vertex
+
+        assertIs<WarmCellVertex<ValueT>>(
+            value = subjectVertex,
+            message = "Subject cell vertex is not warm as expected",
+        )
 
         val sampledValue = Transactions.execute {
             subjectVertex.getOldValue()
@@ -243,6 +252,31 @@ internal object CellTestUtils {
             expected = expectedValue,
             actual = sampledValue,
             message = "Sampled value of subject cell did not yield the expected value",
+        )
+    }
+
+    /**
+     * Verify that the [subjectCell] is frozen.
+     */
+    fun <ValueT> verifyFrozen(
+        subjectCell: Cell<ValueT>,
+        expectedFrozenValue: ValueT,
+    ) {
+        val subjectVertex = subjectCell.vertex
+
+        assertIs<FrozenCellVertex<ValueT>>(
+            value = subjectVertex,
+            message = "Subject cell vertex is not frozen as expected",
+        )
+
+        val sampledValue = Transactions.execute {
+            subjectVertex.getOldValue()
+        }
+
+        assertEquals(
+            expected = expectedFrozenValue,
+            actual = sampledValue,
+            message = "Frozen subject cell's value did not match expected value",
         )
     }
 

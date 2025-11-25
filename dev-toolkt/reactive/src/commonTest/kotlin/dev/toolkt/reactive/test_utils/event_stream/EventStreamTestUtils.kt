@@ -5,8 +5,10 @@ import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.event_stream.EventStreamVertex.Emission
 import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex
 import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex.BasicSubscriber
+import dev.toolkt.reactive.internal.event_stream.TerminatedEventStreamVertex
 import dev.toolkt.reactive.test_utils.TestInputStimulation
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 internal object EventStreamTestUtils {
@@ -101,6 +103,20 @@ internal object EventStreamTestUtils {
 
         return SubscribingVerifier(
             subjectVertex = subjectVertex,
+        )
+    }
+
+    /**
+     * Verify that the [subjectEventStream] is terminated (won't ever emit).
+     */
+    fun <EventT> verifyTerminated(
+        subjectEventStream: EventStream<EventT>,
+    ) {
+        val subjectVertex = subjectEventStream.vertex
+
+        assertIs<TerminatedEventStreamVertex<EventT>>(
+            value = subjectVertex,
+            message = "Subject event stream is not terminated as expected",
         )
     }
 

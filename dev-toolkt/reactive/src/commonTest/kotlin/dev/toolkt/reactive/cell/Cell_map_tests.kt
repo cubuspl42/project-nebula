@@ -27,9 +27,9 @@ class Cell_map_tests {
             constValue = 10,
         ).map { it.toString() }
 
-        CellTestUtils.verifySample(
+        CellTestUtils.verifyFrozen(
             subjectCell = subjectCell,
-            expectedValue = "10",
+            expectedFrozenValue = "10",
         )
     }
 

@@ -47,9 +47,9 @@ class Cell_map2_tests {
             "$value1:$value2"
         }
 
-        CellTestUtils.verifySample(
+        CellTestUtils.verifyFrozen(
             subjectCell = subjectCell,
-            expectedValue = "10:A",
+            expectedFrozenValue = "10:A",
         )
     }
 
@@ -190,7 +190,6 @@ class Cell_map2_tests {
             expectedNewValue = "11:B",
         )
     }
-
 
     @Test
     fun test_update_bothSources_revoked() {

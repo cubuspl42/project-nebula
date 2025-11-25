@@ -15,9 +15,9 @@ class EventStream_hold_tests {
             EventStream.Never.hold(initialValue = 10)
         }
 
-        CellTestUtils.verifySample(
+        CellTestUtils.verifyFrozen(
             subjectCell = subjectCell,
-            expectedValue = 10,
+            expectedFrozenValue = 10,
         )
     }
 
