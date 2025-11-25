@@ -14,7 +14,7 @@ class MappedWarmCellVertex<ValueT, TransformedValueT>(
     private var upstreamObserverHandle: ObserverHandle? = null
 
     /**
-     * Handle the update of the source event stream.
+     * Handle the update of the source cell.
      */
     override fun handleUpdate(
         propagationContext: Transactions.PropagationContext,

@@ -77,7 +77,7 @@ class EventStream_hold_tests {
     fun test_update_atSpawn() {
         val sourceEventStream = EventStreamTestUtils.createInputEventStream<Int>()
 
-        CellTestUtils.spawnStatefulCellUpdating(
+        CellTestUtils.spawnStatefulCellExpectingUpdate(
             inputStimulation = sourceEventStream.emit(emittedEvent = 11),
             expectedOldValue = 10,
             expectedUpdatedValue = 11,

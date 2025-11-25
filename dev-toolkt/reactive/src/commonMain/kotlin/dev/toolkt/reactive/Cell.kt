@@ -7,6 +7,7 @@ import dev.toolkt.reactive.internal.cell.WarmCellVertex
 import dev.toolkt.reactive.internal.cell.operated_vertices.Mapped2WarmCellVertex
 import dev.toolkt.reactive.internal.cell.operated_vertices.MappedFrozenCellVertex
 import dev.toolkt.reactive.internal.cell.operated_vertices.MappedWarmCellVertex
+import dev.toolkt.reactive.internal.cell.operated_vertices.SwitchedCellVertex
 
 abstract class Cell<out ValueT> {
     class Const<out ValueT>(
@@ -128,7 +129,14 @@ abstract class Cell<out ValueT> {
 
         fun <ValueT> switch(
             outerCell: Cell<Cell<ValueT>>,
-        ): Cell<ValueT> = TODO()
+        ): Cell<ValueT> = when (val outerSourceVertex = outerCell.vertex) {
+            is FrozenCellVertex -> outerSourceVertex.getOldValue()
+            is WarmCellVertex -> Ordinary(
+                vertex = SwitchedCellVertex(
+                    outerSourceVertex,
+                ),
+            )
+        }
 
         fun <ValueT> divert(
             outerCell: Cell<EventStream<ValueT>>,

@@ -8,6 +8,7 @@ import dev.toolkt.reactive.internal.cell.WarmCellVertex
 import dev.toolkt.reactive.internal.cell.WarmCellVertex.Observer
 import dev.toolkt.reactive.internal.cell.WarmCellVertex.ObserverHandle
 import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractStatelessWarmCellVertex
+import dev.toolkt.reactive.internal.cell.utils.WarmCellVertexUtils.unregisterUpstreamSourceObserver
 
 class Mapped2WarmCellVertex<ValueT1, ValueT2, TransformedValueT>(
     private val sourceVertex1: CellVertex<ValueT1>,
@@ -42,14 +43,14 @@ class Mapped2WarmCellVertex<ValueT1, ValueT2, TransformedValueT>(
     }
 
     override fun deactivate() {
-        unregisterSourceObserver(
+        unregisterUpstreamSourceObserver(
             sourceVertex = sourceVertex1,
             upstreamObserverHandle = this.upstreamObserverHandle1,
         )
 
         this.upstreamObserverHandle1 = null
 
-        unregisterSourceObserver(
+        unregisterUpstreamSourceObserver(
             sourceVertex = sourceVertex2,
             upstreamObserverHandle = this.upstreamObserverHandle2,
         )
@@ -118,29 +119,6 @@ class Mapped2WarmCellVertex<ValueT1, ValueT2, TransformedValueT>(
             propagationContext = propagationContext,
             observer = this,
         )
-    }
-
-    private fun <ValueT> unregisterSourceObserver(
-        sourceVertex: CellVertex<ValueT>,
-        upstreamObserverHandle: ObserverHandle?,
-    ) {
-        when (sourceVertex) {
-            is FrozenCellVertex -> {
-                if (upstreamObserverHandle != null) {
-                    throw IllegalStateException("A frozen source cell vertex should not have an upstream observer")
-                }
-            }
-
-            is WarmCellVertex -> {
-                if (upstreamObserverHandle == null) {
-                    throw IllegalStateException("A warm source cell vertex doesn't have an upstream observer")
-                }
-
-                sourceVertex.unregisterObserver(
-                    handle = upstreamObserverHandle,
-                )
-            }
-        }
     }
 
     override fun getOldValue(): TransformedValueT = transform(

@@ -46,7 +46,7 @@ internal object CellTestUtils {
     /**
      * Spawn a stateful cell, expecting it to update during spawn to [expectedUpdatedValue].
      */
-    fun <ValueT> spawnStatefulCellUpdating(
+    fun <ValueT> spawnStatefulCellExpectingUpdate(
         inputStimulation: TestInputStimulation? = null,
         expectedOldValue: ValueT,
         expectedUpdatedValue: ValueT,
@@ -89,6 +89,145 @@ internal object CellTestUtils {
         return@execute subjectCell
     }
 
+    class ObservingVerifier<ValueT>(
+        private val subjectVertex: WarmCellVertex<ValueT>,
+    ) : WarmCellVertex.Observer<ValueT> {
+        private var receivedUpdate: CellVertex.Update<ValueT>? = null
+
+        private var upstreamObserverHandle: WarmCellVertex.ObserverHandle? =
+            Transactions.execute { propagationContext ->
+                subjectVertex.registerObserver(
+                    propagationContext = propagationContext,
+                    observer = this,
+                )
+            }
+
+        /**
+         * Verify that, under the given [inputStimulation], the subject cell updates from [expectedOldValue] to
+         * [expectedNewValue].
+         */
+        fun verifyUpdatesAsExpected(
+            inputStimulation: TestInputStimulation,
+            expectedOldValue: ValueT,
+            expectedNewValue: ValueT,
+        ) {
+            verifyReceivedVertexUpdate(
+                inputStimulation = inputStimulation,
+                expectedOldValue = expectedOldValue,
+                expectedUpdate = CellVertex.Update(
+                    updatedValue = expectedNewValue,
+                ),
+            )
+        }
+
+        /**
+         * Verify that, in spite of the given [inputStimulation], the subject cell does not update and retains the
+         * [expectedUnaffectedValue].
+         */
+        fun verifyDoesNotUpdate(
+            inputStimulation: TestInputStimulation,
+            expectedUnaffectedValue: ValueT,
+        ) {
+            verifyReceivedVertexUpdate(
+                inputStimulation = inputStimulation,
+                expectedOldValue = expectedUnaffectedValue,
+                expectedUpdate = null,
+            )
+        }
+
+        private fun verifyReceivedVertexUpdate(
+            inputStimulation: TestInputStimulation,
+            expectedOldValue: ValueT,
+            expectedUpdate: CellVertex.Update<ValueT>?,
+        ) {
+            assertIs<WarmCellVertex<ValueT>>(
+                value = subjectVertex,
+                message = "Subject cell vertex is already frozen",
+            )
+
+            val preSampledValue = Transactions.execute {
+                subjectVertex.getOldValue()
+            }
+
+            assertEquals(
+                expected = expectedOldValue,
+                actual = preSampledValue,
+                message = "Pre-update sampled value mismatch",
+            )
+
+            // Clear the update potentially received in separate transactions
+            receivedUpdate = null
+
+            val intraSampledValue = Transactions.execute(
+                propagate = { processingContext ->
+                    inputStimulation.stimulate(
+                        propagationContext = processingContext,
+                    )
+
+                    subjectVertex.getOldValue()
+                },
+            )
+
+            assertEquals(
+                expected = expectedUpdate,
+                actual = receivedUpdate,
+                message = "Received update mismatch",
+            )
+
+            // Clear the update, as it's not needed after the verification
+            receivedUpdate = null
+
+            assertEquals(
+                expected = expectedOldValue,
+                actual = intraSampledValue,
+                message = "Intra-update sampled value mismatch",
+            )
+
+            val postSampledValue = Transactions.execute {
+                subjectVertex.getOldValue()
+            }
+
+            val expectedNewValue = when (expectedUpdate) {
+                null -> expectedOldValue
+                else -> expectedUpdate.updatedValue
+            }
+
+            assertEquals(
+                expected = expectedNewValue,
+                actual = postSampledValue,
+                message = "Post-update sampled value mismatch",
+            )
+        }
+
+        fun stop() {
+            val upstreamObserverHandle =
+                this.upstreamObserverHandle ?: throw IllegalStateException("Verifier is already stopped")
+
+            subjectVertex.unregisterObserver(
+                handle = upstreamObserverHandle,
+            )
+
+            this.upstreamObserverHandle = null
+        }
+
+        override fun handleUpdate(
+            propagationContext: Transactions.PropagationContext,
+            update: CellVertex.Update<ValueT>?,
+        ) {
+            receivedUpdate = update
+        }
+    }
+
+    fun <ValueT> observeForVerification(
+        subjectCell: Cell<ValueT>,
+    ): ObservingVerifier<ValueT> {
+        val subjectVertex = subjectCell.vertex as? WarmCellVertex<ValueT>
+            ?: throw IllegalStateException("Subject cell vertex is already frozen")
+
+        return ObservingVerifier(
+            subjectVertex = subjectVertex,
+        )
+    }
 
     fun <ValueT> verifySample(
         subjectCell: Cell<ValueT>,
@@ -110,6 +249,8 @@ internal object CellTestUtils {
     /**
      * Verify that, under the given [inputStimulation], the [subjectCell] updates from [expectedOldValue] to
      * [expectedNewValue].
+     *
+     * This utility observes the [subjectCell] for the purpose of a single update verification.
      */
     fun <ValueT> verifyUpdatesAsExpected(
         subjectCell: Cell<ValueT>,
@@ -117,108 +258,40 @@ internal object CellTestUtils {
         expectedOldValue: ValueT,
         expectedNewValue: ValueT,
     ) {
-        verifyReceivedVertexUpdate(
+        val observingVerifier = observeForVerification(
             subjectCell = subjectCell,
+        )
+
+        observingVerifier.verifyUpdatesAsExpected(
             inputStimulation = inputStimulation,
             expectedOldValue = expectedOldValue,
-            expectedUpdate = CellVertex.Update(
-                updatedValue = expectedNewValue,
-            ),
+            expectedNewValue = expectedNewValue,
         )
+
+        observingVerifier.stop()
     }
 
     /**
      * Verify that, in spite of the given [inputStimulation], the [subjectCell] does not update and retains the
      * [expectedUnaffectedValue].
+     *
+     * This utility observes the [subjectCell] for the purpose of a single update verification.
      */
     fun <ValueT> verifyDoesNotUpdate(
         subjectCell: Cell<ValueT>,
         inputStimulation: TestInputStimulation,
         expectedUnaffectedValue: ValueT,
     ) {
-        verifyReceivedVertexUpdate(
+        val observingVerifier = observeForVerification(
             subjectCell = subjectCell,
+        )
+
+        observingVerifier.verifyDoesNotUpdate(
             inputStimulation = inputStimulation,
-            expectedOldValue = expectedUnaffectedValue,
-            expectedUpdate = null,
-        )
-    }
-
-    private fun <ValueT> verifyReceivedVertexUpdate(
-        subjectCell: Cell<ValueT>,
-        inputStimulation: TestInputStimulation,
-        expectedOldValue: ValueT,
-        expectedUpdate: CellVertex.Update<ValueT>?,
-    ) {
-        val subjectCellVertex = subjectCell.vertex
-
-        assertIs<WarmCellVertex<ValueT>>(
-            value = subjectCellVertex,
-            message = "Subject cell vertex is already frozen",
+            expectedUnaffectedValue = expectedUnaffectedValue,
         )
 
-        var receivedUpdate: CellVertex.Update<ValueT>? = null
-
-        Transactions.execute { propagationContext ->
-            subjectCellVertex.registerObserver(
-                propagationContext = propagationContext,
-                observer = object : WarmCellVertex.Observer<ValueT> {
-                    override fun handleUpdate(
-                        propagationContext: Transactions.PropagationContext,
-                        update: CellVertex.Update<ValueT>?,
-                    ) {
-                        receivedUpdate = update
-                    }
-                },
-            )
-        }
-
-        val preSampledValue = Transactions.execute {
-            subjectCellVertex.getOldValue()
-        }
-
-        assertEquals(
-            expected = expectedOldValue,
-            actual = preSampledValue,
-            message = "Pre-update sampled value mismatch",
-        )
-
-        val intraSampledValue = Transactions.execute(
-            propagate = { processingContext ->
-                inputStimulation.stimulate(
-                    propagationContext = processingContext,
-                )
-
-                subjectCellVertex.getOldValue()
-            },
-        )
-
-        assertEquals(
-            expected = expectedUpdate,
-            actual = receivedUpdate,
-            message = "Received update mismatch",
-        )
-
-        assertEquals(
-            expected = expectedOldValue,
-            actual = intraSampledValue,
-            message = "Intra-update sampled value mismatch",
-        )
-
-        val postSampledValue = Transactions.execute {
-            subjectCellVertex.getOldValue()
-        }
-
-        val expectedNewValue = when (expectedUpdate) {
-            null -> expectedOldValue
-            else -> expectedUpdate.updatedValue
-        }
-
-        assertEquals(
-            expected = expectedNewValue,
-            actual = postSampledValue,
-            message = "Post-update sampled value mismatch",
-        )
+        observingVerifier.stop()
     }
 
     fun <ValueT> registerNoopObserver(
