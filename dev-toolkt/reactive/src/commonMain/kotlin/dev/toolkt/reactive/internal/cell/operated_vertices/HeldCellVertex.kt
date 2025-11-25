@@ -42,7 +42,7 @@ class HeldCellVertex<ValueT>(
     init {
         sourceVertex.registerLooseSubscriber(
             propagationContext = propagationContext,
-            facade = this,
+            dependentVertex = this,
             subscriber = this,
         )
 

@@ -4,6 +4,7 @@ import dev.toolkt.platform.PlatformWeakReference
 import dev.toolkt.reactive.internal.FinalizationTransactionRegistry
 import dev.toolkt.reactive.internal.Transaction
 import dev.toolkt.reactive.internal.Transactions
+import dev.toolkt.reactive.internal.Vertex
 import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex.BasicSubscriber
 
 interface LiveEventStreamVertex<out EventT> : EventStreamVertex<EventT> {
@@ -82,13 +83,15 @@ fun <EventT> BasicSubscriber<EventT>.weaklyReferenced(): LiveEventStreamVertex.W
     )
 
 /**
- * Register a [subscriber] related to a [facade] object. When the [facade] object is garbage collected, the subscriber
- * will be unregistered. The subscriber will be registered indirectly (via a weakly-referencing wrapper), so it may
- * safely reference the [facade] object without creating a strong reference cycle.
+ * Register a [subscriber] related to a [dependentVertex]. When the [dependentVertex] object is garbage collected, the
+ * subscriber will be unregistered. The subscriber will be registered indirectly (via a weakly-referencing wrapper), so
+ * it may safely reference the [dependentVertex] object without creating a strong reference cycle.
+ *
+ * In a special (supported) case, [dependentVertex] and [subscriber] might be the same object.
  */
 fun <EventT> LiveEventStreamVertex<EventT>.registerLooseSubscriber(
     propagationContext: Transactions.PropagationContext,
-    facade: Any,
+    dependentVertex: Vertex,
     subscriber: BasicSubscriber<EventT>,
 ) {
     val weakSubscriberHandle = registerSubscriber(
@@ -96,14 +99,28 @@ fun <EventT> LiveEventStreamVertex<EventT>.registerLooseSubscriber(
         subscriber = subscriber.weaklyReferenced(),
     )
 
+    /*
+     * Register a cleanup transaction that unregisters the subscriber from the source vertex when the dependent vertex
+     * is garbage collected.
+     *
+     * We know this is a correct operation, as the subscribers can't have any impact on the reactive system without
+     * their related vertex.
+     *
+     * Each vertex cleans the unreachable subscribers on its own, but it does so only when it has something to propagate.
+     * So most of the time, no significant amount of memory would leak if we didn't proactively unsubscribe as a part of
+     * the observer's finalization.
+     *
+     * In a corner case scenario when the source event stream emits rarely (or never), but it continuously gets new
+     * short-lived loose observers, the abandoned subscriber entries would constitute a significant memory leak.
+     */
     FinalizationTransactionRegistry.register(
-        target = facade,
+        target = dependentVertex,
         finalizationTransaction = object : Transaction<Unit>() {
             override fun propagate(
                 propagationContext: Transactions.PropagationContext,
             ) {
                 unregisterSubscriber(
-                    weakSubscriberHandle,
+                    handle = weakSubscriberHandle,
                 )
             }
         },
