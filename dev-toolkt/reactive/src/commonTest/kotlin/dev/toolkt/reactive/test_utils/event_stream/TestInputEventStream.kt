@@ -13,6 +13,10 @@ internal class TestInputEventStream<EventT>() : EventStream<EventT>() {
             propagationContext: Transactions.PropagationContext,
             emittedEvent: EventT,
         ) {
+            if (ongoingEmission != null) {
+                throw IllegalStateException("Another emission is already ongoing.")
+            }
+
             exposeAndPropagateEmission(
                 propagationContext = propagationContext,
                 emission = Emission(

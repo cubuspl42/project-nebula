@@ -31,6 +31,29 @@ class Cell_map2_tests {
     }
 
     @Test
+    fun test_passiveSample_singleSourceConst() {
+        val sourceCell1 = CellTestUtils.createInputCell(
+            initialValue = 10,
+        )
+
+        val sourceCell2 = Cell.Const(
+            constValue = 'A',
+        )
+
+        val subjectCell = Cell.map2(
+            cell1 = sourceCell1,
+            cell2 = sourceCell2,
+        ) { value1, value2 ->
+            "$value1:$value2"
+        }
+
+        CellTestUtils.verifySample(
+            subjectCell = subjectCell,
+            expectedValue = "10:A",
+        )
+    }
+
+    @Test
     fun test_passiveSample_allSourcesConst() {
         val sourceCell1 = Cell.Const(
             constValue = 10,
@@ -131,6 +154,33 @@ class Cell_map2_tests {
     }
 
     @Test
+    fun test_update_singleSource_otherSourceConst() {
+        val sourceCell1 = Cell.Const(
+            constValue = 10,
+        )
+
+        val sourceCell2 = CellTestUtils.createInputCell(
+            initialValue = 'A',
+        )
+
+        val subjectCell = Cell.map2(
+            cell1 = sourceCell1,
+            cell2 = sourceCell2,
+        ) { value1, value2 ->
+            "$value1:$value2"
+        }
+
+        CellTestUtils.verifyUpdatesAsExpected(
+            subjectCell = subjectCell,
+            inputStimulation = sourceCell2.update(
+                newValue = 'B',
+            ),
+            expectedOldValue = "10:A",
+            expectedNewValue = "10:B",
+        )
+    }
+
+    @Test
     fun test_update_singleSource_revoked() {
         val sourceCell1 = CellTestUtils.createInputCell(
             initialValue = 10,
@@ -156,6 +206,41 @@ class Cell_map2_tests {
                 sourceCell2.revokeUpdate(),
             ),
             expectedUnaffectedValue = "10:A",
+        )
+    }
+
+    @Test
+    fun test_update_singleSource_corrected() {
+        val sourceCell1 = CellTestUtils.createInputCell(
+            initialValue = 10,
+        )
+
+        val sourceCell2 = CellTestUtils.createInputCell(
+            initialValue = 'A',
+        )
+
+        val subjectCell = Cell.map2(
+            cell1 = sourceCell1,
+            cell2 = sourceCell2,
+        ) { value1, value2 ->
+            "$value1:$value2"
+        }
+
+        CellTestUtils.verifyUpdatesAsExpected(
+            subjectCell = subjectCell,
+            inputStimulation = TestInputStimulation.combine(
+                sourceCell2.update(
+                    newValue = 'B',
+                ),
+                sourceCell1.update(
+                    newValue = 11,
+                ),
+                sourceCell2.correctUpdate(
+                    correctedNewValue = 'C',
+                ),
+            ),
+            expectedOldValue = "10:A",
+            expectedNewValue = "11:C",
         )
     }
 
@@ -192,7 +277,40 @@ class Cell_map2_tests {
     }
 
     @Test
-    fun test_update_bothSources_revoked() {
+    fun test_update_bothSources_oneRevoked() {
+        val sourceCell1 = CellTestUtils.createInputCell(
+            initialValue = 10,
+        )
+
+        val sourceCell2 = CellTestUtils.createInputCell(
+            initialValue = 'A',
+        )
+
+        val subjectCell = Cell.map2(
+            cell1 = sourceCell1,
+            cell2 = sourceCell2,
+        ) { value1, value2 ->
+            "$value1:$value2"
+        }
+
+        CellTestUtils.verifyUpdatesAsExpected(
+            subjectCell = subjectCell,
+            inputStimulation = TestInputStimulation.combine(
+                sourceCell1.update(
+                    newValue = 11,
+                ),
+                sourceCell2.update(
+                    newValue = 'B',
+                ),
+                sourceCell1.revokeUpdate(),
+            ),
+            expectedOldValue = "10:A",
+            expectedNewValue = "10:B",
+        )
+    }
+
+    @Test
+    fun test_update_bothSources_bothRevoked() {
         val sourceCell1 = CellTestUtils.createInputCell(
             initialValue = 10,
         )

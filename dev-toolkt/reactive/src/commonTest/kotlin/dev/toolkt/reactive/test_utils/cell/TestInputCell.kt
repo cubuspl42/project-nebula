@@ -18,6 +18,10 @@ internal class TestInputCell<ValueT>(
             propagationContext: Transactions.PropagationContext,
             newValue: ValueT,
         ) {
+            if (ongoingUpdate != null) {
+                throw IllegalStateException("Another update is already ongoing")
+            }
+
             exposeAndPropagateUpdate(
                 propagationContext = propagationContext,
                 update = Update(
