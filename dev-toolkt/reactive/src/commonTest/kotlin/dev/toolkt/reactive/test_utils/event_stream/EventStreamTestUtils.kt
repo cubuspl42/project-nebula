@@ -1,6 +1,7 @@
 package dev.toolkt.reactive.test_utils.event_stream
 
 import dev.toolkt.reactive.EventStream
+import dev.toolkt.reactive.MomentContext
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.event_stream.EventStreamVertex.Emission
 import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex
@@ -9,10 +10,74 @@ import dev.toolkt.reactive.internal.event_stream.TerminatedEventStreamVertex
 import dev.toolkt.reactive.test_utils.TestInputStimulation
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 internal object EventStreamTestUtils {
     fun <EventT> createInputEventStream(): TestInputEventStream<EventT> = TestInputEventStream()
+
+    /**
+     * Spawn a stateful event stream, not expecting it to emit during spawn.
+     */
+    fun <EventT> spawnStatefulEventStream(
+        spawn: context(MomentContext) () -> EventStream<EventT>,
+    ): EventStream<EventT> = Transactions.execute { propagationContext ->
+
+        val subjectEventStream = with(
+            MomentContext(
+                propagationContext = propagationContext,
+            ),
+        ) {
+            spawn()
+        }
+
+        val ongoingEmission = subjectEventStream.vertex.ongoingEmission
+
+        assertNull(
+            actual = ongoingEmission,
+            message = "Spawned subject event stream has an ongoing emission unexpectedly",
+        )
+
+        return@execute subjectEventStream
+    }
+
+    /**
+     * Spawn a stateful event stream, expecting it to emit during spawn with [expectedEmittedEvent].
+     */
+    fun <EventT> spawnStatefulEventStreamExpectingEmission(
+        inputStimulation: TestInputStimulation? = null,
+        expectedEmittedEvent: EventT,
+        spawn: context(MomentContext) () -> EventStream<EventT>,
+    ): EventStream<EventT> = Transactions.execute { propagationContext ->
+        inputStimulation?.stimulate(
+            propagationContext = propagationContext,
+        )
+
+        val subjectEventStream = with(
+            MomentContext(
+                propagationContext = propagationContext,
+            ),
+        ) {
+            spawn()
+        }
+
+        val subjectVertex = subjectEventStream.vertex
+
+        val ongoingEmission = subjectVertex.ongoingEmission
+
+        assertNotNull(
+            actual = ongoingEmission,
+            message = "Spawned subject event stream has no ongoing emission unexpectedly",
+        )
+
+        assertEquals(
+            expected = expectedEmittedEvent,
+            actual = ongoingEmission.emittedEvent,
+            message = "Spawned subject event stream's emitted event did not match expected event",
+        )
+
+        return@execute subjectEventStream
+    }
 
     class SubscribingVerifier<EventT>(
         private val subjectVertex: LiveEventStreamVertex<EventT>,
