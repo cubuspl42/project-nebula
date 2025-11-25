@@ -9,14 +9,43 @@ import dev.toolkt.reactive.test_utils.TestInputStimulation
 
 internal class TestInputEventStream<EventT>() : EventStream<EventT>() {
     private val _vertex = object : AbstractLiveEventStreamVertex<EventT>() {
-        fun exposeAndPropagateEmittedEvent(
+        fun emit(
             propagationContext: Transactions.PropagationContext,
             emittedEvent: EventT,
         ) {
             exposeAndPropagateEmission(
-                propagationContext,
+                propagationContext = propagationContext,
                 emission = Emission(
                     emittedEvent = emittedEvent,
+                ),
+            )
+        }
+
+        fun revokeEmission(
+            propagationContext: Transactions.PropagationContext,
+        ) {
+            if (ongoingEmission == null) {
+                throw IllegalStateException("No ongoing emission to revoke.")
+            }
+
+            exposeAndPropagateEmission(
+                propagationContext = propagationContext,
+                emission = null,
+            )
+        }
+
+        fun correctEmission(
+            propagationContext: Transactions.PropagationContext,
+            correctedEmittedEvent: EventT,
+        ) {
+            if (ongoingEmission == null) {
+                throw IllegalStateException("No ongoing emission to correct.")
+            }
+
+            exposeAndPropagateEmission(
+                propagationContext = propagationContext,
+                emission = Emission(
+                    emittedEvent = correctedEmittedEvent,
                 ),
             )
         }
@@ -28,9 +57,32 @@ internal class TestInputEventStream<EventT>() : EventStream<EventT>() {
         override fun stimulate(
             propagationContext: Transactions.PropagationContext,
         ) {
-            _vertex.exposeAndPropagateEmittedEvent(
+            _vertex.emit(
                 propagationContext = propagationContext,
                 emittedEvent = emittedEvent,
+            )
+        }
+    }
+
+    fun revokeEmission(): TestInputStimulation = object : TestInputStimulation {
+        override fun stimulate(
+            propagationContext: Transactions.PropagationContext,
+        ) {
+            _vertex.revokeEmission(
+                propagationContext = propagationContext,
+            )
+        }
+    }
+
+    fun correctEmission(
+        correctedEmittedEvent: EventT,
+    ): TestInputStimulation = object : TestInputStimulation {
+        override fun stimulate(
+            propagationContext: Transactions.PropagationContext,
+        ) {
+            _vertex.correctEmission(
+                propagationContext = propagationContext,
+                correctedEmittedEvent = correctedEmittedEvent,
             )
         }
     }
