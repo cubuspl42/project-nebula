@@ -5,9 +5,16 @@ import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex.Update
 import dev.toolkt.reactive.internal.cell.WarmCellVertex
 import dev.toolkt.reactive.internal.cell.WarmCellVertex.Observer
+import dev.toolkt.reactive.internal.utils.weak_bag.MutableBag
+import kotlin.jvm.JvmInline
 
 abstract class AbstractWarmCellVertex<ValueT>() : WarmCellVertex<ValueT>, CommittableVertex {
-    private var _registeredObservers: MutableSet<Observer<ValueT>> = mutableSetOf<Observer<ValueT>>()
+    @JvmInline
+    private value class ObserverHandleImpl<ValueT>(
+        val internalHandle: MutableBag.Handle<Observer<ValueT>>,
+    ) : WarmCellVertex.ObserverHandle
+
+    private val _registeredObservers: MutableBag<Observer<ValueT>> = MutableBag()
 
     private var _ongoingUpdate: Update<ValueT>? = null
 
@@ -16,37 +23,32 @@ abstract class AbstractWarmCellVertex<ValueT>() : WarmCellVertex<ValueT>, Commit
     final override val ongoingUpdate: Update<ValueT>?
         get() = _ongoingUpdate
 
-    final override fun registerObserver(
+    override fun registerObserver(
         propagationContext: Transactions.PropagationContext,
         observer: Observer<ValueT>,
-    ) {
-        val registeredObservers = this._registeredObservers
+    ): WarmCellVertex.ObserverHandle {
+        val internalHandle = _registeredObservers.add(observer)
 
-        val wasAdded = registeredObservers.add(
-            observer
-        )
-
-        if (!wasAdded) {
-            throw IllegalStateException("Observer is already registered.")
-        }
-
-        if (registeredObservers.size == 1) {
+        if (_registeredObservers.size == 1) {
             onFirstObserverActivated(
                 propagationContext = propagationContext,
             )
         }
+
+        return ObserverHandleImpl(
+            internalHandle = internalHandle,
+        )
     }
 
-    final override fun unregisterObserver(
-        observer: Observer<ValueT>,
+    override fun unregisterObserver(
+        handle: WarmCellVertex.ObserverHandle,
     ) {
-        val wasRemoved = _registeredObservers.remove(observer)
+        @Suppress("UNCHECKED_CAST") val handleImpl =
+            handle as? ObserverHandleImpl<ValueT> ?: throw IllegalArgumentException("Invalid handle")
 
-        if (!wasRemoved) {
-            throw IllegalStateException("Observer is not registered.")
-        }
+        _registeredObservers.remove(handleImpl.internalHandle)
 
-        if (_registeredObservers.isEmpty()) {
+        if (_registeredObservers.size == 0) {
             onLastObserverDeactivated()
         }
     }
@@ -101,6 +103,9 @@ abstract class AbstractWarmCellVertex<ValueT>() : WarmCellVertex<ValueT>, Commit
                 propagationContext = propagationContext,
                 update = update,
             )
+
+            // Do not remove the observer
+            false
         }
     }
 

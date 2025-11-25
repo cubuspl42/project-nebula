@@ -11,7 +11,7 @@ class MappedEventStreamVertex<EventT, TransformedEventT>(
     private val sourceVertex: LiveEventStreamVertex<EventT>,
     private val transform: (EventT) -> TransformedEventT,
 ) : AbstractStatelessEventStreamVertex<TransformedEventT>(), BasicSubscriber<EventT> {
-    private var subscriptionHandle: SubscriberHandle? = null
+    private var upstreamSubscriberHandle: SubscriberHandle? = null
 
     /**
      * Handle the emission of the source event stream.
@@ -40,11 +40,11 @@ class MappedEventStreamVertex<EventT, TransformedEventT>(
     override fun activate(
         propagationContext: Transactions.PropagationContext,
     ): EventStreamVertex.Emission<TransformedEventT>? {
-        if (subscriptionHandle != null) {
+        if (upstreamSubscriberHandle != null) {
             throw IllegalStateException("Vertex seems to be already active")
         }
 
-        subscriptionHandle = sourceVertex.registerSubscriber(
+        upstreamSubscriberHandle = sourceVertex.registerSubscriber(
             propagationContext = propagationContext,
             subscriber = this,
         )
@@ -54,12 +54,12 @@ class MappedEventStreamVertex<EventT, TransformedEventT>(
 
     override fun deactivate() {
         val subscriptionHandle =
-            this.subscriptionHandle ?: throw IllegalStateException("Vertex doesn't seem to be active")
+            this.upstreamSubscriberHandle ?: throw IllegalStateException("Vertex doesn't seem to be active")
 
         sourceVertex.unregisterSubscriber(
             handle = subscriptionHandle,
         )
 
-        this.subscriptionHandle = null
+        this.upstreamSubscriberHandle = null
     }
 }

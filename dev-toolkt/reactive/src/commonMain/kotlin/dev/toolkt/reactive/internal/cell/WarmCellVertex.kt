@@ -10,12 +10,14 @@ interface WarmCellVertex<out ValueT> : CellVertex<ValueT> {
         )
     }
 
+    interface ObserverHandle
+
     fun registerObserver(
         propagationContext: Transactions.PropagationContext,
         observer: Observer<ValueT>,
-    )
+    ): ObserverHandle
 
     fun unregisterObserver(
-        observer: Observer<ValueT>,
+        handle: ObserverHandle,
     )
 }

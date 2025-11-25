@@ -19,6 +19,8 @@ abstract class AbstractStatelessWarmCellVertex<ValueT> : AbstractWarmCellVertex<
 
     final override fun onLastObserverDeactivated() {
         deactivate()
+
+        clearExposedUpdate()
     }
 
     abstract fun activate(
