@@ -7,7 +7,7 @@ import dev.toolkt.reactive.internal.event_stream.EventStreamVertex
 import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex
 import dev.toolkt.reactive.internal.event_stream.registerLooseSubscriber
 
-class HoldCellVertex<ValueT>(
+class HeldCellVertex<ValueT>(
     propagationContext: Transactions.PropagationContext,
     sourceVertex: LiveEventStreamVertex<ValueT>,
     initialValue: ValueT,
