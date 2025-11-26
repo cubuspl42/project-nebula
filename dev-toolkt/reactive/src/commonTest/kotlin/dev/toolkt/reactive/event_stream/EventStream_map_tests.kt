@@ -40,7 +40,7 @@ class EventStream_map_tests {
 
         val subjectEventStream = sourceEventStream.map { it.toString() }
 
-        EventStreamTestUtils.verifyDoesNotEmit(
+        EventStreamTestUtils.verifyDoesNotEmitEffectively(
             subjectEventStream = subjectEventStream,
             inputStimulation = TestInputStimulation.combine(
                 sourceEventStream.emit(

@@ -8,6 +8,7 @@ import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex
 import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex.BasicSubscriber
 import dev.toolkt.reactive.internal.event_stream.TerminatedEventStreamVertex
 import dev.toolkt.reactive.test_utils.TestInputStimulation
+import kotlin.jvm.JvmInline
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
@@ -86,7 +87,16 @@ internal object EventStreamTestUtils {
     class SubscribingVerifier<EventT>(
         private val subjectVertex: LiveEventStreamVertex<EventT>,
     ) : BasicSubscriber<EventT> {
-        private var receivedEmission: Emission<EventT>? = null
+        @JvmInline
+        private value class ReceivedEmission<EventT>(
+            val receivedEmission: Emission<EventT>?,
+        )
+
+        /**
+         * The emission most recently received from the subject event stream. If no emission notification was received,
+         * this is `null` (not to be confused with an emission notification carrying `null` emission).
+         */
+        private var receivedEmission: ReceivedEmission<EventT>? = null
 
         private var upstreamSubscriberHandle: LiveEventStreamVertex.SubscriberHandle? =
             Transactions.execute { propagationContext ->
@@ -113,8 +123,10 @@ internal object EventStreamTestUtils {
             }
 
             assertEquals(
-                expected = Emission(
-                    emittedEvent = expectedEmittedEvent,
+                expected = ReceivedEmission(
+                    receivedEmission = Emission(
+                        emittedEvent = expectedEmittedEvent,
+                    ),
                 ),
                 actual = receivedEmission,
                 message = "Received emission mismatch",
@@ -124,10 +136,14 @@ internal object EventStreamTestUtils {
             receivedEmission = null
         }
 
+
         /**
-         * Verify that, in spite of the given [inputStimulation], the subject event stream does not emit any event.
+         * Verify that, in spite of the given [inputStimulation], the subject event stream does not emit any event. This
+         * utility is meant for verifying complete silence. If even a single emission  notification is propagated by the
+         * subject event stream's vertex during the transaction (even if it's later corrected), the verification will
+         * fail.
          */
-        fun verifyDoesNotEmit(
+        fun verifyDoesNotEmitAtAll(
             inputStimulation: TestInputStimulation,
         ) {
             // Clear the emission potentially received in separate transactions
@@ -140,6 +156,33 @@ internal object EventStreamTestUtils {
             }
 
             assertNull(
+                actual = receivedEmission,
+                message = "Subject event stream emitted unexpectedly",
+            )
+        }
+
+        /**
+         * Verify that, in spite of the given [inputStimulation], the subject event stream does not effectively emit any
+         * event. This utility is meant for testing the result of emission revoking. If not even a single emission
+         * notification (later revoked) is propagated by the subject event stream's vertex during the transaction, the
+         * verification will fail.
+         */
+        fun verifyDoesNotEmitEffectively(
+            inputStimulation: TestInputStimulation,
+        ) {
+            // Clear the emission potentially received in separate transactions
+            receivedEmission = null
+
+            Transactions.execute { propagationContext ->
+                inputStimulation.stimulate(
+                    propagationContext = propagationContext,
+                )
+            }
+
+            assertEquals(
+                expected = ReceivedEmission(
+                    receivedEmission = null,
+                ),
                 actual = receivedEmission,
                 message = "Subject event stream emitted unexpectedly",
             )
@@ -160,7 +203,9 @@ internal object EventStreamTestUtils {
             propagationContext: Transactions.PropagationContext,
             emission: Emission<EventT>?,
         ) {
-            receivedEmission = emission
+            receivedEmission = ReceivedEmission(
+                receivedEmission = emission,
+            )
         }
     }
 
@@ -190,9 +235,8 @@ internal object EventStreamTestUtils {
     }
 
     /**
-     * Verify that, under the given [inputStimulation], the [subjectEventStream] emits [expectedEmittedEvent].
-     *
-     * This utility subscribes to the [subjectEventStream] for the purpose of a single emission verification.
+     * A helper wrapper for [SubscribingVerifier.verifyEmitsAsExpected], which subscribes to the  [subjectEventStream]
+     * for the purpose of a single emission verification.
      */
     fun <EventT> verifyEmitsAsExpected(
         subjectEventStream: EventStream<EventT>,
@@ -212,11 +256,10 @@ internal object EventStreamTestUtils {
     }
 
     /**
-     * Verify that, in spite of the given [inputStimulation], the [subjectEventStream] does not emit any event.
-     *
-     * This utility subscribes to the [subjectEventStream] for the purpose of a single emission verification.
+     * A helper wrapper for [SubscribingVerifier.verifyDoesNotEmitAtAll], which subscribes to the [subjectEventStream]
+     * for the purpose of a single emission verification.
      */
-    fun <EventT> verifyDoesNotEmit(
+    fun <EventT> verifyDoesNotEmitAtAll(
         subjectEventStream: EventStream<EventT>,
         inputStimulation: TestInputStimulation,
     ) {
@@ -224,7 +267,26 @@ internal object EventStreamTestUtils {
             subjectEventStream = subjectEventStream,
         )
 
-        subscribingVerifier.verifyDoesNotEmit(
+        subscribingVerifier.verifyDoesNotEmitAtAll(
+            inputStimulation = inputStimulation,
+        )
+
+        subscribingVerifier.stop()
+    }
+
+    /**
+     * A helper wrapper for [SubscribingVerifier.verifyDoesNotEmitEffectively], which subscribes to the
+     * [subjectEventStream] for the purpose of a single emission verification.
+     */
+    fun <EventT> verifyDoesNotEmitEffectively(
+        subjectEventStream: EventStream<EventT>,
+        inputStimulation: TestInputStimulation,
+    ) {
+        val subscribingVerifier = subscribeForVerification(
+            subjectEventStream = subjectEventStream,
+        )
+
+        subscribingVerifier.verifyDoesNotEmitEffectively(
             inputStimulation = inputStimulation,
         )
 

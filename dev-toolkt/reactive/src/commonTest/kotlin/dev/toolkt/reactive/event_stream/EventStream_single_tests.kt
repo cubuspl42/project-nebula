@@ -1,7 +1,6 @@
 package dev.toolkt.reactive.event_stream
 
 import dev.toolkt.reactive.EventStream
-import dev.toolkt.reactive.map
 import dev.toolkt.reactive.single
 import dev.toolkt.reactive.test_utils.TestInputStimulation
 import dev.toolkt.reactive.test_utils.event_stream.EventStreamTestUtils
@@ -38,7 +37,7 @@ class EventStream_single_tests {
         )
 
         // Verify that the subject does not emit for subsequent source emissions
-        EventStreamTestUtils.verifyDoesNotEmit(
+        EventStreamTestUtils.verifyDoesNotEmitAtAll(
             subjectEventStream = subjectEventStream,
             inputStimulation = sourceEventStream.emit(
                 emittedEvent = 12,
@@ -61,7 +60,7 @@ class EventStream_single_tests {
         }
 
         // Verify that the subject does not emit for subsequent source emissions
-        EventStreamTestUtils.verifyDoesNotEmit(
+        EventStreamTestUtils.verifyDoesNotEmitAtAll(
             subjectEventStream = subjectEventStream,
             inputStimulation = sourceEventStream.emit(
                 emittedEvent = 12,
@@ -78,7 +77,7 @@ class EventStream_single_tests {
         }
 
         // Verify that the subject does not emit when the source emission is revoked
-        EventStreamTestUtils.verifyDoesNotEmit(
+        EventStreamTestUtils.verifyDoesNotEmitEffectively(
             subjectEventStream = subjectEventStream,
             inputStimulation = TestInputStimulation.combine(
                 sourceEventStream.emit(
@@ -98,7 +97,7 @@ class EventStream_single_tests {
         )
 
         // Verify that the subject does not emit for subsequent source emissions
-        EventStreamTestUtils.verifyDoesNotEmit(
+        EventStreamTestUtils.verifyDoesNotEmitAtAll(
             subjectEventStream = subjectEventStream,
             inputStimulation = sourceEventStream.emit(
                 emittedEvent = 13,
@@ -132,7 +131,7 @@ class EventStream_single_tests {
         )
 
         // Verify that the subject does not emit for subsequent source emissions
-        EventStreamTestUtils.verifyDoesNotEmit(
+        EventStreamTestUtils.verifyDoesNotEmitAtAll(
             subjectEventStream = subjectEventStream,
             inputStimulation = sourceEventStream.emit(
                 emittedEvent = 13,
@@ -163,7 +162,7 @@ class EventStream_single_tests {
         )
 
         // Verify that the subject does not emit for subsequent source emissions
-        EventStreamTestUtils.verifyDoesNotEmit(
+        EventStreamTestUtils.verifyDoesNotEmitAtAll(
             subjectEventStream = subjectEventStream,
             inputStimulation = sourceEventStream.emit(
                 emittedEvent = 13,
@@ -191,7 +190,7 @@ class EventStream_single_tests {
         }
 
         // Verify that the subject does not emit for subsequent source emissions
-        EventStreamTestUtils.verifyDoesNotEmit(
+        EventStreamTestUtils.verifyDoesNotEmitAtAll(
             subjectEventStream = subjectEventStream,
             inputStimulation = sourceEventStream.emit(
                 emittedEvent = 13,

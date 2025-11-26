@@ -5,6 +5,7 @@ import dev.toolkt.reactive.internal.cell.operated_vertices.HeldCellVertex
 import dev.toolkt.reactive.internal.event_stream.EventStreamVertex
 import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex
 import dev.toolkt.reactive.internal.event_stream.TerminatedEventStreamVertex
+import dev.toolkt.reactive.internal.event_stream.operated_vertices.FilteredEventStreamVertex
 import dev.toolkt.reactive.internal.event_stream.operated_vertices.MappedEventStreamVertex
 import dev.toolkt.reactive.internal.event_stream.operated_vertices.SingleEventStreamVertex
 
@@ -182,7 +183,16 @@ fun <EventT, TransformedEventT : Any> EventStream<EventT>.mapNotNullAt(
 
 fun <EventT> EventStream<EventT>.filter(
     predicate: (EventT) -> Boolean,
-): EventStream<EventT> = TODO()
+): EventStream<EventT> = EventStream.Ordinary(
+    vertex = when (val sourceVertex = this.vertex) {
+        is LiveEventStreamVertex -> FilteredEventStreamVertex(
+            sourceVertex = sourceVertex,
+            predicate = predicate,
+        )
+
+        is TerminatedEventStreamVertex -> TerminatedEventStreamVertex()
+    },
+)
 
 fun <EventT> EventStream<EventT>.filterAt(
     predicate: context(MomentContext) (EventT) -> Boolean,
