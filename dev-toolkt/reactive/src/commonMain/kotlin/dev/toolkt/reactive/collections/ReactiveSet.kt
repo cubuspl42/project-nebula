@@ -1,5 +1,6 @@
 package dev.toolkt.reactive.collections
 
+import dev.toolkt.reactive.Cell
 import dev.toolkt.reactive.internal.collections.reactive_set.FrozenReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.PureReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex
@@ -19,6 +20,11 @@ abstract class ReactiveSet<out ElementT> {
     internal class Ordinary<out ElementT>(
         override val vertex: ReactiveSetVertex<ElementT>,
     ) : ReactiveSet<ElementT>()
+
+    val size: Cell<Int>
+        get() = Cell.Ordinary(
+            vertex = vertex.buildSizeVertex(),
+        )
 
     abstract val vertex: ReactiveSetVertex<ElementT>
 }

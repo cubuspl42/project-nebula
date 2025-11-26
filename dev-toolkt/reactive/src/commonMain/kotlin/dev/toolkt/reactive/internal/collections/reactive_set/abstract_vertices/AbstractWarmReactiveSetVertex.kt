@@ -2,10 +2,12 @@ package dev.toolkt.reactive.internal.collections.reactive_set.abstract_vertices
 
 import dev.toolkt.reactive.internal.CommittableVertex
 import dev.toolkt.reactive.internal.Transactions
+import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.Change
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex.Observer
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex.ObserverHandle
+import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.helpers.ReactiveSetSizeWarmCellVertex
 import dev.toolkt.reactive.internal.utils.weak_bag.MutableBag
 import kotlin.jvm.JvmInline
 
@@ -24,7 +26,11 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
     final override val ongoingChange: Change<ElementT>?
         get() = _ongoingChange
 
-    override fun registerObserver(
+    final override fun buildSizeVertex(): CellVertex<Int> = ReactiveSetSizeWarmCellVertex(
+        sourceVertex = this,
+    )
+
+    final override fun registerObserver(
         propagationContext: Transactions.PropagationContext,
         observer: Observer<ElementT>,
     ): ObserverHandle {
@@ -41,7 +47,7 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
         )
     }
 
-    override fun unregisterObserver(
+    final override fun unregisterObserver(
         handle: ObserverHandle,
     ) {
         @Suppress("UNCHECKED_CAST") val handleImpl =

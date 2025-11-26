@@ -23,7 +23,7 @@ abstract class AbstractWarmCellVertex<ValueT>() : WarmCellVertex<ValueT>, Commit
     final override val ongoingUpdate: Update<ValueT>?
         get() = _ongoingUpdate
 
-    override fun registerObserver(
+    final override fun registerObserver(
         propagationContext: Transactions.PropagationContext,
         observer: Observer<ValueT>,
     ): WarmCellVertex.ObserverHandle {
@@ -40,7 +40,7 @@ abstract class AbstractWarmCellVertex<ValueT>() : WarmCellVertex<ValueT>, Commit
         )
     }
 
-    override fun unregisterObserver(
+    final override fun unregisterObserver(
         handle: WarmCellVertex.ObserverHandle,
     ) {
         @Suppress("UNCHECKED_CAST") val handleImpl =
