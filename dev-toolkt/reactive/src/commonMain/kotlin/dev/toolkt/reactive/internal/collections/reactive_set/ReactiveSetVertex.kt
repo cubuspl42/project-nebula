@@ -1,0 +1,58 @@
+package dev.toolkt.reactive.internal.collections.reactive_set
+
+import dev.toolkt.reactive.internal.Vertex
+import dev.toolkt.reactive.internal.collections.reactive_set.utils.NewContentSetView
+
+sealed interface ReactiveSetVertex<out ElementT> : Vertex {
+    data class Change<out ElementT>(
+        val addedElements: Set<ElementT>,
+        val removedElements: Set<ElementT>,
+    ) {
+        init {
+            require(addedElements.isNotEmpty() || removedElements.isNotEmpty()) {
+                "A Change must have at least one added or removed element."
+            }
+        }
+
+        companion object {
+            fun <ElementT> of(
+                addedElements: Set<ElementT>,
+                removedElements: Set<ElementT>,
+            ): Change<ElementT>? = when {
+                addedElements.isEmpty() && removedElements.isEmpty() -> null
+
+                else -> Change(
+                    addedElements = addedElements,
+                    removedElements = removedElements,
+                )
+            }
+        }
+
+        fun filter(
+            predicate: (ElementT) -> Boolean,
+        ): Change<ElementT>? = Change.of(
+            addedElements = addedElements.filterTo(mutableSetOf(), predicate),
+            removedElements = removedElements.filterTo(mutableSetOf(), predicate),
+        )
+
+        val sizeDelta: Int
+            get() = addedElements.size - removedElements.size
+    }
+
+    val ongoingChange: Change<ElementT>?
+
+    fun getOldContentView(): Set<ElementT>
+}
+
+fun <ElementT> ReactiveSetVertex<ElementT>.getNewContentView(): Set<ElementT> {
+    val oldContentView = getOldContentView()
+
+    return when (val ongoingChange = this.ongoingChange) {
+        null -> oldContentView
+
+        else -> NewContentSetView(
+            oldContentView = oldContentView,
+            ongoingChange = ongoingChange,
+        )
+    }
+}

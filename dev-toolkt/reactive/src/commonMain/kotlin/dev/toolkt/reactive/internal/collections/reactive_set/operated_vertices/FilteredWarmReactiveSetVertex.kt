@@ -1,0 +1,86 @@
+package dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices
+
+import dev.toolkt.reactive.internal.Transactions
+import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.Change
+import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex
+import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex.Observer
+import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex.ObserverHandle
+import dev.toolkt.reactive.internal.collections.reactive_set.abstract_vertices.AbstractStatelessWarmReactiveSetVertex
+import dev.toolkt.reactive.internal.collections.reactive_set.utils.FilteredSetView
+
+class FilteredWarmReactiveSetVertex<ElementT>(
+    private val sourceVertex: WarmReactiveSetVertex<ElementT>,
+    private val predicate: (ElementT) -> Boolean,
+) : AbstractStatelessWarmReactiveSetVertex<ElementT>(), Observer<ElementT> {
+    private var upstreamObserverHandle: ObserverHandle? = null
+
+    /**
+     * Handle the change of the source cell.
+     */
+    override fun handleChange(
+        propagationContext: Transactions.PropagationContext,
+        change: Change<ElementT>?,
+    ) {
+        when (change) {
+            null -> {
+                if (ongoingChange != null) {
+                    exposeAndPropagateChange(
+                        propagationContext = propagationContext,
+                        change = null,
+                    )
+                }
+            }
+
+            else -> {
+                when (val filteredChange = change.filter(predicate)) {
+                    null -> {
+                        if (ongoingChange != null) {
+                            exposeAndPropagateChange(
+                                propagationContext = propagationContext,
+                                change = null,
+                            )
+                        }
+                    }
+
+                    else -> {
+                        exposeAndPropagateChange(
+                            propagationContext = propagationContext,
+                            change = filteredChange,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    override fun activate(
+        propagationContext: Transactions.PropagationContext,
+    ): Change<ElementT>? {
+        if (upstreamObserverHandle != null) {
+            throw IllegalStateException("Vertex seems to be already active")
+        }
+
+        upstreamObserverHandle = sourceVertex.registerObserver(
+            propagationContext = propagationContext,
+            observer = this,
+        )
+
+        return sourceVertex.ongoingChange?.filter(predicate)
+    }
+
+    override fun deactivate() {
+        val subscriptionHandle =
+            this.upstreamObserverHandle ?: throw IllegalStateException("Vertex doesn't seem to be active")
+
+        sourceVertex.unregisterObserver(
+            handle = subscriptionHandle,
+        )
+
+        this.upstreamObserverHandle = null
+    }
+
+    override fun getOldContentView(): Set<ElementT> = FilteredSetView(
+        baseSet = sourceVertex.getOldContentView(),
+        predicate = predicate,
+    )
+}

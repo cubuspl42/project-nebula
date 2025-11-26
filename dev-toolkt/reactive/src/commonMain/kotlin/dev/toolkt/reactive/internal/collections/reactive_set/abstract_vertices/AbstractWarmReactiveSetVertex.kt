@@ -1,0 +1,125 @@
+package dev.toolkt.reactive.internal.collections.reactive_set.abstract_vertices
+
+import dev.toolkt.reactive.internal.CommittableVertex
+import dev.toolkt.reactive.internal.Transactions
+import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.Change
+import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex
+import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex.Observer
+import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex.ObserverHandle
+import dev.toolkt.reactive.internal.utils.weak_bag.MutableBag
+import kotlin.jvm.JvmInline
+
+abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex<ElementT>, CommittableVertex {
+    @JvmInline
+    private value class ObserverHandleImpl<ElementT>(
+        val internalHandle: MutableBag.Handle<Observer<ElementT>>,
+    ) : ObserverHandle
+
+    private val _registeredObservers: MutableBag<Observer<ElementT>> = MutableBag()
+
+    private var _ongoingChange: Change<ElementT>? = null
+
+    private var _isEnqueuedForCommitment = false
+
+    final override val ongoingChange: Change<ElementT>?
+        get() = _ongoingChange
+
+    override fun registerObserver(
+        propagationContext: Transactions.PropagationContext,
+        observer: Observer<ElementT>,
+    ): ObserverHandle {
+        val internalHandle = _registeredObservers.add(observer)
+
+        if (_registeredObservers.size == 1) {
+            onFirstObserverActivated(
+                propagationContext = propagationContext,
+            )
+        }
+
+        return ObserverHandleImpl(
+            internalHandle = internalHandle,
+        )
+    }
+
+    override fun unregisterObserver(
+        handle: ObserverHandle,
+    ) {
+        @Suppress("UNCHECKED_CAST") val handleImpl =
+            handle as? ObserverHandleImpl<ElementT> ?: throw IllegalArgumentException("Invalid handle")
+
+        _registeredObservers.remove(handleImpl.internalHandle)
+
+        if (_registeredObservers.size == 0) {
+            onLastObserverDeactivated()
+        }
+    }
+
+    final override fun commit() {
+        commit(
+            ongoingChange = _ongoingChange,
+        )
+
+        _ongoingChange = null
+        _isEnqueuedForCommitment = false
+    }
+
+    protected fun exposeAndPropagateChange(
+        propagationContext: Transactions.PropagationContext,
+        change: Change<ElementT>?,
+    ) {
+        exposeChange(
+            propagationContext = propagationContext,
+            change = change,
+        )
+
+        propagateChange(
+            propagationContext = propagationContext,
+            change = change,
+        )
+    }
+
+    protected fun exposeChange(
+        propagationContext: Transactions.PropagationContext,
+        change: Change<ElementT>?,
+    ) {
+        _ongoingChange = change
+
+        if (!_isEnqueuedForCommitment) {
+            propagationContext.enqueueForCommitment(this)
+
+            _isEnqueuedForCommitment = true
+        }
+    }
+
+    protected fun clearExposedChange() {
+        _ongoingChange = null
+    }
+
+    private fun propagateChange(
+        propagationContext: Transactions.PropagationContext,
+        change: Change<ElementT>?,
+    ) {
+        _registeredObservers.forEach { observer ->
+            observer.handleChange(
+                propagationContext = propagationContext,
+                change = change,
+            )
+
+            // Do not remove the observer
+            false
+        }
+    }
+
+    protected open fun onFirstObserverActivated(
+        propagationContext: Transactions.PropagationContext,
+    ) {
+    }
+
+    protected open fun onLastObserverDeactivated() {
+    }
+
+    protected open fun commit(
+        ongoingChange: Change<ElementT>?,
+    ) {
+    }
+}
