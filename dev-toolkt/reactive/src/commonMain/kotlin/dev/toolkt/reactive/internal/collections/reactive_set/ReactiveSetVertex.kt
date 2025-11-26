@@ -2,6 +2,7 @@ package dev.toolkt.reactive.internal.collections.reactive_set
 
 import dev.toolkt.reactive.internal.Vertex
 import dev.toolkt.reactive.internal.cell.CellVertex
+import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.utils.NewContentSetView
 
 sealed interface ReactiveSetVertex<out ElementT> : Vertex {
@@ -39,6 +40,8 @@ sealed interface ReactiveSetVertex<out ElementT> : Vertex {
         val sizeDelta: Int
             get() = addedElements.size - removedElements.size
     }
+
+    fun asReactiveBagVertex(): ReactiveBagVertex<ElementT>
 
     fun buildSizeVertex(): CellVertex<Int>
 

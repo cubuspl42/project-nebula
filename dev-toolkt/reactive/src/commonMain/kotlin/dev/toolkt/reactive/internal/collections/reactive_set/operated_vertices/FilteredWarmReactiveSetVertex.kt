@@ -69,11 +69,11 @@ class FilteredWarmReactiveSetVertex<ElementT>(
     }
 
     override fun deactivate() {
-        val subscriptionHandle =
+        val upstreamObserverHandle =
             this.upstreamObserverHandle ?: throw IllegalStateException("Vertex doesn't seem to be active")
 
         sourceVertex.unregisterObserver(
-            handle = subscriptionHandle,
+            handle = upstreamObserverHandle,
         )
 
         this.upstreamObserverHandle = null
