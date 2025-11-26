@@ -197,7 +197,7 @@ class Cell_map2_tests {
             "$value1:$value2"
         }
 
-        CellTestUtils.verifyDoesNotUpdate(
+        CellTestUtils.verifyDoesNotUpdateEffectively(
             subjectCell = subjectCell,
             inputStimulation = TestInputStimulation.combine(
                 sourceCell2.update(
@@ -326,7 +326,7 @@ class Cell_map2_tests {
             "$value1:$value2"
         }
 
-        CellTestUtils.verifyDoesNotUpdate(
+        CellTestUtils.verifyDoesNotUpdateEffectively(
             subjectCell = subjectCell,
             inputStimulation = TestInputStimulation.combine(
                 sourceCell1.update(

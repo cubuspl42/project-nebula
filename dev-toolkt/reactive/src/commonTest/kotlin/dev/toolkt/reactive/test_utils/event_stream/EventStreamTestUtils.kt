@@ -139,7 +139,7 @@ internal object EventStreamTestUtils {
 
         /**
          * Verify that, in spite of the given [inputStimulation], the subject event stream does not emit any event. This
-         * utility is meant for verifying complete silence. If even a single emission  notification is propagated by the
+         * utility is meant for verifying complete silence. If even a single emission notification is propagated by the
          * subject event stream's vertex during the transaction (even if it's later corrected), the verification will
          * fail.
          */
@@ -163,9 +163,8 @@ internal object EventStreamTestUtils {
 
         /**
          * Verify that, in spite of the given [inputStimulation], the subject event stream does not effectively emit any
-         * event. This utility is meant for testing the result of emission revoking. If not even a single emission
-         * notification (later revoked) is propagated by the subject event stream's vertex during the transaction, the
-         * verification will fail.
+         * event. This utility is meant for testing emission revoking. If not even a single emission notification (later
+         * revoked) is propagated by the subject event stream's vertex during the transaction, the verification will fail.
          */
         fun verifyDoesNotEmitEffectively(
             inputStimulation: TestInputStimulation,

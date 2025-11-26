@@ -3,11 +3,13 @@ package dev.toolkt.reactive.test_utils.cell
 import dev.toolkt.reactive.Cell
 import dev.toolkt.reactive.MomentContext
 import dev.toolkt.reactive.internal.Transactions
-import dev.toolkt.reactive.internal.cell.CellVertex
+import dev.toolkt.reactive.internal.cell.CellVertex.Update
 import dev.toolkt.reactive.internal.cell.FrozenCellVertex
 import dev.toolkt.reactive.internal.cell.WarmCellVertex
 import dev.toolkt.reactive.internal.cell.WarmCellVertex.Observer
 import dev.toolkt.reactive.test_utils.TestInputStimulation
+import dev.toolkt.reactive.test_utils.event_stream.EventStreamTestUtils.SubscribingVerifier
+import kotlin.jvm.JvmInline
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
@@ -93,7 +95,12 @@ internal object CellTestUtils {
     class ObservingVerifier<ValueT>(
         private val subjectVertex: WarmCellVertex<ValueT>,
     ) : Observer<ValueT> {
-        private var receivedUpdate: CellVertex.Update<ValueT>? = null
+        @JvmInline
+        value class ReceivedUpdate<ValueT>(
+            val receivedUpdate: Update<ValueT>?,
+        )
+
+        private var receivedUpdate: ReceivedUpdate<ValueT>? = null
 
         private var upstreamObserverHandle: WarmCellVertex.ObserverHandle? =
             Transactions.execute { propagationContext ->
@@ -112,34 +119,55 @@ internal object CellTestUtils {
             expectedOldValue: ValueT,
             expectedNewValue: ValueT,
         ) {
-            verifyReceivedVertexUpdate(
+            verifyReceivedUpdate(
                 inputStimulation = inputStimulation,
                 expectedOldValue = expectedOldValue,
-                expectedUpdate = CellVertex.Update(
-                    updatedValue = expectedNewValue,
+                expectedReceivedUpdate = ReceivedUpdate(
+                    receivedUpdate = Update(
+                        updatedValue = expectedNewValue,
+                    ),
                 ),
             )
         }
 
         /**
-         * Verify that, in spite of the given [inputStimulation], the subject cell does not update and retains the
-         * [expectedUnaffectedValue].
+         * Verify that, in spite of the given [inputStimulation], the subject cell does not update. This utility is
+         * meant for verifying complete silence. If even a single emission notification is propagated by the subject
+         * cell's vertex during the transaction (even if it's later corrected), the verification will fail.
          */
-        fun verifyDoesNotUpdate(
+        fun verifyDoesNotUpdateAtAll(
             inputStimulation: TestInputStimulation,
             expectedUnaffectedValue: ValueT,
         ) {
-            verifyReceivedVertexUpdate(
+            verifyReceivedUpdate(
                 inputStimulation = inputStimulation,
                 expectedOldValue = expectedUnaffectedValue,
-                expectedUpdate = null,
+                expectedReceivedUpdate = null,
             )
         }
 
-        private fun verifyReceivedVertexUpdate(
+        /**
+         * Verify that, in spite of the given [inputStimulation], the subject cell does not effectively update. This
+         * utility is meant for testing update revoking. If not even a single update notification (later revoked) is
+         * propagated by the subject cell's vertex during the transaction, the verification will fail.
+         */
+        fun verifyDoesNotUpdateEffectively(
+            inputStimulation: TestInputStimulation,
+            expectedUnaffectedValue: ValueT,
+        ) {
+            verifyReceivedUpdate(
+                inputStimulation = inputStimulation,
+                expectedOldValue = expectedUnaffectedValue,
+                expectedReceivedUpdate = ReceivedUpdate(
+                    receivedUpdate = null,
+                ),
+            )
+        }
+
+        private fun verifyReceivedUpdate(
             inputStimulation: TestInputStimulation,
             expectedOldValue: ValueT,
-            expectedUpdate: CellVertex.Update<ValueT>?,
+            expectedReceivedUpdate: ReceivedUpdate<ValueT>?,
         ) {
             assertIs<WarmCellVertex<ValueT>>(
                 value = subjectVertex,
@@ -170,7 +198,7 @@ internal object CellTestUtils {
             )
 
             assertEquals(
-                expected = expectedUpdate,
+                expected = expectedReceivedUpdate,
                 actual = receivedUpdate,
                 message = "Received update mismatch",
             )
@@ -188,7 +216,7 @@ internal object CellTestUtils {
                 subjectVertex.getOldValue()
             }
 
-            val expectedNewValue = when (expectedUpdate) {
+            val expectedNewValue = when (val expectedUpdate = expectedReceivedUpdate?.receivedUpdate) {
                 null -> expectedOldValue
                 else -> expectedUpdate.updatedValue
             }
@@ -213,9 +241,11 @@ internal object CellTestUtils {
 
         override fun handleUpdate(
             propagationContext: Transactions.PropagationContext,
-            update: CellVertex.Update<ValueT>?,
+            update: Update<ValueT>?,
         ) {
-            receivedUpdate = update
+            receivedUpdate = ReceivedUpdate(
+                receivedUpdate = update,
+            )
         }
     }
 
@@ -281,10 +311,8 @@ internal object CellTestUtils {
     }
 
     /**
-     * Verify that, under the given [inputStimulation], the [subjectCell] updates from [expectedOldValue] to
-     * [expectedNewValue].
-     *
-     * This utility observes the [subjectCell] for the purpose of a single update verification.
+     * A helper wrapper for [ObservingVerifier.verifyUpdatesAsExpected], which observes the [subjectCell] for the
+     * purpose of a single update verification.
      */
     fun <ValueT> verifyUpdatesAsExpected(
         subjectCell: Cell<ValueT>,
@@ -306,12 +334,10 @@ internal object CellTestUtils {
     }
 
     /**
-     * Verify that, in spite of the given [inputStimulation], the [subjectCell] does not update and retains the
-     * [expectedUnaffectedValue].
-     *
-     * This utility observes the [subjectCell] for the purpose of a single update verification.
+     * A helper wrapper for [ObservingVerifier.verifyDoesNotUpdateAtAll], which observes the [subjectCell] for the
+     * purpose of a single update verification.
      */
-    fun <ValueT> verifyDoesNotUpdate(
+    fun <ValueT> verifyDoesNotUpdateAtAll(
         subjectCell: Cell<ValueT>,
         inputStimulation: TestInputStimulation,
         expectedUnaffectedValue: ValueT,
@@ -320,7 +346,28 @@ internal object CellTestUtils {
             subjectCell = subjectCell,
         )
 
-        observingVerifier.verifyDoesNotUpdate(
+        observingVerifier.verifyDoesNotUpdateAtAll(
+            inputStimulation = inputStimulation,
+            expectedUnaffectedValue = expectedUnaffectedValue,
+        )
+
+        observingVerifier.stop()
+    }
+
+    /**
+     * A helper wrapper for [ObservingVerifier.verifyDoesNotUpdateEffectively], which observes the [subjectCell]
+     * for the purpose of a single update verification.
+     */
+    fun <ValueT> verifyDoesNotUpdateEffectively(
+        subjectCell: Cell<ValueT>,
+        inputStimulation: TestInputStimulation,
+        expectedUnaffectedValue: ValueT,
+    ) {
+        val observingVerifier = observeForVerification(
+            subjectCell = subjectCell,
+        )
+
+        observingVerifier.verifyDoesNotUpdateEffectively(
             inputStimulation = inputStimulation,
             expectedUnaffectedValue = expectedUnaffectedValue,
         )
@@ -343,7 +390,7 @@ internal object CellTestUtils {
                 observer = object : Observer<ValueT> {
                     override fun handleUpdate(
                         propagationContext: Transactions.PropagationContext,
-                        update: CellVertex.Update<ValueT>?,
+                        update: Update<ValueT>?,
                     ) {
                     }
                 },

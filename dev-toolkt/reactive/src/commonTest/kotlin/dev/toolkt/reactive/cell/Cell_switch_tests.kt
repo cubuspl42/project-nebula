@@ -118,7 +118,7 @@ class Cell_switch_tests {
 
         val subjectCell = Cell.switch(outerSourceCell)
 
-        CellTestUtils.verifyDoesNotUpdate(
+        CellTestUtils.verifyDoesNotUpdateEffectively(
             subjectCell = subjectCell,
             inputStimulation = TestInputStimulation.combine(
                 innerSourceCell.update(
@@ -218,7 +218,7 @@ class Cell_switch_tests {
             ),
         )
 
-        observingVerifier.verifyDoesNotUpdate(
+        observingVerifier.verifyDoesNotUpdateEffectively(
             inputStimulation = TestInputStimulation.combine(
                 laterInnerSourceCell.update(
                     newValue = 21,
@@ -295,7 +295,7 @@ class Cell_switch_tests {
             ),
         )
 
-        observingVerifier.verifyDoesNotUpdate(
+        observingVerifier.verifyDoesNotUpdateAtAll(
             inputStimulation = earlierInnerSourceCell.update(
                 newValue = 11,
             ),
@@ -345,7 +345,7 @@ class Cell_switch_tests {
 
         val subjectCell = Cell.switch(outerSourceCell)
 
-        CellTestUtils.verifyDoesNotUpdate(
+        CellTestUtils.verifyDoesNotUpdateEffectively(
             subjectCell = subjectCell,
             inputStimulation = TestInputStimulation.combine(
                 outerSourceCell.update(
@@ -356,7 +356,7 @@ class Cell_switch_tests {
             expectedUnaffectedValue = 10,
         )
 
-        CellTestUtils.verifyDoesNotUpdate(
+        CellTestUtils.verifyDoesNotUpdateAtAll(
             subjectCell = subjectCell,
             inputStimulation = laterInnerSourceCell.update(
                 newValue = 21,
@@ -399,7 +399,7 @@ class Cell_switch_tests {
             expectedNewValue = 30,
         )
 
-        CellTestUtils.verifyDoesNotUpdate(
+        CellTestUtils.verifyDoesNotUpdateAtAll(
             subjectCell = subjectCell,
             inputStimulation = intermediateInnerSourceCell.update(
                 newValue = 21,
@@ -520,7 +520,7 @@ class Cell_switch_tests {
 
         val subjectCell = Cell.switch(outerSourceCell)
 
-        CellTestUtils.verifyDoesNotUpdate(
+        CellTestUtils.verifyDoesNotUpdateEffectively(
             subjectCell = subjectCell,
             inputStimulation = TestInputStimulation.combine(
                 outerSourceCell.update(
@@ -536,7 +536,7 @@ class Cell_switch_tests {
             expectedUnaffectedValue = 10,
         )
 
-        CellTestUtils.verifyDoesNotUpdate(
+        CellTestUtils.verifyDoesNotUpdateAtAll(
             subjectCell = subjectCell,
             inputStimulation = laterInnerSourceCell.update(
                 newValue = 22,
