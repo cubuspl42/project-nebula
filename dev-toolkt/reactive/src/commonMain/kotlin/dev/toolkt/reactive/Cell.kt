@@ -144,7 +144,8 @@ abstract class Cell<out ValueT> {
         fun <ValueT> switch(
             outerCell: Cell<Cell<ValueT>>,
         ): Cell<ValueT> = when (val outerSourceVertex = outerCell.vertex) {
-            is FrozenCellVertex -> outerSourceVertex.getOldValue()
+            is FrozenCellVertex -> outerSourceVertex.computeFrozenValue()
+
             is WarmCellVertex -> Ordinary(
                 vertex = SwitchedCellVertex(
                     outerSourceVertex,

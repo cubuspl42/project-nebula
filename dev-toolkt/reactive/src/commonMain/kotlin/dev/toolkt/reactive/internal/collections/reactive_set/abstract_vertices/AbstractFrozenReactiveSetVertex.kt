@@ -11,6 +11,12 @@ abstract class AbstractFrozenReactiveSetVertex<ElementT> : FrozenReactiveSetVert
         sourceVertex = this,
     )
 
+    final override fun buildContainsVertex(
+        element: ElementT,
+    ): CellVertex<Boolean> = PureCellVertex(
+        value = getOldContentView().contains(element),
+    )
+
     final override fun buildSizeVertex(): CellVertex<Int> = PureCellVertex(
         value = getOldContentView().size
     )

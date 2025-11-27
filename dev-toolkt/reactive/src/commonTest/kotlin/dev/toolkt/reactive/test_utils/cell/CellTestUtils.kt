@@ -8,7 +8,6 @@ import dev.toolkt.reactive.internal.cell.FrozenCellVertex
 import dev.toolkt.reactive.internal.cell.WarmCellVertex
 import dev.toolkt.reactive.internal.cell.WarmCellVertex.Observer
 import dev.toolkt.reactive.test_utils.TestInputStimulation
-import dev.toolkt.reactive.test_utils.event_stream.EventStreamTestUtils.SubscribingVerifier
 import kotlin.jvm.JvmInline
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -69,7 +68,7 @@ internal object CellTestUtils {
 
         val subjectVertex = subjectCell.vertex
 
-        val sampledOldValue = subjectVertex.getOldValue()
+        val sampledOldValue = subjectVertex.getOldValue(propagationContext)
 
         assertEquals(
             expected = expectedOldValue,
@@ -174,8 +173,10 @@ internal object CellTestUtils {
                 message = "Subject cell vertex is already frozen",
             )
 
-            val preSampledValue = Transactions.execute {
-                subjectVertex.getOldValue()
+            val preSampledValue = Transactions.execute { propagationContext ->
+                subjectVertex.getOldValue(
+                    propagationContext = propagationContext,
+                )
             }
 
             assertEquals(
@@ -188,12 +189,14 @@ internal object CellTestUtils {
             receivedUpdate = null
 
             val intraSampledValue = Transactions.execute(
-                propagate = { processingContext ->
+                propagate = { propagationContext ->
                     inputStimulation.stimulate(
-                        propagationContext = processingContext,
+                        propagationContext = propagationContext,
                     )
 
-                    subjectVertex.getOldValue()
+                    subjectVertex.getOldValue(
+                        propagationContext = propagationContext,
+                    )
                 },
             )
 
@@ -212,8 +215,10 @@ internal object CellTestUtils {
                 message = "Intra-update sampled value mismatch",
             )
 
-            val postSampledValue = Transactions.execute {
-                subjectVertex.getOldValue()
+            val postSampledValue = Transactions.execute { propagationContext ->
+                subjectVertex.getOldValue(
+                    propagationContext = propagationContext,
+                )
             }
 
             val expectedNewValue = when (val expectedUpdate = expectedReceivedUpdate?.receivedUpdate) {
@@ -274,8 +279,10 @@ internal object CellTestUtils {
             message = "Subject cell vertex is not warm as expected",
         )
 
-        val sampledValue = Transactions.execute {
-            subjectVertex.getOldValue()
+        val sampledValue = Transactions.execute { propagationContext ->
+            subjectVertex.getOldValue(
+                propagationContext = propagationContext,
+            )
         }
 
         assertEquals(
@@ -299,8 +306,10 @@ internal object CellTestUtils {
             message = "Subject cell vertex is not frozen as expected",
         )
 
-        val sampledValue = Transactions.execute {
-            subjectVertex.getOldValue()
+        val sampledValue = Transactions.execute { propagationContext ->
+            subjectVertex.getOldValue(
+                propagationContext = propagationContext,
+            )
         }
 
         assertEquals(

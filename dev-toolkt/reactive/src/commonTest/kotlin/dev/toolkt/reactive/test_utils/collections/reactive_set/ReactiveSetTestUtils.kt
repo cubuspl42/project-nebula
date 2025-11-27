@@ -212,9 +212,9 @@ internal object ReactiveSetTestUtils {
             this.receivedChange = null
 
             val intraSampledElements = Transactions.execute(
-                propagate = { processingContext ->
+                propagate = { propagationContext ->
                     inputStimulation.stimulate(
-                        propagationContext = processingContext,
+                        propagationContext = propagationContext,
                     )
 
                     subjectVertex.getOldContentView().toSet()

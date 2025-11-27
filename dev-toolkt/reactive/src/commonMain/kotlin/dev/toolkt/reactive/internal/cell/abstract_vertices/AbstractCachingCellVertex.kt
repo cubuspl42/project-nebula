@@ -1,0 +1,67 @@
+package dev.toolkt.reactive.internal.cell.abstract_vertices
+
+import dev.toolkt.reactive.internal.Transactions
+import dev.toolkt.reactive.internal.cell.CellVertex
+import dev.toolkt.reactive.internal.cell.WarmCellVertex
+import kotlin.jvm.JvmInline
+
+abstract class AbstractCachingCellVertex<ValueT>(
+    private val cacheType: CacheType,
+) : AbstractStatelessCellVertex<ValueT>() {
+    enum class CacheType {
+        Momentary, Active,
+    }
+
+    @JvmInline
+    private value class OldValueCache<ValueT>(
+        val cachedOldValue: ValueT,
+    ) : WarmCellVertex.ObserverHandle
+
+    private var _oldValueCache: OldValueCache<ValueT>? = null
+
+    final override fun getOldValue(
+        propagationContext: Transactions.PropagationContext,
+    ): ValueT {
+        when (val oldValueCache = _oldValueCache) {
+            null -> {
+                val computedOldValue = computeOldValue(propagationContext)
+
+                _oldValueCache = OldValueCache(
+                    cachedOldValue = computedOldValue,
+                )
+
+                ensureEnqueuedForCommitment(
+                    propagationContext = propagationContext,
+                )
+
+                return computedOldValue
+            }
+
+            else -> {
+                return oldValueCache.cachedOldValue
+            }
+        }
+    }
+
+    override fun commit(
+        ongoingUpdate: CellVertex.Update<ValueT>?,
+    ) {
+        when (cacheType) {
+            CacheType.Momentary -> {
+                _oldValueCache = null
+            }
+
+            CacheType.Active -> {
+                if (ongoingUpdate != null) {
+                    _oldValueCache = OldValueCache(
+                        cachedOldValue = ongoingUpdate.updatedValue,
+                    )
+                }
+            }
+        }
+    }
+
+    protected abstract fun computeOldValue(
+        propagationContext: Transactions.PropagationContext,
+    ): ValueT
+}

@@ -26,6 +26,12 @@ abstract class ReactiveSet<out ElementT> {
             vertex = vertex.buildSizeVertex(),
         )
 
+    fun contains(
+        element: @UnsafeVariance ElementT,
+    ): Cell<Boolean> = Cell.Ordinary(
+        vertex.buildContainsVertex(element)
+    )
+
     abstract val vertex: ReactiveSetVertex<ElementT>
 }
 

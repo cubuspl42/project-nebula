@@ -7,14 +7,16 @@ import dev.toolkt.reactive.internal.cell.FrozenCellVertex
 import dev.toolkt.reactive.internal.cell.WarmCellVertex
 import dev.toolkt.reactive.internal.cell.WarmCellVertex.Observer
 import dev.toolkt.reactive.internal.cell.WarmCellVertex.ObserverHandle
-import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractStatelessCellVertex
+import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractCachingCellVertex
 import dev.toolkt.reactive.internal.cell.utils.WarmCellVertexUtils.unregisterUpstreamSourceObserver
 
 class Mapped2WarmCellVertex<ValueT1, ValueT2, TransformedValueT>(
     private val sourceVertex1: CellVertex<ValueT1>,
     private val sourceVertex2: CellVertex<ValueT2>,
     private val transform: (ValueT1, ValueT2) -> TransformedValueT,
-) : AbstractStatelessCellVertex<TransformedValueT>(), Observer<Any?> {
+) : AbstractCachingCellVertex<TransformedValueT>(
+    cacheType = CacheType.Momentary,
+), Observer<Any?> {
     private var upstreamObserverHandle1: ObserverHandle? = null
     private var upstreamObserverHandle2: ObserverHandle? = null
 
@@ -39,7 +41,9 @@ class Mapped2WarmCellVertex<ValueT1, ValueT2, TransformedValueT>(
             sourceVertex = sourceVertex2,
         )
 
-        return buildTransformedUpdate()
+        return buildTransformedUpdate(
+            propagationContext = propagationContext,
+        )
     }
 
     override fun deactivate() {
@@ -73,7 +77,9 @@ class Mapped2WarmCellVertex<ValueT1, ValueT2, TransformedValueT>(
     private fun exposeAndPropagateTransformedUpdate(
         propagationContext: Transactions.PropagationContext,
     ) {
-        val transformedUpdate = buildTransformedUpdate()
+        val transformedUpdate = buildTransformedUpdate(
+            propagationContext = propagationContext,
+        )
 
         exposeAndPropagateUpdate(
             propagationContext = propagationContext,
@@ -81,7 +87,9 @@ class Mapped2WarmCellVertex<ValueT1, ValueT2, TransformedValueT>(
         )
     }
 
-    private fun buildTransformedUpdate(): Update<TransformedValueT>? {
+    private fun buildTransformedUpdate(
+        propagationContext: Transactions.PropagationContext,
+    ): Update<TransformedValueT>? {
         val ongoingSourceUpdate1 = sourceVertex1.ongoingUpdate
         val ongoingSourceUpdate2 = sourceVertex2.ongoingUpdate
 
@@ -92,12 +100,18 @@ class Mapped2WarmCellVertex<ValueT1, ValueT2, TransformedValueT>(
         }
 
         val newSourceValue1 = when (ongoingSourceUpdate1) {
-            null -> sourceVertex1.getOldValue()
+            null -> sourceVertex1.getOldValue(
+                propagationContext = propagationContext,
+            )
+
             else -> ongoingSourceUpdate1.updatedValue
         }
 
         val newSourceValue2 = when (ongoingSourceUpdate2) {
-            null -> sourceVertex2.getOldValue()
+            null -> sourceVertex2.getOldValue(
+                propagationContext = propagationContext,
+            )
+
             else -> ongoingSourceUpdate2.updatedValue
         }
 
@@ -108,6 +122,13 @@ class Mapped2WarmCellVertex<ValueT1, ValueT2, TransformedValueT>(
             ),
         )
     }
+
+    override fun computeOldValue(
+        propagationContext: Transactions.PropagationContext,
+    ): TransformedValueT = transform(
+        sourceVertex1.getOldValue(propagationContext),
+        sourceVertex2.getOldValue(propagationContext),
+    )
 
     private fun <ValueT> registerSourceObserver(
         propagationContext: Transactions.PropagationContext,
@@ -120,9 +141,4 @@ class Mapped2WarmCellVertex<ValueT1, ValueT2, TransformedValueT>(
             observer = this,
         )
     }
-
-    override fun getOldValue(): TransformedValueT = transform(
-        sourceVertex1.getOldValue(),
-        sourceVertex2.getOldValue(),
-    )
 }

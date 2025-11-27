@@ -1,5 +1,6 @@
 package dev.toolkt.reactive.internal.cell.abstract_vertices
 
+import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex.Update
 
 abstract class AbstractStatefulCellVertex<ValueT>(
@@ -15,6 +16,7 @@ abstract class AbstractStatefulCellVertex<ValueT>(
         }
     }
 
-    final override fun getOldValue(): ValueT = _stableValue
+    final override fun getOldValue(
+        propagationContext: Transactions.PropagationContext,
+    ): ValueT = _stableValue
 }
-

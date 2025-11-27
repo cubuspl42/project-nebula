@@ -83,11 +83,9 @@ abstract class AbstractAutonomousCellVertex<ValueT>() : WarmCellVertex<ValueT>, 
     ) {
         _ongoingUpdate = update
 
-        if (!_isEnqueuedForCommitment) {
-            propagationContext.enqueueForCommitment(this)
-
-            _isEnqueuedForCommitment = true
-        }
+        ensureEnqueuedForCommitment(
+            propagationContext = propagationContext,
+        )
     }
 
     protected fun clearExposedUpdate() {
@@ -106,6 +104,16 @@ abstract class AbstractAutonomousCellVertex<ValueT>() : WarmCellVertex<ValueT>, 
 
             // Do not remove the observer
             false
+        }
+    }
+
+    protected fun ensureEnqueuedForCommitment(
+        propagationContext: Transactions.PropagationContext,
+    ) {
+        if (!_isEnqueuedForCommitment) {
+            propagationContext.enqueueForCommitment(this)
+
+            _isEnqueuedForCommitment = true
         }
     }
 

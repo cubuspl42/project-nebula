@@ -82,7 +82,7 @@ class SwitchedCellVertex<ValueT>(
                             exposeAndPropagateUpdate(
                                 propagationContext = propagationContext,
                                 update = Update(
-                                    updatedValue = updatedInnerSourceVertex.getOldValue(),
+                                    updatedValue = updatedInnerSourceVertex.getOldValue(propagationContext),
                                 ),
                             )
                         }
@@ -192,7 +192,9 @@ class SwitchedCellVertex<ValueT>(
                 exposeAndPropagateUpdate(
                     propagationContext = propagationContext,
                     update = Update(
-                        updatedValue = handledUpdatedInnerSourceVertex.getNewValue(),
+                        updatedValue = handledUpdatedInnerSourceVertex.getNewValue(
+                            propagationContext = propagationContext,
+                        ),
                     ),
                 )
             }
@@ -215,9 +217,11 @@ class SwitchedCellVertex<ValueT>(
 
         // Resolve the stable / updated inner source cells
 
-        val stableInnerSourceCell: Cell<ValueT> = outerSourceVertex.getOldValue()
+        val stableInnerSourceCell: Cell<ValueT> = outerSourceVertex.getOldValue(propagationContext)
         val updatedInnerSourceCell: Cell<ValueT>? = outerSourceVertex.ongoingUpdate?.updatedValue
-        val newInnerSourceCell: Cell<ValueT> = updatedInnerSourceCell ?: outerSourceVertex.getOldValue()
+        val newInnerSourceCell: Cell<ValueT> = updatedInnerSourceCell ?: outerSourceVertex.getOldValue(
+            propagationContext
+        )
 
         val stableInnerSourceVertex = stableInnerSourceCell.vertex
         val updatedInnerSourceVertex = updatedInnerSourceCell?.vertex
@@ -271,12 +275,14 @@ class SwitchedCellVertex<ValueT>(
         this.upstreamNewInnerObserverHandle = null
     }
 
-    override fun getOldValue(): ValueT {
+    override fun getOldValue(
+        propagationContext: Transactions.PropagationContext,
+    ): ValueT {
         val oldInnerSourceVertex = when (val oldInnerSourceVertex = this.stableInnerSourceVertex) {
             null -> {
                 // When the vertex is inactive, (potentially) recompute the old cell. This might trigger user-provided
                 // transformations.
-                val oldCell = outerSourceVertex.getOldValue()
+                val oldCell = outerSourceVertex.getOldValue(propagationContext)
 
                 oldCell.vertex
             }
@@ -285,7 +291,7 @@ class SwitchedCellVertex<ValueT>(
             else -> oldInnerSourceVertex
         }
 
-        return oldInnerSourceVertex.getOldValue()
+        return oldInnerSourceVertex.getOldValue(propagationContext)
     }
 
     override fun commit(

@@ -45,6 +45,10 @@ sealed interface ReactiveSetVertex<out ElementT> : Vertex {
 
     fun buildSizeVertex(): CellVertex<Int>
 
+    fun buildContainsVertex(
+        element: @UnsafeVariance ElementT,
+    ): CellVertex<Boolean>
+
     val ongoingChange: Change<ElementT>?
 
     fun getOldContentView(): Set<ElementT>

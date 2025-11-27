@@ -8,11 +8,13 @@ import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.C
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex.Observer
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex.ObserverHandle
-import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.helpers.ReactiveSetSizeWarmCellVertex
+import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.helpers.ReactiveSetContainsCellVertex
+import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.helpers.ReactiveSetSizeCellVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.helpers.WarmReactiveSetVertexAsReactiveBagVertex
 import dev.toolkt.reactive.internal.utils.weak_bag.MutableBag
 import kotlin.jvm.JvmInline
 
+// Thought: -> AbstractAutonomousReactiveSetVertex
 abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex<ElementT>, CommittableVertex {
     @JvmInline
     private value class ObserverHandleImpl<ElementT>(
@@ -29,8 +31,15 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
         sourceVertex = this,
     )
 
-    final override fun buildSizeVertex(): CellVertex<Int> = ReactiveSetSizeWarmCellVertex(
+    final override fun buildSizeVertex(): CellVertex<Int> = ReactiveSetSizeCellVertex(
         sourceVertex = this,
+    )
+
+    final override fun buildContainsVertex(
+        element: ElementT,
+    ): CellVertex<Boolean> = ReactiveSetContainsCellVertex(
+        sourceVertex = this,
+        element = element,
     )
 
     final override val ongoingChange: Change<ElementT>?
