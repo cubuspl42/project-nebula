@@ -70,7 +70,7 @@ internal class TestInputReactiveSet<ElementT>(
                 throw IllegalArgumentException("Elements cannot be both added and removed: $intersection")
             }
 
-            val oldContent = getOldContentView()
+            val oldContent = getOldSetView()
 
             if (elementsToAdd.any { oldContent.contains(it) }) {
                 throw IllegalArgumentException("New elements contain elements already present in the set")

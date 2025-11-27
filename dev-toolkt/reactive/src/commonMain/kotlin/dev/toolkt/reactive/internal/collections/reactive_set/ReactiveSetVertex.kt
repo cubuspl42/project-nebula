@@ -49,11 +49,11 @@ sealed interface ReactiveSetVertex<out ElementT> : ReactiveCollectionVertex<Elem
 
     val ongoingSetChange: SetChange<ElementT>?
 
-    fun getOldContentView(): Set<ElementT>
+    fun getOldSetView(): Set<ElementT>
 }
 
 fun <ElementT> ReactiveSetVertex<ElementT>.getNewContentView(): Set<ElementT> {
-    val oldContentView = getOldContentView()
+    val oldContentView = getOldSetView()
 
     return when (val ongoingChange = this.ongoingSetChange) {
         null -> oldContentView

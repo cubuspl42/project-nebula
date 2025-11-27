@@ -57,8 +57,8 @@ class WarmReactiveSetVertexAsReactiveBagVertex<ElementT>(
     override val ongoingBagChange: ReactiveBagVertex.BagChange<ElementT>?
         get() = sourceVertex.ongoingSetChange?.toBagChange()
 
-    override fun getOldContentView(): Collection<ReactiveBagVertex.Entry<ElementT>> =
-        sourceVertex.getOldContentView().map {
+    override fun getOldBagView(): Collection<ReactiveBagVertex.Entry<ElementT>> =
+        sourceVertex.getOldSetView().map {
             ReactiveBagVertex.Entry.ofSetElement(it)
         }
 }

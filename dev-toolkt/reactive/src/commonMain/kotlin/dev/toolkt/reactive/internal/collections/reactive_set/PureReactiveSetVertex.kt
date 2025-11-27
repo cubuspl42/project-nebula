@@ -5,5 +5,5 @@ import dev.toolkt.reactive.internal.collections.reactive_set.abstract_vertices.A
 class PureReactiveSetVertex<ElementT>(
     val elements: Set<ElementT>,
 ) : AbstractFrozenReactiveSetVertex<ElementT>() {
-    override fun getOldContentView(): Set<ElementT> = elements
+    override fun getOldSetView(): Set<ElementT> = elements
 }

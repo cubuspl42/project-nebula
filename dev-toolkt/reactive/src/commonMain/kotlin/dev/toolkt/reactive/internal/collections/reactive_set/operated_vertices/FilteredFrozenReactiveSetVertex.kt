@@ -8,8 +8,8 @@ class FilteredFrozenReactiveSetVertex<ElementT>(
     private val sourceVertex: FrozenReactiveSetVertex<ElementT>,
     private val predicate: (ElementT) -> Boolean,
 ) : AbstractFrozenReactiveSetVertex<ElementT>() {
-    override fun getOldContentView(): Set<ElementT> = FilteredSetView(
-        baseSet = sourceVertex.getOldContentView(),
+    override fun getOldSetView(): Set<ElementT> = FilteredSetView(
+        baseSet = sourceVertex.getOldSetView(),
         predicate = predicate,
     )
 }

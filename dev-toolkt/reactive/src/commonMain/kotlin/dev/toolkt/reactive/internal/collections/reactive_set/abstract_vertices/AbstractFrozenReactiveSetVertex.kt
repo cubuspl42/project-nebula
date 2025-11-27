@@ -14,11 +14,11 @@ abstract class AbstractFrozenReactiveSetVertex<ElementT> : FrozenReactiveSetVert
     final override fun buildContainsVertex(
         element: ElementT,
     ): CellVertex<Boolean> = PureCellVertex(
-        value = getOldContentView().contains(element),
+        value = getOldSetView().contains(element),
     )
 
     final override fun buildSizeVertex(): CellVertex<Int> = PureCellVertex(
-        value = getOldContentView().size
+        value = getOldSetView().size
     )
 
     final override val ongoingSetChange: Nothing?

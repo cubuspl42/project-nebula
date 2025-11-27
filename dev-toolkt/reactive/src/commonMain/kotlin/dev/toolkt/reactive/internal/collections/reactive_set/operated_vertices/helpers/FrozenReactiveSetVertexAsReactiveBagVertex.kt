@@ -10,8 +10,8 @@ class FrozenReactiveSetVertexAsReactiveBagVertex<ElementT>(
 ) : FrozenReactiveBagVertex<ElementT> {
     override fun buildSizeVertex(): CellVertex<Int> = sourceVertex.buildSizeVertex()
 
-    override fun getOldContentView(): Collection<ReactiveBagVertex.Entry<ElementT>> =
-        sourceVertex.getOldContentView().map {
+    override fun getOldBagView(): Collection<ReactiveBagVertex.Entry<ElementT>> =
+        sourceVertex.getOldSetView().map {
             ReactiveBagVertex.Entry.ofSetElement(it)
         }
 

@@ -79,8 +79,8 @@ class FilteredWarmReactiveSetVertex<ElementT>(
         this.upstreamObserverHandle = null
     }
 
-    override fun getOldContentView(): Set<ElementT> = FilteredSetView(
-        baseSet = sourceVertex.getOldContentView(),
+    override fun getOldSetView(): Set<ElementT> = FilteredSetView(
+        baseSet = sourceVertex.getOldSetView(),
         predicate = predicate,
     )
 }

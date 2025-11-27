@@ -50,5 +50,5 @@ sealed interface ReactiveBagVertex<out ElementT> : Vertex {
 
     val ongoingBagChange: BagChange<ElementT>?
 
-    fun getOldContentView(): Collection<Entry<ElementT>>
+    fun getOldBagView(): Collection<Entry<ElementT>>
 }
