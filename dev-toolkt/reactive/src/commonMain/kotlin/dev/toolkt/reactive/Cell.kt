@@ -186,10 +186,3 @@ fun <ValueT, TransformedValueT> Cell<ValueT>.map(
         )
     }
 )
-
-// TODO: Optimize this
-val <ValueT> Cell<ValueT>.newValues: EventStream<ValueT>
-    get() = updatedValues
-
-val <ValueT> Cell<ValueT>.updatedValues: EventStream<ValueT>
-    get() = TODO()
