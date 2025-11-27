@@ -7,7 +7,7 @@ import dev.toolkt.reactive.internal.event_stream.EventStreamVertex.Emission
 import dev.toolkt.reactive.internal.event_stream.abstract_vertices.AbstractLiveEventStreamVertex
 import dev.toolkt.reactive.test_utils.TestInputStimulation
 
-internal class TestInputEventStream<EventT>() : EventStream<EventT>() {
+internal class TestInputEventStream<EventT>() : EventStream<EventT> {
     private val _vertex = object : AbstractLiveEventStreamVertex<EventT>() {
         fun emit(
             propagationContext: Transactions.PropagationContext,

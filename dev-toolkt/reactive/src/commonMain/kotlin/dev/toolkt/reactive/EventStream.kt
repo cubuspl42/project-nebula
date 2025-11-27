@@ -9,14 +9,16 @@ import dev.toolkt.reactive.internal.event_stream.operated_vertices.FilteredEvent
 import dev.toolkt.reactive.internal.event_stream.operated_vertices.MappedEventStreamVertex
 import dev.toolkt.reactive.internal.event_stream.operated_vertices.SingleEventStreamVertex
 
-abstract class EventStream<out EventT> {
-    internal object Never : EventStream<Nothing>() {
+interface EventStream<out EventT> {
+    val vertex: EventStreamVertex<EventT>
+
+    object Never : EventStream<Nothing> {
         override val vertex: EventStreamVertex<Nothing> = TerminatedEventStreamVertex()
     }
 
-    internal class Ordinary<EventT>(
+    class Ordinary<EventT> internal constructor(
         override val vertex: EventStreamVertex<EventT>,
-    ) : EventStream<EventT>()
+    ) : EventStream<EventT>
 
     sealed interface Notification<out EventT>
 
@@ -108,8 +110,6 @@ abstract class EventStream<out EventT> {
             eventStream3: EventStream<EventT>,
         ): EventStream<EventT> = TODO()
     }
-
-    abstract val vertex: EventStreamVertex<EventT>
 }
 
 /**
