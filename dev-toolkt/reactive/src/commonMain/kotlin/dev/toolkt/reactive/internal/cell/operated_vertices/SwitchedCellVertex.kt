@@ -230,7 +230,7 @@ class SwitchedCellVertex<ValueT>(
 
         // Register the inner source vertex observer (to the new inner source vertex)
 
-        this.upstreamNewInnerObserverHandle = (newInnerSourceVertex as? WarmCellVertex<ValueT>)?.registerObserver(
+        this.upstreamNewInnerObserverHandle = newInnerSourceVertex.registerObserver(
             propagationContext = propagationContext,
             observer = innerSourceObserver,
         )

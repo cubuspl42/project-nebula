@@ -3,6 +3,7 @@ package dev.toolkt.reactive.test_utils.cell
 import dev.toolkt.reactive.Cell
 import dev.toolkt.reactive.MomentContext
 import dev.toolkt.reactive.internal.Transactions
+import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.cell.CellVertex.Observer
 import dev.toolkt.reactive.internal.cell.CellVertex.ObserverHandle
 import dev.toolkt.reactive.internal.cell.CellVertex.Update
@@ -16,6 +17,14 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 internal object CellTestUtils {
+    private object NoopObserver : Observer<Any?> {
+        override fun handleUpdate(
+            propagationContext: Transactions.PropagationContext,
+            update: Update<Any?>?,
+        ) {
+        }
+    }
+
     fun <ValueT> createInputCell(
         initialValue: ValueT,
     ): TestInputCell<ValueT> = TestInputCell(
@@ -93,7 +102,7 @@ internal object CellTestUtils {
     }
 
     class ObservingVerifier<ValueT>(
-        private val subjectVertex: WarmCellVertex<ValueT>,
+        private val subjectVertex: CellVertex<ValueT>,
     ) : Observer<ValueT> {
         @JvmInline
         value class ReceivedUpdate<ValueT>(
@@ -102,13 +111,12 @@ internal object CellTestUtils {
 
         private var receivedUpdate: ReceivedUpdate<ValueT>? = null
 
-        private var upstreamObserverHandle: ObserverHandle? =
-            Transactions.execute { propagationContext ->
-                subjectVertex.registerObserver(
-                    propagationContext = propagationContext,
-                    observer = this,
-                )
-            }
+        private var upstreamObserverHandle: ObserverHandle? = Transactions.execute { propagationContext ->
+            subjectVertex.registerObserver(
+                propagationContext = propagationContext,
+                observer = this,
+            )
+        }
 
         /**
          * Verify that, under the given [inputStimulation], the subject cell updates from [expectedOldValue] to
@@ -257,19 +265,15 @@ internal object CellTestUtils {
 
     fun <ValueT> observeForVerification(
         subjectCell: Cell<ValueT>,
-    ): ObservingVerifier<ValueT> {
-        val subjectVertex = subjectCell.vertex as? WarmCellVertex<ValueT>
-            ?: throw IllegalStateException("Subject cell vertex is already frozen")
-
-        return ObservingVerifier(
-            subjectVertex = subjectVertex,
-        )
-    }
+    ): ObservingVerifier<ValueT> = ObservingVerifier(
+        subjectVertex = subjectCell.vertex,
+    )
 
     /**
-     * Verify that the [subjectCell] is still warm and samples to [expectedValue].
+     * Verify that the [subjectCell] is still warm and samples to [expectedValue], both when it's not observed and when
+     * it is. This utility adds a temporary no-op observer to perform the active sampling.
      */
-    fun <ValueT> verifySample(
+    fun <ValueT> verifyAtRest(
         subjectCell: Cell<ValueT>,
         expectedValue: ValueT,
     ) {
@@ -280,7 +284,7 @@ internal object CellTestUtils {
             message = "Subject cell vertex is not warm as expected",
         )
 
-        val sampledValue = Transactions.execute { propagationContext ->
+        val passivelySampledValue = Transactions.execute { propagationContext ->
             subjectVertex.getOldValue(
                 propagationContext = propagationContext,
             )
@@ -288,8 +292,31 @@ internal object CellTestUtils {
 
         assertEquals(
             expected = expectedValue,
-            actual = sampledValue,
-            message = "Sampled value of subject cell did not yield the expected value",
+            actual = passivelySampledValue,
+            message = "Passively sampled value of subject cell did not yield the expected value",
+        )
+
+        val activelySampledValue = Transactions.execute { propagationContext ->
+            val observerHandle = subjectVertex.registerObserver(
+                propagationContext = propagationContext,
+                observer = NoopObserver,
+            )
+
+            val sampledValue = subjectVertex.getOldValue(
+                propagationContext = propagationContext,
+            )
+
+            subjectVertex.unregisterObserver(
+                handle = observerHandle,
+            )
+
+            sampledValue
+        }
+
+        assertEquals(
+            expected = expectedValue,
+            actual = activelySampledValue,
+            message = "Actively sampled value of subject cell did not yield the expected value",
         )
     }
 
@@ -319,6 +346,17 @@ internal object CellTestUtils {
             message = "Frozen subject cell's value did not match expected value",
         )
     }
+
+    fun <ValueT> verifyFoo(
+        subjectCell: Cell<ValueT>,
+    ) {
+        val observingVerifier = observeForVerification(
+            subjectCell = subjectCell,
+        )
+
+        observingVerifier.stop()
+    }
+
 
     /**
      * A helper wrapper for [ObservingVerifier.verifyUpdatesAsExpected], which observes the [subjectCell] for the
@@ -391,19 +429,10 @@ internal object CellTestUtils {
     fun <ValueT> registerNoopObserver(
         subjectCell: Cell<ValueT>,
     ) {
-        val subjectVertex = subjectCell.vertex as? WarmCellVertex<ValueT>
-            ?: throw IllegalStateException("Subject cell vertex is already frozen")
-
         Transactions.execute { propagationContext ->
-            subjectVertex.registerObserver(
+            subjectCell.vertex.registerObserver(
                 propagationContext = propagationContext,
-                observer = object : Observer<ValueT> {
-                    override fun handleUpdate(
-                        propagationContext: Transactions.PropagationContext,
-                        update: Update<ValueT>?,
-                    ) {
-                    }
-                },
+                observer = NoopObserver,
             )
         }
     }

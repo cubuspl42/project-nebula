@@ -24,7 +24,7 @@ class Cell_map2_tests {
             "$value1:$value2"
         }
 
-        CellTestUtils.verifySample(
+        CellTestUtils.verifyAtRest(
             subjectCell = subjectCell,
             expectedValue = "10:A",
         )
@@ -47,7 +47,7 @@ class Cell_map2_tests {
             "$value1:$value2"
         }
 
-        CellTestUtils.verifySample(
+        CellTestUtils.verifyAtRest(
             subjectCell = subjectCell,
             expectedValue = "10:A",
         )

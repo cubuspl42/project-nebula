@@ -27,7 +27,7 @@ interface ReactiveSet<out ElementT> : ReactiveCollection<ElementT> {
 fun <ElementT> ReactiveSet<ElementT>.contains(
     element: @UnsafeVariance ElementT,
 ): Cell<Boolean> = Cell.Ordinary(
-    vertex.buildContainsVertex(element)
+    vertex = vertex.buildContainsVertex(element)
 )
 
 fun <ElementT> ReactiveSet<ElementT>.filter(

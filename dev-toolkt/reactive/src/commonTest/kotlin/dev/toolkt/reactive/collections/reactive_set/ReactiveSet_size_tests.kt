@@ -19,7 +19,7 @@ class ReactiveSet_size_tests {
         val subjectReactiveSet = sourceReactiveSet.filter { it > 0 }
         val subjectCell = subjectReactiveSet.size
 
-        CellTestUtils.verifySample(
+        CellTestUtils.verifyAtRest(
             subjectCell = subjectCell,
             expectedValue = 3,
         )

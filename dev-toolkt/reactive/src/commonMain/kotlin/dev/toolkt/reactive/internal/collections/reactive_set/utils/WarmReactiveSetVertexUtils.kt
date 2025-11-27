@@ -2,8 +2,8 @@ package dev.toolkt.reactive.internal.collections.reactive_set.utils
 
 import dev.toolkt.reactive.internal.collections.reactive_set.FrozenReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex
+import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetObserverHandle
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex
-import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex.ObserverHandle
 import dev.toolkt.reactive.internal.collections.reactive_set.utils.WarmReactiveSetVertexUtils.unregisterUpstreamSourceObserver
 
 object WarmReactiveSetVertexUtils {
@@ -16,7 +16,7 @@ object WarmReactiveSetVertexUtils {
      */
     fun <ElementT> unregisterUpstreamSourceObserver(
         sourceVertex: ReactiveSetVertex<ElementT>,
-        upstreamObserverHandle: ObserverHandle?,
+        upstreamObserverHandle: SetObserverHandle?,
     ) {
         when (sourceVertex) {
             is FrozenReactiveSetVertex -> {
@@ -30,7 +30,7 @@ object WarmReactiveSetVertexUtils {
                     throw IllegalStateException("A warm source reactive set vertex doesn't have an upstream observer handle")
                 }
 
-                sourceVertex.unregisterObserver(
+                sourceVertex.unregisterSetObserver(
                     handle = upstreamObserverHandle,
                 )
             }

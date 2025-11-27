@@ -4,14 +4,15 @@ import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractCachingCellVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex
+import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetObserverHandle
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex
 
 abstract class AbstractReactiveSetProxyCellVertex<ElementT, ValueT>(
     private val sourceVertex: WarmReactiveSetVertex<ElementT>,
 ) : AbstractCachingCellVertex<ValueT>(
     cacheType = CacheType.Active,
-), WarmReactiveSetVertex.Observer<ElementT> {
-    private var upstreamObserverHandle: WarmReactiveSetVertex.ObserverHandle? = null
+), ReactiveSetVertex.SetObserver<ElementT> {
+    private var upstreamObserverHandle: SetObserverHandle? = null
 
     final override fun handleChange(
         propagationContext: Transactions.PropagationContext,
@@ -61,7 +62,7 @@ abstract class AbstractReactiveSetProxyCellVertex<ElementT, ValueT>(
             throw IllegalStateException("Vertex seems to be already active")
         }
 
-        upstreamObserverHandle = sourceVertex.registerObserver(
+        upstreamObserverHandle = sourceVertex.registerSetObserver(
             propagationContext = propagationContext,
             observer = this,
         )
@@ -77,7 +78,7 @@ abstract class AbstractReactiveSetProxyCellVertex<ElementT, ValueT>(
         val upstreamObserverHandle =
             this.upstreamObserverHandle ?: throw IllegalStateException("Vertex doesn't seem to be active")
 
-        sourceVertex.unregisterObserver(
+        sourceVertex.unregisterSetObserver(
             handle = upstreamObserverHandle,
         )
 

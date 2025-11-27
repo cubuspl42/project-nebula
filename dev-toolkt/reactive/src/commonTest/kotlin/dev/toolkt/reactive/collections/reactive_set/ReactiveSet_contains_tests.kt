@@ -19,7 +19,7 @@ class ReactiveSet_contains_tests {
         val subjectReactiveSet = sourceReactiveSet.filter { it > 0 }
         val subjectCell = subjectReactiveSet.contains(3)
 
-        CellTestUtils.verifySample(
+        CellTestUtils.verifyAtRest(
             subjectCell = subjectCell,
             expectedValue = true,
         )
@@ -34,7 +34,7 @@ class ReactiveSet_contains_tests {
         val subjectReactiveSet = sourceReactiveSet.filter { it > 0 }
         val subjectCell = subjectReactiveSet.contains(10)
 
-        CellTestUtils.verifySample(
+        CellTestUtils.verifyAtRest(
             subjectCell = subjectCell,
             expectedValue = false,
         )

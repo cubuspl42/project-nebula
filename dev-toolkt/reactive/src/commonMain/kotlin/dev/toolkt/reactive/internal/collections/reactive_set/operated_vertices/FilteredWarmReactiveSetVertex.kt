@@ -2,17 +2,17 @@ package dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices
 
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetChange
+import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetObserver
+import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetObserverHandle
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex
-import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex.Observer
-import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex.ObserverHandle
 import dev.toolkt.reactive.internal.collections.reactive_set.abstract_vertices.AbstractStatelessWarmReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.utils.FilteredSetView
 
 class FilteredWarmReactiveSetVertex<ElementT>(
     private val sourceVertex: WarmReactiveSetVertex<ElementT>,
     private val predicate: (ElementT) -> Boolean,
-) : AbstractStatelessWarmReactiveSetVertex<ElementT>(), Observer<ElementT> {
-    private var upstreamObserverHandle: ObserverHandle? = null
+) : AbstractStatelessWarmReactiveSetVertex<ElementT>(), SetObserver<ElementT> {
+    private var upstreamObserverHandle: SetObserverHandle? = null
 
     /**
      * Handle the change of the source cell.
@@ -60,7 +60,7 @@ class FilteredWarmReactiveSetVertex<ElementT>(
             throw IllegalStateException("Vertex seems to be already active")
         }
 
-        upstreamObserverHandle = sourceVertex.registerObserver(
+        upstreamObserverHandle = sourceVertex.registerSetObserver(
             propagationContext = propagationContext,
             observer = this,
         )
@@ -72,7 +72,7 @@ class FilteredWarmReactiveSetVertex<ElementT>(
         val upstreamObserverHandle =
             this.upstreamObserverHandle ?: throw IllegalStateException("Vertex doesn't seem to be active")
 
-        sourceVertex.unregisterObserver(
+        sourceVertex.unregisterSetObserver(
             handle = upstreamObserverHandle,
         )
 

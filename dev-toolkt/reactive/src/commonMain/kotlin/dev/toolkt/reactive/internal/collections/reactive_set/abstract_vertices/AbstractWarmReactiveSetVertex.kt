@@ -6,9 +6,9 @@ import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetChange
+import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetObserver
+import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetObserverHandle
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex
-import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex.Observer
-import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex.ObserverHandle
 import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.helpers.ReactiveSetContainsCellVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.helpers.ReactiveSetSizeCellVertex
 import dev.toolkt.reactive.internal.utils.weak_bag.MutableBag
@@ -18,10 +18,10 @@ import kotlin.jvm.JvmInline
 abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex<ElementT>, CommittableVertex {
     @JvmInline
     private value class ObserverHandleImpl<ElementT>(
-        val internalHandle: MutableBag.Handle<Observer<ElementT>>,
-    ) : ObserverHandle
+        val internalHandle: MutableBag.Handle<SetObserver<ElementT>>,
+    ) : SetObserverHandle
 
-    private val _registeredObservers: MutableBag<Observer<ElementT>> = MutableBag()
+    private val _registeredObservers: MutableBag<SetObserver<ElementT>> = MutableBag()
 
     private var _ongoingSetChange: SetChange<ElementT>? = null
 
@@ -53,10 +53,10 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
     final override val ongoingSetChange: SetChange<ElementT>?
         get() = _ongoingSetChange
 
-    final override fun registerObserver(
+    final override fun registerSetObserver(
         propagationContext: Transactions.PropagationContext,
-        observer: Observer<ElementT>,
-    ): ObserverHandle {
+        observer: SetObserver<ElementT>,
+    ): SetObserverHandle {
         val internalHandle = _registeredObservers.add(observer)
 
         if (_registeredObservers.size == 1) {
@@ -70,8 +70,8 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
         )
     }
 
-    final override fun unregisterObserver(
-        handle: ObserverHandle,
+    final override fun unregisterSetObserver(
+        handle: SetObserverHandle,
     ) {
         @Suppress("UNCHECKED_CAST") val handleImpl =
             handle as? ObserverHandleImpl<ElementT> ?: throw IllegalArgumentException("Invalid handle")

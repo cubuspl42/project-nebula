@@ -15,7 +15,7 @@ class Cell_map_tests {
 
         val subjectCell = sourceCell.map { it.toString() }
 
-        CellTestUtils.verifySample(
+        CellTestUtils.verifyAtRest(
             subjectCell = subjectCell,
             expectedValue = "10",
         )

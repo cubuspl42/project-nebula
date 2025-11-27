@@ -5,8 +5,9 @@ import dev.toolkt.reactive.collections.ReactiveSet
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.collections.reactive_set.FrozenReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetChange
+import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetObserver
+import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetObserverHandle
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex
-import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex.Observer
 import dev.toolkt.reactive.internal.collections.reactive_set.utils.applyTo
 import dev.toolkt.reactive.test_utils.TestInputStimulation
 import kotlin.jvm.JvmInline
@@ -98,7 +99,7 @@ internal object ReactiveSetTestUtils {
 
     class ObservingVerifier<ElementT>(
         private val subjectVertex: WarmReactiveSetVertex<ElementT>,
-    ) : Observer<ElementT> {
+    ) : SetObserver<ElementT> {
         @JvmInline
         value class ReceivedChange<ElementT>(
             val receivedChange: SetChange<ElementT>?,
@@ -106,9 +107,9 @@ internal object ReactiveSetTestUtils {
 
         private var receivedChange: ReceivedChange<ElementT>? = null
 
-        private var upstreamObserverHandle: WarmReactiveSetVertex.ObserverHandle? =
+        private var upstreamObserverHandle: SetObserverHandle? =
             Transactions.execute { propagationContext ->
-                subjectVertex.registerObserver(
+                subjectVertex.registerSetObserver(
                     propagationContext = propagationContext,
                     observer = this,
                 )
@@ -247,7 +248,7 @@ internal object ReactiveSetTestUtils {
             val upstreamObserverHandle =
                 this.upstreamObserverHandle ?: throw IllegalStateException("Verifier is already stopped")
 
-            subjectVertex.unregisterObserver(
+            subjectVertex.unregisterSetObserver(
                 handle = upstreamObserverHandle,
             )
 

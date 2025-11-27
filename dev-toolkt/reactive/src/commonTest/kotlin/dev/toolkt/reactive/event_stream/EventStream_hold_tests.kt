@@ -29,7 +29,7 @@ class EventStream_hold_tests {
             sourceEventStream.hold(initialValue = 10)
         }
 
-        CellTestUtils.verifySample(
+        CellTestUtils.verifyAtRest(
             subjectCell = subjectCell,
             expectedValue = 10,
         )
@@ -49,7 +49,7 @@ class EventStream_hold_tests {
             ),
         )
 
-        CellTestUtils.verifySample(
+        CellTestUtils.verifyAtRest(
             subjectCell = subjectCell,
             expectedValue = 11,
         )

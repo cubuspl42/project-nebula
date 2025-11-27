@@ -1,18 +1,34 @@
 package dev.toolkt.reactive.internal.collections.reactive_set.abstract_vertices
 
+import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.cell.PureCellVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.FrozenReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex
+import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetObserverHandle
 
 abstract class AbstractFrozenReactiveSetVertex<ElementT> : FrozenReactiveSetVertex<ElementT> {
+    private object NoopSetObserverHandle : SetObserverHandle
+
     final override fun getOldBagView(): Collection<ReactiveBagVertex.Entry<ElementT>> =
         ReactiveSetVertex.buildOldBagView(
             oldSetView = getOldSetView(),
         )
 
-    override val ongoingBagChange: ReactiveBagVertex.BagChange<ElementT>?
+    override fun registerSetObserver(
+        propagationContext: Transactions.PropagationContext,
+        observer: ReactiveSetVertex.SetObserver<ElementT>,
+    ): SetObserverHandle {
+        return NoopSetObserverHandle
+    }
+
+    override fun unregisterSetObserver(
+        handle: SetObserverHandle,
+    ) {
+    }
+
+    final override val ongoingBagChange: ReactiveBagVertex.BagChange<ElementT>?
         get() = null
 
     final override fun buildContainsVertex(

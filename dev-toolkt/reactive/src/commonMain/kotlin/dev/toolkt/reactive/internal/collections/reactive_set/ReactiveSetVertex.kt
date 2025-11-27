@@ -1,5 +1,6 @@
 package dev.toolkt.reactive.internal.collections.reactive_set
 
+import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.utils.NewContentSetView
@@ -39,6 +40,24 @@ sealed interface ReactiveSetVertex<out ElementT> : ReactiveBagVertex<ElementT> {
         val sizeDelta: Int
             get() = addedElements.size - removedElements.size
     }
+
+    interface SetObserver<in ElementT> {
+        fun handleChange(
+            propagationContext: Transactions.PropagationContext,
+            change: ReactiveSetVertex.SetChange<ElementT>?,
+        )
+    }
+
+    interface SetObserverHandle
+
+    fun registerSetObserver(
+        propagationContext: Transactions.PropagationContext,
+        observer: SetObserver<ElementT>,
+    ): SetObserverHandle
+
+    fun unregisterSetObserver(
+        handle: SetObserverHandle,
+    )
 
     companion object {
         fun <ElementT> buildOldBagView(

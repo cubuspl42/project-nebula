@@ -20,7 +20,7 @@ class Cell_switch_tests {
 
         val subjectCell = Cell.switch(outerSourceCell)
 
-        CellTestUtils.verifySample(
+        CellTestUtils.verifyAtRest(
             subjectCell = subjectCell,
             expectedValue = 10,
         )
@@ -38,7 +38,7 @@ class Cell_switch_tests {
 
         val subjectCell = Cell.switch(outerSourceCell)
 
-        CellTestUtils.verifySample(
+        CellTestUtils.verifyAtRest(
             subjectCell = subjectCell,
             expectedValue = 10,
         )
@@ -59,6 +59,24 @@ class Cell_switch_tests {
         CellTestUtils.verifyFrozen(
             subjectCell = subjectCell,
             expectedFrozenValue = 10,
+        )
+    }
+
+    @Test
+    fun test_passiveSample_innerConst() {
+        val innerSourceCell = Cell.Const(
+            constValue = 10,
+        )
+
+        val outerSourceCell = CellTestUtils.createInputCell(
+            initialValue = innerSourceCell,
+        )
+
+        val subjectCell = Cell.switch(outerSourceCell)
+
+        CellTestUtils.verifyAtRest(
+            subjectCell = subjectCell,
+            expectedValue = 10,
         )
     }
 
@@ -314,6 +332,32 @@ class Cell_switch_tests {
         )
 
         val outerSourceCell = CellTestUtils.createInputCell(
+            initialValue = earlierInnerSourceCell,
+        )
+
+        val subjectCell = Cell.switch(outerSourceCell)
+
+        CellTestUtils.verifyUpdatesAsExpected(
+            subjectCell = subjectCell,
+            inputStimulation = outerSourceCell.update(
+                newValue = laterInnerSourceCell,
+            ),
+            expectedOldValue = 10,
+            expectedNewValue = 20,
+        )
+    }
+
+    @Test
+    fun test_update_onlyOuterUpdates_updatedInnerConst() {
+        val earlierInnerSourceCell = CellTestUtils.createInputCell(
+            initialValue = 10,
+        )
+
+        val laterInnerSourceCell = Cell.Const(
+            constValue = 20,
+        )
+
+        val outerSourceCell = CellTestUtils.createInputCell<Cell<Int>>(
             initialValue = earlierInnerSourceCell,
         )
 
