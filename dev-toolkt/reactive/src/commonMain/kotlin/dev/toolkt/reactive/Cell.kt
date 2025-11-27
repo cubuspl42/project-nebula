@@ -10,18 +10,20 @@ import dev.toolkt.reactive.internal.cell.operated_vertices.MappedFrozenCellVerte
 import dev.toolkt.reactive.internal.cell.operated_vertices.MappedWarmCellVertex
 import dev.toolkt.reactive.internal.cell.operated_vertices.SwitchedCellVertex
 
-abstract class Cell<out ValueT> {
+interface Cell<out ValueT> {
+    val vertex: CellVertex<ValueT>
+
     class Const<out ValueT>(
         constValue: ValueT,
-    ) : Cell<ValueT>() {
+    ) : Cell<ValueT> {
         override val vertex: CellVertex<ValueT> = PureCellVertex(
             value = constValue,
         )
     }
 
-    internal class Ordinary<out ValueT>(
+    class Ordinary<out ValueT> internal constructor(
         override val vertex: CellVertex<ValueT>,
-    ) : Cell<ValueT>()
+    ) : Cell<ValueT>
 
     companion object {
         fun <ValueT1, ValueT2, ResultT> map2(
@@ -91,8 +93,6 @@ abstract class Cell<out ValueT> {
             outerCell: Cell<EventStream<ValueT>>,
         ): EventStream<ValueT> = TODO()
     }
-
-    abstract val vertex: CellVertex<ValueT>
 }
 
 context(momentContext: MomentContext) fun <ValueT> Cell<ValueT>.sample(): ValueT = TODO()

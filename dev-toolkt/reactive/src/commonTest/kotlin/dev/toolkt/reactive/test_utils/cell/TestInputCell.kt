@@ -10,7 +10,7 @@ import dev.toolkt.reactive.test_utils.TestInputStimulation
 
 internal class TestInputCell<ValueT>(
     initialValue: ValueT,
-) : Cell<ValueT>() {
+) : Cell<ValueT> {
     private val _vertex = object : AbstractStatefulCellVertex<ValueT>(
         initialValue = initialValue,
     ), CommittableVertex {
