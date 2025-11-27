@@ -16,7 +16,25 @@ sealed interface CellVertex<out ValueT> : Vertex {
         )
     }
 
+    interface Observer<in ValueT> {
+        fun handleUpdate(
+            propagationContext: Transactions.PropagationContext,
+            update: CellVertex.Update<ValueT>?,
+        )
+    }
+
+    interface ObserverHandle
+
     val ongoingUpdate: Update<ValueT>?
+
+    fun registerObserver(
+        propagationContext: Transactions.PropagationContext,
+        observer: Observer<ValueT>,
+    ): ObserverHandle
+
+    fun unregisterObserver(
+        handle: ObserverHandle,
+    )
 
     fun getOldValue(
         propagationContext: Transactions.PropagationContext,

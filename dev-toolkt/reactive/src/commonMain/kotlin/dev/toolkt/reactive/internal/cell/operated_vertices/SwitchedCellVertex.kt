@@ -3,13 +3,12 @@ package dev.toolkt.reactive.internal.cell.operated_vertices
 import dev.toolkt.reactive.Cell
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
+import dev.toolkt.reactive.internal.cell.CellVertex.Observer
+import dev.toolkt.reactive.internal.cell.CellVertex.ObserverHandle
 import dev.toolkt.reactive.internal.cell.CellVertex.Update
 import dev.toolkt.reactive.internal.cell.WarmCellVertex
-import dev.toolkt.reactive.internal.cell.WarmCellVertex.Observer
-import dev.toolkt.reactive.internal.cell.WarmCellVertex.ObserverHandle
 import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractStatelessCellVertex
 import dev.toolkt.reactive.internal.cell.getNewValue
-import dev.toolkt.reactive.internal.cell.utils.WarmCellVertexUtils.unregisterUpstreamSourceObserver
 
 class SwitchedCellVertex<ValueT>(
     private val outerSourceVertex: WarmCellVertex<Cell<ValueT>>,
@@ -48,13 +47,9 @@ class SwitchedCellVertex<ValueT>(
      *
      * If the vertex is inactive: `null`
      *
-     * If the vertex is inactive:
-     * - If [updatedInnerSourceVertex] is non-null:
-     *     - If [updatedInnerSourceVertex] is warm: a handle registered in [updatedInnerSourceVertex]
-     *     - Otherwise: `null`
-     * - Else:
-     *     - If [stableInnerSourceVertex] is warm: a handle registered in [stableInnerSourceVertex]
-     *     - Otherwise: `null`
+     * If the vertex is active:
+     * - If [updatedInnerSourceVertex] is non-null: a handle registered in [updatedInnerSourceVertex]
+     * - Else: a handle registered in [stableInnerSourceVertex]
      */
     private var upstreamNewInnerObserverHandle: ObserverHandle? = null
 
@@ -109,17 +104,17 @@ class SwitchedCellVertex<ValueT>(
     ) {
         when (update) {
             null -> { // The outer source vertex update is revoked
-                val stableInnerSourceVertex =
-                    this.stableInnerSourceVertex ?: throw IllegalStateException("Vertex doesn't seem to be active")
-
                 // Unregister from the previous updated inner vertex (now revoked)
 
                 val updatedInnerSourceVertex = this.updatedInnerSourceVertex
                     ?: throw IllegalStateException("The outer source vertex doesn't seem to have updated")
 
-                unregisterUpstreamSourceObserver(
-                    sourceVertex = updatedInnerSourceVertex,
-                    upstreamObserverHandle = upstreamNewInnerObserverHandle,
+                val upstreamNewInnerObserverHandle = this.upstreamNewInnerObserverHandle ?: throw IllegalStateException(
+                    "Vertex doesn't seem to be active"
+                )
+
+                updatedInnerSourceVertex.unregisterObserver(
+                    handle = upstreamNewInnerObserverHandle,
                 )
 
                 // Forget the previous updated inner vertex
@@ -128,11 +123,13 @@ class SwitchedCellVertex<ValueT>(
 
                 // Re-subscribe to the stable inner vertex
 
-                this.upstreamNewInnerObserverHandle =
-                    (stableInnerSourceVertex as? WarmCellVertex<ValueT>)?.registerObserver(
-                        propagationContext = propagationContext,
-                        observer = innerSourceObserver,
-                    )
+                val stableInnerSourceVertex =
+                    this.stableInnerSourceVertex ?: throw IllegalStateException("Vertex doesn't seem to be active")
+
+                this.upstreamNewInnerObserverHandle = stableInnerSourceVertex.registerObserver(
+                    propagationContext = propagationContext,
+                    observer = innerSourceObserver,
+                )
 
                 when (val ongoingStableInnerUpdate = stableInnerSourceVertex.ongoingUpdate) {
                     null -> { // The inner cell doesn't have an ongoing update, so revoke the update of this vertex
@@ -173,19 +170,18 @@ class SwitchedCellVertex<ValueT>(
                 // Unsubscribe from the previous updated inner source vertex / stable source verte
 
                 val previousUpstreamNewInnerObserverHandle = this.upstreamNewInnerObserverHandle
+                    ?: throw IllegalStateException("Vertex doesn't seem to be active")
 
-                unregisterUpstreamSourceObserver(
-                    sourceVertex = previousNewInnerSourceVertex,
-                    upstreamObserverHandle = previousUpstreamNewInnerObserverHandle,
+                previousNewInnerSourceVertex.unregisterObserver(
+                    handle = previousUpstreamNewInnerObserverHandle,
                 )
 
                 // Subscribe to the handled updated inner source vertex
 
-                this.upstreamNewInnerObserverHandle =
-                    (handledUpdatedInnerSourceVertex as? WarmCellVertex<ValueT>)?.registerObserver(
-                        propagationContext = propagationContext,
-                        observer = innerSourceObserver,
-                    )
+                this.upstreamNewInnerObserverHandle = handledUpdatedInnerSourceVertex.registerObserver(
+                    propagationContext = propagationContext,
+                    observer = innerSourceObserver,
+                )
 
                 // Propagate the update
 
@@ -245,8 +241,9 @@ class SwitchedCellVertex<ValueT>(
     override fun deactivate() {
         val upstreamOuterObserverHandle = this.upstreamOuterObserverHandle
         val stableInnerSourceVertex = this.stableInnerSourceVertex
+        val upstreamNewInnerObserverHandle = this.upstreamNewInnerObserverHandle
 
-        if (upstreamOuterObserverHandle == null || stableInnerSourceVertex == null) {
+        if (upstreamOuterObserverHandle == null || stableInnerSourceVertex == null || upstreamNewInnerObserverHandle == null) {
             throw IllegalStateException("Vertex doesn't seem to be active")
         }
 
@@ -261,13 +258,10 @@ class SwitchedCellVertex<ValueT>(
         // Unregister the inner source vertex observer
 
         val updatedInnerSourceVertex = this.updatedInnerSourceVertex
-        val upstreamNewInnerObserverHandle = this.upstreamNewInnerObserverHandle
-
         val newInnerSourceVertex = updatedInnerSourceVertex ?: stableInnerSourceVertex
 
-        unregisterUpstreamSourceObserver(
-            sourceVertex = newInnerSourceVertex,
-            upstreamObserverHandle = upstreamNewInnerObserverHandle,
+        newInnerSourceVertex.unregisterObserver(
+            handle = upstreamNewInnerObserverHandle,
         )
 
         this.stableInnerSourceVertex = null

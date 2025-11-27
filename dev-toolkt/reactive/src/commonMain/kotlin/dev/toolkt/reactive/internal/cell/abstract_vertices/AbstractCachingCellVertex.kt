@@ -15,7 +15,7 @@ abstract class AbstractCachingCellVertex<ValueT>(
     @JvmInline
     private value class OldValueCache<ValueT>(
         val cachedOldValue: ValueT,
-    ) : WarmCellVertex.ObserverHandle
+    ) : CellVertex.ObserverHandle
 
     private var _oldValueCache: OldValueCache<ValueT>? = null
 

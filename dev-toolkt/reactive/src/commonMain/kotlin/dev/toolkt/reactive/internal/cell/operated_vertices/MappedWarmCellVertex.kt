@@ -3,8 +3,8 @@ package dev.toolkt.reactive.internal.cell.operated_vertices
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex.Update
 import dev.toolkt.reactive.internal.cell.WarmCellVertex
-import dev.toolkt.reactive.internal.cell.WarmCellVertex.Observer
-import dev.toolkt.reactive.internal.cell.WarmCellVertex.ObserverHandle
+import dev.toolkt.reactive.internal.cell.CellVertex.Observer
+import dev.toolkt.reactive.internal.cell.CellVertex.ObserverHandle
 import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractCachingCellVertex
 
 class MappedWarmCellVertex<ValueT, TransformedValueT>(

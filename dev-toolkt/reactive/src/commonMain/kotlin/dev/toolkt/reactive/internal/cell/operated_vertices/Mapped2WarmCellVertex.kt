@@ -2,13 +2,10 @@ package dev.toolkt.reactive.internal.cell.operated_vertices
 
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
+import dev.toolkt.reactive.internal.cell.CellVertex.Observer
+import dev.toolkt.reactive.internal.cell.CellVertex.ObserverHandle
 import dev.toolkt.reactive.internal.cell.CellVertex.Update
-import dev.toolkt.reactive.internal.cell.FrozenCellVertex
-import dev.toolkt.reactive.internal.cell.WarmCellVertex
-import dev.toolkt.reactive.internal.cell.WarmCellVertex.Observer
-import dev.toolkt.reactive.internal.cell.WarmCellVertex.ObserverHandle
 import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractCachingCellVertex
-import dev.toolkt.reactive.internal.cell.utils.WarmCellVertexUtils.unregisterUpstreamSourceObserver
 
 class Mapped2WarmCellVertex<ValueT1, ValueT2, TransformedValueT>(
     private val sourceVertex1: CellVertex<ValueT1>,
@@ -31,14 +28,14 @@ class Mapped2WarmCellVertex<ValueT1, ValueT2, TransformedValueT>(
             throw IllegalStateException("Vertex seems to be already active")
         }
 
-        this.upstreamObserverHandle1 = registerSourceObserver(
+        this.upstreamObserverHandle1 = sourceVertex1.registerObserver(
             propagationContext = propagationContext,
-            sourceVertex = sourceVertex1,
+            observer = this,
         )
 
-        this.upstreamObserverHandle2 = registerSourceObserver(
+        this.upstreamObserverHandle2 = sourceVertex2.registerObserver(
             propagationContext = propagationContext,
-            sourceVertex = sourceVertex2,
+            observer = this,
         )
 
         return buildTransformedUpdate(
@@ -47,16 +44,20 @@ class Mapped2WarmCellVertex<ValueT1, ValueT2, TransformedValueT>(
     }
 
     override fun deactivate() {
-        unregisterUpstreamSourceObserver(
-            sourceVertex = sourceVertex1,
-            upstreamObserverHandle = this.upstreamObserverHandle1,
+        val upstreamObserverHandle1 =
+            this.upstreamObserverHandle1 ?: throw IllegalStateException("Vertex doesn't seem to be active")
+
+        sourceVertex1.unregisterObserver(
+            handle = upstreamObserverHandle1,
         )
 
         this.upstreamObserverHandle1 = null
 
-        unregisterUpstreamSourceObserver(
-            sourceVertex = sourceVertex2,
-            upstreamObserverHandle = this.upstreamObserverHandle2,
+        val upstreamObserverHandle2 =
+            this.upstreamObserverHandle2 ?: throw IllegalStateException("Vertex doesn't seem to be active")
+
+        sourceVertex2.unregisterObserver(
+            handle = upstreamObserverHandle2,
         )
 
         this.upstreamObserverHandle2 = null
@@ -129,16 +130,4 @@ class Mapped2WarmCellVertex<ValueT1, ValueT2, TransformedValueT>(
         sourceVertex1.getOldValue(propagationContext),
         sourceVertex2.getOldValue(propagationContext),
     )
-
-    private fun <ValueT> registerSourceObserver(
-        propagationContext: Transactions.PropagationContext,
-        sourceVertex: CellVertex<ValueT>,
-    ): ObserverHandle? = when (sourceVertex) {
-        is FrozenCellVertex -> null
-
-        is WarmCellVertex<*> -> sourceVertex.registerObserver(
-            propagationContext = propagationContext,
-            observer = this,
-        )
-    }
 }

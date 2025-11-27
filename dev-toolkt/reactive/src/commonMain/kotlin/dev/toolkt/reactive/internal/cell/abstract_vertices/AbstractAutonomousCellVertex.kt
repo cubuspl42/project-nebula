@@ -2,9 +2,10 @@ package dev.toolkt.reactive.internal.cell.abstract_vertices
 
 import dev.toolkt.reactive.internal.CommittableVertex
 import dev.toolkt.reactive.internal.Transactions
+import dev.toolkt.reactive.internal.cell.CellVertex.Observer
+import dev.toolkt.reactive.internal.cell.CellVertex.ObserverHandle
 import dev.toolkt.reactive.internal.cell.CellVertex.Update
 import dev.toolkt.reactive.internal.cell.WarmCellVertex
-import dev.toolkt.reactive.internal.cell.WarmCellVertex.Observer
 import dev.toolkt.reactive.internal.utils.weak_bag.MutableBag
 import kotlin.jvm.JvmInline
 
@@ -12,7 +13,7 @@ abstract class AbstractAutonomousCellVertex<ValueT>() : WarmCellVertex<ValueT>, 
     @JvmInline
     private value class ObserverHandleImpl<ValueT>(
         val internalHandle: MutableBag.Handle<Observer<ValueT>>,
-    ) : WarmCellVertex.ObserverHandle
+    ) : ObserverHandle
 
     private val _registeredObservers: MutableBag<Observer<ValueT>> = MutableBag()
 
@@ -26,7 +27,7 @@ abstract class AbstractAutonomousCellVertex<ValueT>() : WarmCellVertex<ValueT>, 
     final override fun registerObserver(
         propagationContext: Transactions.PropagationContext,
         observer: Observer<ValueT>,
-    ): WarmCellVertex.ObserverHandle {
+    ): ObserverHandle {
         val internalHandle = _registeredObservers.add(observer)
 
         if (_registeredObservers.size == 1) {
@@ -41,7 +42,7 @@ abstract class AbstractAutonomousCellVertex<ValueT>() : WarmCellVertex<ValueT>, 
     }
 
     final override fun unregisterObserver(
-        handle: WarmCellVertex.ObserverHandle,
+        handle: ObserverHandle,
     ) {
         @Suppress("UNCHECKED_CAST") val handleImpl =
             handle as? ObserverHandleImpl<ValueT> ?: throw IllegalArgumentException("Invalid handle")

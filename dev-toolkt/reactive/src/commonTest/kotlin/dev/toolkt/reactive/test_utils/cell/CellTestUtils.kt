@@ -3,10 +3,11 @@ package dev.toolkt.reactive.test_utils.cell
 import dev.toolkt.reactive.Cell
 import dev.toolkt.reactive.MomentContext
 import dev.toolkt.reactive.internal.Transactions
+import dev.toolkt.reactive.internal.cell.CellVertex.Observer
+import dev.toolkt.reactive.internal.cell.CellVertex.ObserverHandle
 import dev.toolkt.reactive.internal.cell.CellVertex.Update
 import dev.toolkt.reactive.internal.cell.FrozenCellVertex
 import dev.toolkt.reactive.internal.cell.WarmCellVertex
-import dev.toolkt.reactive.internal.cell.WarmCellVertex.Observer
 import dev.toolkt.reactive.test_utils.TestInputStimulation
 import kotlin.jvm.JvmInline
 import kotlin.test.assertEquals
@@ -101,7 +102,7 @@ internal object CellTestUtils {
 
         private var receivedUpdate: ReceivedUpdate<ValueT>? = null
 
-        private var upstreamObserverHandle: WarmCellVertex.ObserverHandle? =
+        private var upstreamObserverHandle: ObserverHandle? =
             Transactions.execute { propagationContext ->
                 subjectVertex.registerObserver(
                     propagationContext = propagationContext,
