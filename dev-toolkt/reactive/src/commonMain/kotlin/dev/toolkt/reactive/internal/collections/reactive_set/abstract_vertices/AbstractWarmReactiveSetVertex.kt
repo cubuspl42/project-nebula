@@ -4,6 +4,7 @@ import dev.toolkt.reactive.internal.CommittableVertex
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
+import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserverHandle
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetChange
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetObserver
@@ -26,6 +27,36 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
     private var _ongoingSetChange: SetChange<ElementT>? = null
 
     private var _isEnqueuedForCommitment = false
+
+    final override fun registerBagObserver(
+        propagationContext: Transactions.PropagationContext,
+        observer: ReactiveBagVertex.BagObserver<ElementT>,
+    ): BagObserverHandle = registerSetObserver(
+        propagationContext = propagationContext,
+        observer = object : SetObserver<ElementT> {
+            override fun handleChange(
+                propagationContext: Transactions.PropagationContext,
+                change: SetChange<ElementT>?,
+            ) {
+                observer.handleChange(
+                    propagationContext = propagationContext,
+                    change = change?.let {
+                        ReactiveBagVertex.BagChange.ofSetChange(
+                            setChange = it,
+                        )
+                    },
+                )
+            }
+        },
+    )
+
+    final override fun unregisterBagObserver(
+        handle: BagObserverHandle,
+    ) {
+        unregisterObserverImpl(
+            handle = handle,
+        )
+    }
 
     final override fun getOldBagView(): Collection<ReactiveBagVertex.Entry<ElementT>> =
         ReactiveSetVertex.buildOldBagView(
@@ -56,31 +87,16 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
     final override fun registerSetObserver(
         propagationContext: Transactions.PropagationContext,
         observer: SetObserver<ElementT>,
-    ): SetObserverHandle {
-        val internalHandle = _registeredObservers.add(observer)
+    ): SetObserverHandle = registerObserverImpl(
+        propagationContext = propagationContext,
+        observer = observer,
+    )
 
-        if (_registeredObservers.size == 1) {
-            onFirstObserverActivated(
-                propagationContext = propagationContext,
-            )
-        }
-
-        return ObserverHandleImpl(
-            internalHandle = internalHandle,
-        )
-    }
 
     final override fun unregisterSetObserver(
         handle: SetObserverHandle,
     ) {
-        @Suppress("UNCHECKED_CAST") val handleImpl =
-            handle as? ObserverHandleImpl<ElementT> ?: throw IllegalArgumentException("Invalid handle")
-
-        _registeredObservers.remove(handleImpl.internalHandle)
-
-        if (_registeredObservers.size == 0) {
-            onLastObserverDeactivated()
-        }
+        unregisterObserverImpl(handle)
     }
 
     final override fun commit() {
@@ -122,6 +138,36 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
 
     protected fun clearExposedChange() {
         _ongoingSetChange = null
+    }
+
+    private fun registerObserverImpl(
+        propagationContext: Transactions.PropagationContext,
+        observer: SetObserver<ElementT>,
+    ): ObserverHandleImpl<ElementT> {
+        val internalHandle = _registeredObservers.add(observer)
+
+        if (_registeredObservers.size == 1) {
+            onFirstObserverActivated(
+                propagationContext = propagationContext,
+            )
+        }
+
+        return ObserverHandleImpl(
+            internalHandle = internalHandle,
+        )
+    }
+
+    private fun unregisterObserverImpl(
+        handle: BagObserverHandle,
+    ) {
+        @Suppress("UNCHECKED_CAST") val handleImpl =
+            handle as? ObserverHandleImpl<ElementT> ?: throw IllegalArgumentException("Invalid handle")
+
+        _registeredObservers.remove(handleImpl.internalHandle)
+
+        if (_registeredObservers.size == 0) {
+            onLastObserverDeactivated()
+        }
     }
 
     private fun propagateChange(

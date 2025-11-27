@@ -3,6 +3,7 @@ package dev.toolkt.reactive.internal.collections.reactive_set
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
+import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserverHandle
 import dev.toolkt.reactive.internal.collections.reactive_set.utils.NewContentSetView
 
 sealed interface ReactiveSetVertex<out ElementT> : ReactiveBagVertex<ElementT> {
@@ -48,7 +49,7 @@ sealed interface ReactiveSetVertex<out ElementT> : ReactiveBagVertex<ElementT> {
         )
     }
 
-    interface SetObserverHandle
+    interface SetObserverHandle : BagObserverHandle
 
     fun registerSetObserver(
         propagationContext: Transactions.PropagationContext,

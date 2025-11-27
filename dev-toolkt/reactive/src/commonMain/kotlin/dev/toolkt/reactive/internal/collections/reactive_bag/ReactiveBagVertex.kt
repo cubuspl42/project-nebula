@@ -1,5 +1,6 @@
 package dev.toolkt.reactive.internal.collections.reactive_bag
 
+import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetChange
 
@@ -56,6 +57,24 @@ interface ReactiveBagVertex<out ElementT> : ReactiveCollectionVertex<ElementT> {
         val sizeDelta: Int
             get() = addedEntries.size - removedEntries.size
     }
+
+    interface BagObserver<in ElementT> {
+        fun handleChange(
+            propagationContext: Transactions.PropagationContext,
+            change: BagChange<ElementT>?,
+        )
+    }
+
+    interface BagObserverHandle
+
+    fun registerBagObserver(
+        propagationContext: Transactions.PropagationContext,
+        observer: BagObserver<ElementT>,
+    ): BagObserverHandle
+
+    fun unregisterBagObserver(
+        handle: BagObserverHandle,
+    )
 
     val ongoingBagChange: BagChange<ElementT>?
 
