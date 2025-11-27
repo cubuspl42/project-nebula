@@ -8,7 +8,7 @@ import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVert
 import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.FilteredFrozenReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.FilteredWarmReactiveSetVertex
 
-interface ReactiveSet<out ElementT> : ReactiveCollection<ElementT> {
+interface ReactiveSet<out ElementT> : ReactiveBag<ElementT> {
     class Const<out ElementT>(
         constElements: Set<ElementT>,
     ) : ReactiveSet<ElementT> {
