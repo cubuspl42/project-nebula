@@ -2,7 +2,7 @@ package dev.toolkt.reactive.internal.cell.abstract_vertices
 
 import dev.toolkt.reactive.internal.cell.CellVertex.Update
 
-abstract class AbstractStatefulWarmCellVertex<ValueT>(
+abstract class AbstractStatefulCellVertex<ValueT>(
     initialValue: ValueT,
 ) : AbstractAutonomousCellVertex<ValueT>() {
     private var _stableValue: ValueT = initialValue

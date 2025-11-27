@@ -7,14 +7,14 @@ import dev.toolkt.reactive.internal.cell.FrozenCellVertex
 import dev.toolkt.reactive.internal.cell.WarmCellVertex
 import dev.toolkt.reactive.internal.cell.WarmCellVertex.Observer
 import dev.toolkt.reactive.internal.cell.WarmCellVertex.ObserverHandle
-import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractStatelessWarmCellVertex
+import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractStatelessCellVertex
 import dev.toolkt.reactive.internal.cell.utils.WarmCellVertexUtils.unregisterUpstreamSourceObserver
 
 class Mapped2WarmCellVertex<ValueT1, ValueT2, TransformedValueT>(
     private val sourceVertex1: CellVertex<ValueT1>,
     private val sourceVertex2: CellVertex<ValueT2>,
     private val transform: (ValueT1, ValueT2) -> TransformedValueT,
-) : AbstractStatelessWarmCellVertex<TransformedValueT>(), Observer<Any?> {
+) : AbstractStatelessCellVertex<TransformedValueT>(), Observer<Any?> {
     private var upstreamObserverHandle1: ObserverHandle? = null
     private var upstreamObserverHandle2: ObserverHandle? = null
 

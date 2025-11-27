@@ -2,7 +2,7 @@ package dev.toolkt.reactive.internal.cell.operated_vertices
 
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
-import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractStatefulWarmCellVertex
+import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractStatefulCellVertex
 import dev.toolkt.reactive.internal.event_stream.EventStreamVertex
 import dev.toolkt.reactive.internal.event_stream.LiveEventStreamVertex
 import dev.toolkt.reactive.internal.event_stream.registerLooseSubscriber
@@ -11,7 +11,7 @@ class HeldCellVertex<ValueT>(
     propagationContext: Transactions.PropagationContext,
     sourceVertex: LiveEventStreamVertex<ValueT>,
     initialValue: ValueT,
-) : AbstractStatefulWarmCellVertex<ValueT>(
+) : AbstractStatefulCellVertex<ValueT>(
     initialValue = initialValue,
 ), LiveEventStreamVertex.BasicSubscriber<ValueT> {
     companion object {

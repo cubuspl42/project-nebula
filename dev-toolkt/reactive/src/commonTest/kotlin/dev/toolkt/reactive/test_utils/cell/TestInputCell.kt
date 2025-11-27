@@ -5,13 +5,13 @@ import dev.toolkt.reactive.internal.CommittableVertex
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.cell.CellVertex.Update
-import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractStatefulWarmCellVertex
+import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractStatefulCellVertex
 import dev.toolkt.reactive.test_utils.TestInputStimulation
 
 internal class TestInputCell<ValueT>(
     initialValue: ValueT,
 ) : Cell<ValueT>() {
-    private val _vertex = object : AbstractStatefulWarmCellVertex<ValueT>(
+    private val _vertex = object : AbstractStatefulCellVertex<ValueT>(
         initialValue = initialValue,
     ), CommittableVertex {
         fun update(

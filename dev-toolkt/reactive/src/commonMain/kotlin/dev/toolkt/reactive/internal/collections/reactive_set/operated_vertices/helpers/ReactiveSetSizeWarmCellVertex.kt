@@ -2,13 +2,13 @@ package dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.
 
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
-import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractStatelessWarmCellVertex
+import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractStatelessCellVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex
 
 class ReactiveSetSizeWarmCellVertex<ElementT>(
     private val sourceVertex: WarmReactiveSetVertex<ElementT>,
-) : AbstractStatelessWarmCellVertex<Int>() {
+) : AbstractStatelessCellVertex<Int>() {
     private var upstreamObserverHandle: WarmReactiveSetVertex.ObserverHandle? = null
 
     private var _stableSize: Int = -1

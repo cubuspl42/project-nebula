@@ -7,13 +7,13 @@ import dev.toolkt.reactive.internal.cell.CellVertex.Update
 import dev.toolkt.reactive.internal.cell.WarmCellVertex
 import dev.toolkt.reactive.internal.cell.WarmCellVertex.Observer
 import dev.toolkt.reactive.internal.cell.WarmCellVertex.ObserverHandle
-import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractStatelessWarmCellVertex
+import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractStatelessCellVertex
 import dev.toolkt.reactive.internal.cell.getNewValue
 import dev.toolkt.reactive.internal.cell.utils.WarmCellVertexUtils.unregisterUpstreamSourceObserver
 
 class SwitchedCellVertex<ValueT>(
     private val outerSourceVertex: WarmCellVertex<Cell<ValueT>>,
-) : AbstractStatelessWarmCellVertex<ValueT>(), Observer<Cell<ValueT>> {
+) : AbstractStatelessCellVertex<ValueT>(), Observer<Cell<ValueT>> {
     /**
      * The outer vertex observer handle.
      *
