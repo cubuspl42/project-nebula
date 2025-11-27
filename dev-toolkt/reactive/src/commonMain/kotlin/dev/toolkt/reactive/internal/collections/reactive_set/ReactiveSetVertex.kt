@@ -1,11 +1,10 @@
 package dev.toolkt.reactive.internal.collections.reactive_set
 
 import dev.toolkt.reactive.internal.cell.CellVertex
-import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.utils.NewContentSetView
 
-sealed interface ReactiveSetVertex<out ElementT> : ReactiveCollectionVertex<ElementT> {
+sealed interface ReactiveSetVertex<out ElementT> : ReactiveBagVertex<ElementT> {
     data class SetChange<out ElementT>(
         val addedElements: Set<ElementT>,
         val removedElements: Set<ElementT>,
@@ -32,7 +31,7 @@ sealed interface ReactiveSetVertex<out ElementT> : ReactiveCollectionVertex<Elem
 
         fun filter(
             predicate: (ElementT) -> Boolean,
-        ): SetChange<ElementT>? = SetChange.of(
+        ): SetChange<ElementT>? = of(
             addedElements = addedElements.filterTo(mutableSetOf(), predicate),
             removedElements = removedElements.filterTo(mutableSetOf(), predicate),
         )
@@ -41,7 +40,13 @@ sealed interface ReactiveSetVertex<out ElementT> : ReactiveCollectionVertex<Elem
             get() = addedElements.size - removedElements.size
     }
 
-    fun asReactiveBagVertex(): ReactiveBagVertex<ElementT>
+    companion object {
+        fun <ElementT> buildOldBagView(
+            oldSetView: Set<ElementT>,
+        ): List<ReactiveBagVertex.Entry<ElementT>> = oldSetView.map {
+            ReactiveBagVertex.Entry.ofSetElement(it)
+        }
+    }
 
     fun buildContainsVertex(
         element: @UnsafeVariance ElementT,

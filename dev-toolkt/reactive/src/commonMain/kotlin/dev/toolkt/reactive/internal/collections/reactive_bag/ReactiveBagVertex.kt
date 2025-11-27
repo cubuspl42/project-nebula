@@ -1,9 +1,9 @@
 package dev.toolkt.reactive.internal.collections.reactive_bag
 
-import dev.toolkt.reactive.internal.Vertex
-import dev.toolkt.reactive.internal.cell.CellVertex
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex
+import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetChange
 
-sealed interface ReactiveBagVertex<out ElementT> : Vertex {
+interface ReactiveBagVertex<out ElementT> : ReactiveCollectionVertex<ElementT> {
     data class Entry<out ElementT>(
         val key: Any?,
         val element: ElementT,
@@ -29,6 +29,17 @@ sealed interface ReactiveBagVertex<out ElementT> : Vertex {
         }
 
         companion object {
+            fun <ElementT> ofSetChange(
+                setChange: SetChange<ElementT>,
+            ): BagChange<ElementT> = BagChange(
+                addedEntries = setChange.addedElements.map {
+                    Entry.ofSetElement(it)
+                },
+                removedEntries = setChange.removedElements.map {
+                    Entry.ofSetElement(it)
+                },
+            )
+
             fun <ElementT> of(
                 addedEntries: Collection<Entry<ElementT>>,
                 removedEntries: Collection<Entry<ElementT>>,
@@ -45,8 +56,6 @@ sealed interface ReactiveBagVertex<out ElementT> : Vertex {
         val sizeDelta: Int
             get() = addedEntries.size - removedEntries.size
     }
-
-    fun buildSizeVertex(): CellVertex<Int>
 
     val ongoingBagChange: BagChange<ElementT>?
 

@@ -4,13 +4,13 @@ import dev.toolkt.reactive.internal.CommittableVertex
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
+import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetChange
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex.Observer
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex.ObserverHandle
 import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.helpers.ReactiveSetContainsCellVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.helpers.ReactiveSetSizeCellVertex
-import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.helpers.WarmReactiveSetVertexAsReactiveBagVertex
 import dev.toolkt.reactive.internal.utils.weak_bag.MutableBag
 import kotlin.jvm.JvmInline
 
@@ -27,9 +27,17 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
 
     private var _isEnqueuedForCommitment = false
 
-    final override fun asReactiveBagVertex(): ReactiveBagVertex<ElementT> = WarmReactiveSetVertexAsReactiveBagVertex(
-        sourceVertex = this,
-    )
+    final override fun getOldBagView(): Collection<ReactiveBagVertex.Entry<ElementT>> =
+        ReactiveSetVertex.buildOldBagView(
+            oldSetView = getOldSetView(),
+        )
+
+    override val ongoingBagChange: ReactiveBagVertex.BagChange<ElementT>?
+        get() = ongoingSetChange?.let {
+            ReactiveBagVertex.BagChange.ofSetChange(
+                setChange = it,
+            )
+        }
 
     final override fun buildSizeVertex(): CellVertex<Int> = ReactiveSetSizeCellVertex(
         sourceVertex = this,

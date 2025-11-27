@@ -4,12 +4,16 @@ import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.cell.PureCellVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.FrozenReactiveSetVertex
-import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.helpers.FrozenReactiveSetVertexAsReactiveBagVertex
+import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex
 
 abstract class AbstractFrozenReactiveSetVertex<ElementT> : FrozenReactiveSetVertex<ElementT> {
-    final override fun asReactiveBagVertex(): ReactiveBagVertex<ElementT> = FrozenReactiveSetVertexAsReactiveBagVertex(
-        sourceVertex = this,
-    )
+    final override fun getOldBagView(): Collection<ReactiveBagVertex.Entry<ElementT>> =
+        ReactiveSetVertex.buildOldBagView(
+            oldSetView = getOldSetView(),
+        )
+
+    override val ongoingBagChange: ReactiveBagVertex.BagChange<ElementT>?
+        get() = null
 
     final override fun buildContainsVertex(
         element: ElementT,
