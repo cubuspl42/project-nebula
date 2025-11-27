@@ -8,20 +8,20 @@ import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVert
 import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.FilteredFrozenReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.FilteredWarmReactiveSetVertex
 
-abstract class ReactiveSet<out ElementT> {
+interface ReactiveSet<out ElementT> {
+    val vertex: ReactiveSetVertex<ElementT>
+
     class Const<out ElementT>(
         constElements: Set<ElementT>,
-    ) : ReactiveSet<ElementT>() {
+    ) : ReactiveSet<ElementT> {
         override val vertex: ReactiveSetVertex<ElementT> = PureReactiveSetVertex(
             elements = constElements,
         )
     }
 
-    internal class Ordinary<out ElementT>(
+    class Ordinary<out ElementT> internal constructor(
         override val vertex: ReactiveSetVertex<ElementT>,
-    ) : ReactiveSet<ElementT>()
-
-    abstract val vertex: ReactiveSetVertex<ElementT>
+    ) : ReactiveSet<ElementT>
 }
 
 fun <ElementT> ReactiveSet<ElementT>.contains(

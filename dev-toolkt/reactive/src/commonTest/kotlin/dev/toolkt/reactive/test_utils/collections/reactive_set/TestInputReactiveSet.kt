@@ -10,7 +10,7 @@ import dev.toolkt.reactive.test_utils.TestInputStimulation
 
 internal class TestInputReactiveSet<ElementT>(
     initialElements: Set<ElementT>,
-) : ReactiveSet<ElementT>() {
+) : ReactiveSet<ElementT> {
     private val _vertex = object : AbstractStatefulWarmReactiveSetVertex<ElementT>(
         initialElements = initialElements.toMutableSet(),
     ), CommittableVertex {
