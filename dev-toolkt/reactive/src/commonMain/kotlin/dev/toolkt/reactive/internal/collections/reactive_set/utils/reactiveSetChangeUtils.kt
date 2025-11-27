@@ -15,7 +15,7 @@ fun <ElementT> SetChange<ElementT>.applyTo(
     }
 }
 
-fun <ElementT> SetChange<ElementT>.toBagChange(): ReactiveBagVertex.Change<ElementT> = ReactiveBagVertex.Change(
+fun <ElementT> SetChange<ElementT>.toBagChange(): ReactiveBagVertex.BagChange<ElementT> = ReactiveBagVertex.BagChange(
     addedEntries = addedElements.map {
         ReactiveBagVertex.Entry.ofSetElement(it)
     },

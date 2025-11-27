@@ -2,7 +2,6 @@ package dev.toolkt.reactive.internal.collections.reactive_bag
 
 import dev.toolkt.reactive.internal.Vertex
 import dev.toolkt.reactive.internal.cell.CellVertex
-import dev.toolkt.reactive.internal.collections.reactive_set.utils.NewContentSetView
 
 sealed interface ReactiveBagVertex<out ElementT> : Vertex {
     data class Entry<out ElementT>(
@@ -19,7 +18,7 @@ sealed interface ReactiveBagVertex<out ElementT> : Vertex {
         }
     }
 
-    data class Change<out ElementT>(
+    data class BagChange<out ElementT>(
         val addedEntries: Collection<Entry<ElementT>>,
         val removedEntries: Collection<Entry<ElementT>>,
     ) {
@@ -33,10 +32,10 @@ sealed interface ReactiveBagVertex<out ElementT> : Vertex {
             fun <ElementT> of(
                 addedEntries: Collection<Entry<ElementT>>,
                 removedEntries: Collection<Entry<ElementT>>,
-            ): Change<ElementT>? = when {
+            ): BagChange<ElementT>? = when {
                 addedEntries.isEmpty() && removedEntries.isEmpty() -> null
 
-                else -> Change(
+                else -> BagChange(
                     addedEntries = addedEntries,
                     removedEntries = removedEntries,
                 )
@@ -49,7 +48,7 @@ sealed interface ReactiveBagVertex<out ElementT> : Vertex {
 
     fun buildSizeVertex(): CellVertex<Int>
 
-    val ongoingChange: Change<ElementT>?
+    val ongoingBagChange: BagChange<ElementT>?
 
     fun getOldContentView(): Collection<Entry<ElementT>>
 }

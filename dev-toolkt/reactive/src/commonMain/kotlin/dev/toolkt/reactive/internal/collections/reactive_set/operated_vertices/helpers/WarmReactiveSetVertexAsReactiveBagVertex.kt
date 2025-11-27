@@ -54,7 +54,7 @@ class WarmReactiveSetVertexAsReactiveBagVertex<ElementT>(
 
     override fun buildSizeVertex(): CellVertex<Int> = sourceVertex.buildSizeVertex()
 
-    override val ongoingChange: ReactiveBagVertex.Change<ElementT>?
+    override val ongoingBagChange: ReactiveBagVertex.BagChange<ElementT>?
         get() = sourceVertex.ongoingSetChange?.toBagChange()
 
     override fun getOldContentView(): Collection<ReactiveBagVertex.Entry<ElementT>> =

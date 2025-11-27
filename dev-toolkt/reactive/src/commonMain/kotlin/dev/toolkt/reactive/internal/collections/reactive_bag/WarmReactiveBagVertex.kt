@@ -6,7 +6,7 @@ interface WarmReactiveBagVertex<out ElementT> : ReactiveBagVertex<ElementT> {
     interface Observer<in ElementT> {
         fun handleChange(
             propagationContext: Transactions.PropagationContext,
-            change: ReactiveBagVertex.Change<ElementT>?,
+            change: ReactiveBagVertex.BagChange<ElementT>?,
         )
     }
 

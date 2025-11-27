@@ -15,6 +15,6 @@ class FrozenReactiveSetVertexAsReactiveBagVertex<ElementT>(
             ReactiveBagVertex.Entry.ofSetElement(it)
         }
 
-    override val ongoingChange: Nothing?
+    override val ongoingBagChange: Nothing?
         get() = null
 }
