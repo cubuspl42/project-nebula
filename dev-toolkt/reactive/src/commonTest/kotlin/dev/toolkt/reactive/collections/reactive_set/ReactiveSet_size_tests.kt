@@ -2,6 +2,7 @@ package dev.toolkt.reactive.collections.reactive_set
 
 import dev.toolkt.reactive.collections.ReactiveSet
 import dev.toolkt.reactive.collections.filter
+import dev.toolkt.reactive.collections.size
 import dev.toolkt.reactive.test_utils.TestInputStimulation
 import dev.toolkt.reactive.test_utils.cell.CellTestUtils
 import dev.toolkt.reactive.test_utils.collections.reactive_set.ReactiveSetTestUtils

@@ -21,19 +21,19 @@ abstract class ReactiveSet<out ElementT> {
         override val vertex: ReactiveSetVertex<ElementT>,
     ) : ReactiveSet<ElementT>()
 
-    val size: Cell<Int>
-        get() = Cell.Ordinary(
-            vertex = vertex.buildSizeVertex(),
-        )
-
-    fun contains(
-        element: @UnsafeVariance ElementT,
-    ): Cell<Boolean> = Cell.Ordinary(
-        vertex.buildContainsVertex(element)
-    )
-
     abstract val vertex: ReactiveSetVertex<ElementT>
 }
+
+fun <ElementT> ReactiveSet<ElementT>.contains(
+    element: @UnsafeVariance ElementT,
+): Cell<Boolean> = Cell.Ordinary(
+    vertex.buildContainsVertex(element)
+)
+
+val <ElementT> ReactiveSet<ElementT>.size: Cell<Int>
+    get() = Cell.Ordinary(
+        vertex = vertex.buildSizeVertex(),
+    )
 
 fun <ElementT> ReactiveSet<ElementT>.filter(
     predicate: (ElementT) -> Boolean,
