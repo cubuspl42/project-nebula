@@ -1,11 +1,11 @@
 package dev.toolkt.reactive.internal.collections.reactive_set
 
-import dev.toolkt.reactive.internal.Vertex
 import dev.toolkt.reactive.internal.cell.CellVertex
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.utils.NewContentSetView
 
-sealed interface ReactiveSetVertex<out ElementT> : Vertex {
+sealed interface ReactiveSetVertex<out ElementT> : ReactiveCollectionVertex<ElementT> {
     data class Change<out ElementT>(
         val addedElements: Set<ElementT>,
         val removedElements: Set<ElementT>,
@@ -42,8 +42,6 @@ sealed interface ReactiveSetVertex<out ElementT> : Vertex {
     }
 
     fun asReactiveBagVertex(): ReactiveBagVertex<ElementT>
-
-    fun buildSizeVertex(): CellVertex<Int>
 
     fun buildContainsVertex(
         element: @UnsafeVariance ElementT,

@@ -8,9 +8,7 @@ import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVert
 import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.FilteredFrozenReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.FilteredWarmReactiveSetVertex
 
-interface ReactiveSet<out ElementT> {
-    val vertex: ReactiveSetVertex<ElementT>
-
+interface ReactiveSet<out ElementT> : ReactiveCollection<ElementT> {
     class Const<out ElementT>(
         constElements: Set<ElementT>,
     ) : ReactiveSet<ElementT> {
@@ -22,6 +20,8 @@ interface ReactiveSet<out ElementT> {
     class Ordinary<out ElementT> internal constructor(
         override val vertex: ReactiveSetVertex<ElementT>,
     ) : ReactiveSet<ElementT>
+
+    override val vertex: ReactiveSetVertex<ElementT>
 }
 
 fun <ElementT> ReactiveSet<ElementT>.contains(
@@ -29,11 +29,6 @@ fun <ElementT> ReactiveSet<ElementT>.contains(
 ): Cell<Boolean> = Cell.Ordinary(
     vertex.buildContainsVertex(element)
 )
-
-val <ElementT> ReactiveSet<ElementT>.size: Cell<Int>
-    get() = Cell.Ordinary(
-        vertex = vertex.buildSizeVertex(),
-    )
 
 fun <ElementT> ReactiveSet<ElementT>.filter(
     predicate: (ElementT) -> Boolean,
