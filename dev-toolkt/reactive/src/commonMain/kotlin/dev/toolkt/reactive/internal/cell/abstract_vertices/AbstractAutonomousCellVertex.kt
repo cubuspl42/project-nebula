@@ -8,7 +8,7 @@ import dev.toolkt.reactive.internal.cell.WarmCellVertex.Observer
 import dev.toolkt.reactive.internal.utils.weak_bag.MutableBag
 import kotlin.jvm.JvmInline
 
-abstract class AbstractWarmCellVertex<ValueT>() : WarmCellVertex<ValueT>, CommittableVertex {
+abstract class AbstractAutonomousCellVertex<ValueT>() : WarmCellVertex<ValueT>, CommittableVertex {
     @JvmInline
     private value class ObserverHandleImpl<ValueT>(
         val internalHandle: MutableBag.Handle<Observer<ValueT>>,

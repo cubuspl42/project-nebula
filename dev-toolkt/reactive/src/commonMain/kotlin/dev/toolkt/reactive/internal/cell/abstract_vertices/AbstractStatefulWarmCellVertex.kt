@@ -4,7 +4,7 @@ import dev.toolkt.reactive.internal.cell.CellVertex.Update
 
 abstract class AbstractStatefulWarmCellVertex<ValueT>(
     initialValue: ValueT,
-) : AbstractWarmCellVertex<ValueT>() {
+) : AbstractAutonomousCellVertex<ValueT>() {
     private var _stableValue: ValueT = initialValue
 
     final override fun commit(

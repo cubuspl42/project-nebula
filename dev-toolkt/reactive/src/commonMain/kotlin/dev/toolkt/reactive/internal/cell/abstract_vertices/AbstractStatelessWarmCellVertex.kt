@@ -3,7 +3,7 @@ package dev.toolkt.reactive.internal.cell.abstract_vertices
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex.Update
 
-abstract class AbstractStatelessWarmCellVertex<ValueT> : AbstractWarmCellVertex<ValueT>() {
+abstract class AbstractStatelessWarmCellVertex<ValueT> : AbstractAutonomousCellVertex<ValueT>() {
     final override fun onFirstObserverActivated(
         propagationContext: Transactions.PropagationContext,
     ) {
