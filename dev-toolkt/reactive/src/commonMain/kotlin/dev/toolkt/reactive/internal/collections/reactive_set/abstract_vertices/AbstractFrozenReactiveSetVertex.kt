@@ -21,6 +21,6 @@ abstract class AbstractFrozenReactiveSetVertex<ElementT> : FrozenReactiveSetVert
         value = getOldContentView().size
     )
 
-    final override val ongoingChange: Nothing?
+    final override val ongoingSetChange: Nothing?
         get() = null
 }

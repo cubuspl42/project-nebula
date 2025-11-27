@@ -14,7 +14,7 @@ class ReactiveSetContainsCellVertex<ElementT>(
 ) {
     override fun buildUpdate(
         propagationContext: Transactions.PropagationContext,
-        sourceChange: ReactiveSetVertex.Change<ElementT>,
+        sourceChange: ReactiveSetVertex.SetChange<ElementT>,
     ): Update<Boolean>? = when {
         sourceChange.addedElements.contains(element) -> Update(
             updatedValue = true,

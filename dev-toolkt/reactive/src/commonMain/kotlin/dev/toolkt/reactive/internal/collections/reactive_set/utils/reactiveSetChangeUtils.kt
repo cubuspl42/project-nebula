@@ -1,9 +1,9 @@
 package dev.toolkt.reactive.internal.collections.reactive_set.utils
 
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
-import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.Change
+import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetChange
 
-fun <ElementT> Change<ElementT>.applyTo(
+fun <ElementT> SetChange<ElementT>.applyTo(
     mutableSet: MutableSet<ElementT>,
 ) {
     for (removedElement in this.removedElements) {
@@ -15,7 +15,7 @@ fun <ElementT> Change<ElementT>.applyTo(
     }
 }
 
-fun <ElementT> Change<ElementT>.toBagChange(): ReactiveBagVertex.Change<ElementT> = ReactiveBagVertex.Change(
+fun <ElementT> SetChange<ElementT>.toBagChange(): ReactiveBagVertex.Change<ElementT> = ReactiveBagVertex.Change(
     addedEntries = addedElements.map {
         ReactiveBagVertex.Entry.ofSetElement(it)
     },

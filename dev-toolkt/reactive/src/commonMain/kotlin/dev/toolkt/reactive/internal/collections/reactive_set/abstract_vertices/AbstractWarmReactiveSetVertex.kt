@@ -4,7 +4,7 @@ import dev.toolkt.reactive.internal.CommittableVertex
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
-import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.Change
+import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetChange
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex.Observer
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex.ObserverHandle
@@ -23,7 +23,7 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
 
     private val _registeredObservers: MutableBag<Observer<ElementT>> = MutableBag()
 
-    private var _ongoingChange: Change<ElementT>? = null
+    private var _ongoingSetChange: SetChange<ElementT>? = null
 
     private var _isEnqueuedForCommitment = false
 
@@ -42,8 +42,8 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
         element = element,
     )
 
-    final override val ongoingChange: Change<ElementT>?
-        get() = _ongoingChange
+    final override val ongoingSetChange: SetChange<ElementT>?
+        get() = _ongoingSetChange
 
     final override fun registerObserver(
         propagationContext: Transactions.PropagationContext,
@@ -77,16 +77,16 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
 
     final override fun commit() {
         commit(
-            ongoingChange = _ongoingChange,
+            ongoingSetChange = _ongoingSetChange,
         )
 
-        _ongoingChange = null
+        _ongoingSetChange = null
         _isEnqueuedForCommitment = false
     }
 
     protected fun exposeAndPropagateChange(
         propagationContext: Transactions.PropagationContext,
-        change: Change<ElementT>?,
+        change: SetChange<ElementT>?,
     ) {
         exposeChange(
             propagationContext = propagationContext,
@@ -101,9 +101,9 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
 
     protected fun exposeChange(
         propagationContext: Transactions.PropagationContext,
-        change: Change<ElementT>?,
+        change: SetChange<ElementT>?,
     ) {
-        _ongoingChange = change
+        _ongoingSetChange = change
 
         if (!_isEnqueuedForCommitment) {
             propagationContext.enqueueForCommitment(this)
@@ -113,12 +113,12 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
     }
 
     protected fun clearExposedChange() {
-        _ongoingChange = null
+        _ongoingSetChange = null
     }
 
     private fun propagateChange(
         propagationContext: Transactions.PropagationContext,
-        change: Change<ElementT>?,
+        change: SetChange<ElementT>?,
     ) {
         _registeredObservers.forEach { observer ->
             observer.handleChange(
@@ -140,7 +140,7 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
     }
 
     protected open fun commit(
-        ongoingChange: Change<ElementT>?,
+        ongoingSetChange: SetChange<ElementT>?,
     ) {
     }
 }

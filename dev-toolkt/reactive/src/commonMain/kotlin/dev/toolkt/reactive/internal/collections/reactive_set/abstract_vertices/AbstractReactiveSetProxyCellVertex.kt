@@ -15,7 +15,7 @@ abstract class AbstractReactiveSetProxyCellVertex<ElementT, ValueT>(
 
     final override fun handleChange(
         propagationContext: Transactions.PropagationContext,
-        change: ReactiveSetVertex.Change<ElementT>?,
+        change: ReactiveSetVertex.SetChange<ElementT>?,
     ) {
         when (change) {
             null -> {
@@ -66,7 +66,7 @@ abstract class AbstractReactiveSetProxyCellVertex<ElementT, ValueT>(
             observer = this,
         )
 
-        return sourceVertex.ongoingChange?.let { sourceOngoingChange ->
+        return sourceVertex.ongoingSetChange?.let { sourceOngoingChange ->
             buildUpdate(
                 propagationContext = propagationContext, sourceChange = sourceOngoingChange
             )
@@ -92,7 +92,7 @@ abstract class AbstractReactiveSetProxyCellVertex<ElementT, ValueT>(
 
     abstract fun buildUpdate(
         propagationContext: Transactions.PropagationContext,
-        sourceChange: ReactiveSetVertex.Change<ElementT>,
+        sourceChange: ReactiveSetVertex.SetChange<ElementT>,
     ): CellVertex.Update<ValueT>?
 
     abstract fun buildOldValue(

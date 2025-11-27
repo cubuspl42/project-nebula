@@ -4,7 +4,7 @@ import dev.toolkt.reactive.MomentContext
 import dev.toolkt.reactive.collections.ReactiveSet
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.collections.reactive_set.FrozenReactiveSetVertex
-import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.Change
+import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetChange
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex.Observer
 import dev.toolkt.reactive.internal.collections.reactive_set.utils.applyTo
@@ -36,7 +36,7 @@ internal object ReactiveSetTestUtils {
             spawn()
         }
 
-        val ongoingChange = subjectReactiveSet.vertex.ongoingChange
+        val ongoingChange = subjectReactiveSet.vertex.ongoingSetChange
 
         assertNull(
             actual = ongoingChange,
@@ -77,7 +77,7 @@ internal object ReactiveSetTestUtils {
             message = "Spawned subject reactive set's old elements mismatch",
         )
 
-        val ongoingChange = subjectVertex.ongoingChange
+        val ongoingChange = subjectVertex.ongoingSetChange
 
         assertNotNull(
             actual = ongoingChange,
@@ -101,7 +101,7 @@ internal object ReactiveSetTestUtils {
     ) : Observer<ElementT> {
         @JvmInline
         value class ReceivedChange<ElementT>(
-            val receivedChange: Change<ElementT>?,
+            val receivedChange: SetChange<ElementT>?,
         )
 
         private var receivedChange: ReceivedChange<ElementT>? = null
@@ -130,7 +130,7 @@ internal object ReactiveSetTestUtils {
             ) { receivedChange ->
                 assertEquals(
                     expected = ReceivedChange(
-                        receivedChange = Change(
+                        receivedChange = SetChange(
                             addedElements = expectedChangedElements.subtract(expectedOldElements),
                             removedElements = expectedOldElements.subtract(expectedChangedElements),
                         ),
@@ -256,7 +256,7 @@ internal object ReactiveSetTestUtils {
 
         override fun handleChange(
             propagationContext: Transactions.PropagationContext,
-            change: Change<ElementT>?,
+            change: SetChange<ElementT>?,
         ) {
             receivedChange = ReceivedChange(
                 receivedChange = change,

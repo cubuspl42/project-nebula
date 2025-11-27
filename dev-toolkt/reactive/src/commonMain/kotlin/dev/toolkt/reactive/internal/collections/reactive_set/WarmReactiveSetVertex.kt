@@ -6,7 +6,7 @@ interface WarmReactiveSetVertex<out ElementT> : ReactiveSetVertex<ElementT> {
     interface Observer<in ElementT> {
         fun handleChange(
             propagationContext: Transactions.PropagationContext,
-            change: ReactiveSetVertex.Change<ElementT>?,
+            change: ReactiveSetVertex.SetChange<ElementT>?,
         )
     }
 

@@ -26,7 +26,7 @@ class WarmReactiveSetVertexAsReactiveBagVertex<ElementT>(
             observer = object : WarmReactiveSetVertex.Observer<ElementT> {
                 override fun handleChange(
                     propagationContext: Transactions.PropagationContext,
-                    change: ReactiveSetVertex.Change<ElementT>?,
+                    change: ReactiveSetVertex.SetChange<ElementT>?,
                 ) {
                     observer.handleChange(
                         propagationContext = propagationContext,
@@ -55,7 +55,7 @@ class WarmReactiveSetVertexAsReactiveBagVertex<ElementT>(
     override fun buildSizeVertex(): CellVertex<Int> = sourceVertex.buildSizeVertex()
 
     override val ongoingChange: ReactiveBagVertex.Change<ElementT>?
-        get() = sourceVertex.ongoingChange?.toBagChange()
+        get() = sourceVertex.ongoingSetChange?.toBagChange()
 
     override fun getOldContentView(): Collection<ReactiveBagVertex.Entry<ElementT>> =
         sourceVertex.getOldContentView().map {

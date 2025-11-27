@@ -1,7 +1,7 @@
 package dev.toolkt.reactive.internal.collections.reactive_set.abstract_vertices
 
 import dev.toolkt.reactive.internal.Transactions
-import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.Change
+import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetChange
 
 abstract class AbstractStatelessWarmReactiveSetVertex<ElementT> : AbstractWarmReactiveSetVertex<ElementT>() {
     final override fun onFirstObserverActivated(
@@ -25,7 +25,7 @@ abstract class AbstractStatelessWarmReactiveSetVertex<ElementT> : AbstractWarmRe
 
     abstract fun activate(
         propagationContext: Transactions.PropagationContext,
-    ): Change<ElementT>?
+    ): SetChange<ElementT>?
 
     abstract fun deactivate()
 }

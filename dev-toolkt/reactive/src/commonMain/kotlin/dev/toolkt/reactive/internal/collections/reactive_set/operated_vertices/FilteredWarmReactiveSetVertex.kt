@@ -1,7 +1,7 @@
 package dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices
 
 import dev.toolkt.reactive.internal.Transactions
-import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.Change
+import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetChange
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex.Observer
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex.ObserverHandle
@@ -19,11 +19,11 @@ class FilteredWarmReactiveSetVertex<ElementT>(
      */
     override fun handleChange(
         propagationContext: Transactions.PropagationContext,
-        change: Change<ElementT>?,
+        change: SetChange<ElementT>?,
     ) {
         when (change) {
             null -> {
-                if (ongoingChange != null) {
+                if (ongoingSetChange != null) {
                     exposeAndPropagateChange(
                         propagationContext = propagationContext,
                         change = null,
@@ -34,7 +34,7 @@ class FilteredWarmReactiveSetVertex<ElementT>(
             else -> {
                 when (val filteredChange = change.filter(predicate)) {
                     null -> {
-                        if (ongoingChange != null) {
+                        if (ongoingSetChange != null) {
                             exposeAndPropagateChange(
                                 propagationContext = propagationContext,
                                 change = null,
@@ -55,7 +55,7 @@ class FilteredWarmReactiveSetVertex<ElementT>(
 
     override fun activate(
         propagationContext: Transactions.PropagationContext,
-    ): Change<ElementT>? {
+    ): SetChange<ElementT>? {
         if (upstreamObserverHandle != null) {
             throw IllegalStateException("Vertex seems to be already active")
         }
@@ -65,7 +65,7 @@ class FilteredWarmReactiveSetVertex<ElementT>(
             observer = this,
         )
 
-        return sourceVertex.ongoingChange?.filter(predicate)
+        return sourceVertex.ongoingSetChange?.filter(predicate)
     }
 
     override fun deactivate() {

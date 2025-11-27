@@ -10,7 +10,7 @@ class reactiveSetChangeUtils_tests {
     fun test_applyTo_onlyAdded() {
         val mutableSet = mutableSetOf(1, 2, 3, 4)
 
-        val change = ReactiveSetVertex.Change(
+        val change = ReactiveSetVertex.SetChange(
             addedElements = setOf(5, 6),
             removedElements = emptySet(),
         )
@@ -27,7 +27,7 @@ class reactiveSetChangeUtils_tests {
     fun test_applyTo_onlyRemoved() {
         val mutableSet = mutableSetOf(1, 2, 3, 4)
 
-        val change = ReactiveSetVertex.Change(
+        val change = ReactiveSetVertex.SetChange(
             addedElements = emptySet(),
             removedElements = setOf(2, 3),
         )
@@ -44,7 +44,7 @@ class reactiveSetChangeUtils_tests {
     fun test_applyTo_mixed() {
         val mutableSet = mutableSetOf(1, 2, 3, 4)
 
-        val change = ReactiveSetVertex.Change(
+        val change = ReactiveSetVertex.SetChange(
             addedElements = setOf(5, 6),
             removedElements = setOf(2, 3),
         )

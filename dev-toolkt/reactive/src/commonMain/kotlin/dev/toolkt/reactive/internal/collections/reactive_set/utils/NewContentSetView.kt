@@ -4,19 +4,19 @@ import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex
 
 class NewContentSetView<ElementT>(
     private val oldContentView: Set<ElementT>,
-    private val ongoingChange: ReactiveSetVertex.Change<ElementT>,
+    private val ongoingSetChange: ReactiveSetVertex.SetChange<ElementT>,
 ) : AbstractSet<ElementT>() {
     override val size: Int
-        get() = oldContentView.size + ongoingChange.sizeDelta
+        get() = oldContentView.size + ongoingSetChange.sizeDelta
 
     override fun contains(element: ElementT): Boolean = when {
-        ongoingChange.removedElements.contains(element) -> false
-        else -> oldContentView.contains(element) || ongoingChange.addedElements.contains(element)
+        ongoingSetChange.removedElements.contains(element) -> false
+        else -> oldContentView.contains(element) || ongoingSetChange.addedElements.contains(element)
     }
 
     override fun iterator(): Iterator<ElementT> = asSequence().iterator()
 
     private fun asSequence(): Sequence<ElementT> = oldContentView.asSequence().filter {
-        !ongoingChange.removedElements.contains(it)
-    } + ongoingChange.addedElements.asSequence()
+        !ongoingSetChange.removedElements.contains(it)
+    } + ongoingSetChange.addedElements.asSequence()
 }

@@ -6,13 +6,13 @@ import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.utils.NewContentSetView
 
 sealed interface ReactiveSetVertex<out ElementT> : ReactiveCollectionVertex<ElementT> {
-    data class Change<out ElementT>(
+    data class SetChange<out ElementT>(
         val addedElements: Set<ElementT>,
         val removedElements: Set<ElementT>,
     ) {
         init {
             require(addedElements.isNotEmpty() || removedElements.isNotEmpty()) {
-                "A Change must have at least one added or removed element."
+                "A SetChange must have at least one added or removed element."
             }
         }
 
@@ -20,10 +20,10 @@ sealed interface ReactiveSetVertex<out ElementT> : ReactiveCollectionVertex<Elem
             fun <ElementT> of(
                 addedElements: Set<ElementT>,
                 removedElements: Set<ElementT>,
-            ): Change<ElementT>? = when {
+            ): SetChange<ElementT>? = when {
                 addedElements.isEmpty() && removedElements.isEmpty() -> null
 
-                else -> Change(
+                else -> SetChange(
                     addedElements = addedElements,
                     removedElements = removedElements,
                 )
@@ -32,7 +32,7 @@ sealed interface ReactiveSetVertex<out ElementT> : ReactiveCollectionVertex<Elem
 
         fun filter(
             predicate: (ElementT) -> Boolean,
-        ): Change<ElementT>? = Change.of(
+        ): SetChange<ElementT>? = SetChange.of(
             addedElements = addedElements.filterTo(mutableSetOf(), predicate),
             removedElements = removedElements.filterTo(mutableSetOf(), predicate),
         )
@@ -47,7 +47,7 @@ sealed interface ReactiveSetVertex<out ElementT> : ReactiveCollectionVertex<Elem
         element: @UnsafeVariance ElementT,
     ): CellVertex<Boolean>
 
-    val ongoingChange: Change<ElementT>?
+    val ongoingSetChange: SetChange<ElementT>?
 
     fun getOldContentView(): Set<ElementT>
 }
@@ -55,12 +55,12 @@ sealed interface ReactiveSetVertex<out ElementT> : ReactiveCollectionVertex<Elem
 fun <ElementT> ReactiveSetVertex<ElementT>.getNewContentView(): Set<ElementT> {
     val oldContentView = getOldContentView()
 
-    return when (val ongoingChange = this.ongoingChange) {
+    return when (val ongoingChange = this.ongoingSetChange) {
         null -> oldContentView
 
         else -> NewContentSetView(
             oldContentView = oldContentView,
-            ongoingChange = ongoingChange,
+            ongoingSetChange = ongoingChange,
         )
     }
 }

@@ -13,7 +13,7 @@ class ReactiveSetSizeCellVertex<ElementT>(
 ) {
     override fun buildUpdate(
         propagationContext: Transactions.PropagationContext,
-        sourceChange: ReactiveSetVertex.Change<ElementT>,
+        sourceChange: ReactiveSetVertex.SetChange<ElementT>,
     ): CellVertex.Update<Int>? {
         val sizeDelta = sourceChange.sizeDelta
 

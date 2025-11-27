@@ -4,7 +4,7 @@ import dev.toolkt.reactive.collections.ReactiveSet
 import dev.toolkt.reactive.internal.CommittableVertex
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex
-import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.Change
+import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetChange
 import dev.toolkt.reactive.internal.collections.reactive_set.abstract_vertices.AbstractStatefulWarmReactiveSetVertex
 import dev.toolkt.reactive.test_utils.TestInputStimulation
 
@@ -19,7 +19,7 @@ internal class TestInputReactiveSet<ElementT>(
             elementsToAdd: Set<ElementT>,
             elementsToRemove: Set<ElementT>,
         ) {
-            if (ongoingChange != null) {
+            if (ongoingSetChange != null) {
                 throw IllegalStateException("Another change is already ongoing")
             }
 
@@ -35,7 +35,7 @@ internal class TestInputReactiveSet<ElementT>(
             correctedElementsToAdd: Set<ElementT>,
             correctedElementsToRemove: Set<ElementT>,
         ) {
-            if (ongoingChange == null) {
+            if (ongoingSetChange == null) {
                 throw IllegalStateException("No ongoing change to correct")
             }
 
@@ -49,7 +49,7 @@ internal class TestInputReactiveSet<ElementT>(
         fun revokeChange(
             propagationContext: Transactions.PropagationContext,
         ) {
-            if (ongoingChange == null) {
+            if (ongoingSetChange == null) {
                 throw IllegalStateException("No ongoing change to revoke")
             }
 
@@ -82,7 +82,7 @@ internal class TestInputReactiveSet<ElementT>(
 
             exposeAndPropagateChange(
                 propagationContext = propagationContext,
-                change = Change(
+                change = SetChange(
                     addedElements = elementsToAdd,
                     removedElements = elementsToRemove,
                 ),
