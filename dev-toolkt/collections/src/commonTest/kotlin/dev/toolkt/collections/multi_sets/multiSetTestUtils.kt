@@ -1,7 +1,13 @@
 package dev.toolkt.collections.multi_sets
 
+import dev.toolkt.collections.sets.verifyContent
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+
+private data class EntryImpl<out E>(
+    override val element: E,
+    override val count: Int,
+) : AbstractMutableMultiSet.AbstractEntry<E>()
 
 /**
  * Verifies the consistency of a [MultiSet] against expected elements and control elements.
@@ -36,7 +42,6 @@ fun <E : Comparable<E>> MultiSet<E>.verifyContent(
         message = "Actual count by element does not match expected count by element",
     )
 
-
     // Verify `getCount`
 
     expectedCountByElement.forEach { (element, expectedCount) ->
@@ -65,14 +70,34 @@ fun <E : Comparable<E>> MultiSet<E>.verifyContent(
 
     // Verify `entrySet`
 
-    val actualCountByElementFromEntrySet = this.entrySet.associate { entry ->
-        entry.element to entry.count
-    }
+    entrySet.verifyContent(
+        expectedElements = expectedCountByElement.map {
+            EntryImpl(
+                element = it.key,
+                count = it.value,
+            )
+        }.toSet(),
+        unexpectedElements = emptySet(),
+    )
+
+    // Verify `equals` / `hashCode`
+
+    val expectedMultiSet = MultiSet.ofCounts(
+        *expectedCountByElement.map {
+            (it.key to it.value)
+        }.toTypedArray(),
+    )
 
     assertEquals(
-        expected = expectedCountByElement,
-        actual = actualCountByElementFromEntrySet,
-        message = "Actual count by element from entrySet does not match expected count by element",
+        expected = expectedMultiSet,
+        actual = this,
+        message = "MultiSet equality check failed",
+    )
+
+    assertEquals(
+        expected = expectedMultiSet.hashCode(),
+        actual = this.hashCode(),
+        message = "MultiSet hashCode check failed",
     )
 }
 

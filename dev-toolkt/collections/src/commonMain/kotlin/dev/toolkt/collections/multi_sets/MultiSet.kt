@@ -1,7 +1,7 @@
 package dev.toolkt.collections.multi_sets
 
-interface MultiSet<E> : Collection<E> {
-    interface Entry<E> {
+interface MultiSet<out E> : Collection<E> {
+    interface Entry<out E> {
         val element: E
         val count: Int
     }
@@ -21,7 +21,7 @@ interface MultiSet<E> : Collection<E> {
 
     val entrySet: Set<Entry<E>>
 
-    fun getCount(element: E): Int
+    fun getCount(element: @UnsafeVariance E): Int
 }
 
 fun <E> multiSetOf(

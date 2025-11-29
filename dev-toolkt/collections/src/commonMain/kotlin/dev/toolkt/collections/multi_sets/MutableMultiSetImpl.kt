@@ -1,6 +1,6 @@
 package dev.toolkt.collections.multi_sets
 
-class MutableMultiSetImpl<E>() : AbstractMutableCollection<E>(), MutableMultiSet<E> {
+class MutableMultiSetImpl<E>() : AbstractMutableMultiSet<E>() {
     private class MutableCount {
         private var _count = 0
 
@@ -18,7 +18,7 @@ class MutableMultiSetImpl<E>() : AbstractMutableCollection<E>(), MutableMultiSet
     private data class EntryImpl<E>(
         override val element: E,
         override val count: Int,
-    ) : MultiSet.Entry<E>
+    ) : AbstractEntry<E>()
 
     private inner class EntrySetImpl : AbstractSet<MultiSet.Entry<E>>() {
         private inner class IteratorImpl(
@@ -37,7 +37,7 @@ class MutableMultiSetImpl<E>() : AbstractMutableCollection<E>(), MutableMultiSet
         }
 
         override val size: Int
-            get() = this@MutableMultiSetImpl.size
+            get() = _mutableCountByElement.size
 
         override fun iterator(): Iterator<MultiSet.Entry<E>> = IteratorImpl(
             innerIterator = _mutableCountByElement.entries.iterator(),
@@ -165,8 +165,7 @@ class MutableMultiSetImpl<E>() : AbstractMutableCollection<E>(), MutableMultiSet
 
     private val _mutableCountByElement: MutableMap<E, MutableCount> = mutableMapOf()
 
-    override val entrySet: Set<MultiSet.Entry<E>>
-        get() = EntrySetImpl()
+    override val entrySet: Set<MultiSet.Entry<E>> = EntrySetImpl()
 
     private var _size = 0
 

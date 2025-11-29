@@ -3,6 +3,7 @@ package dev.toolkt.collections.multi_sets
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 @Suppress("ClassName")
@@ -82,7 +83,6 @@ class MutableMultiSet_tests {
         )
     }
 
-
     @Test
     fun test_addOne_duplicate() {
         val multiSet = mutableMultiSetOf(10, 20, 30)
@@ -149,7 +149,6 @@ class MutableMultiSet_tests {
             unexpectedElements = setOf(-10, 50),
         )
     }
-
 
     @Test
     fun test_addZero_new() {
@@ -252,6 +251,18 @@ class MutableMultiSet_tests {
                 40 to 1,
             ),
             unexpectedElements = setOf(-20, 50),
+        )
+    }
+
+    @Test
+    fun test_hashCode_unique() {
+        val multiSet1 = mutableMultiSetOf(1, 2, 3)
+        val multiSet2 = mutableMultiSetOf(4, 5, 6)
+
+        assertNotEquals(
+            illegal = multiSet1.hashCode(),
+            actual = multiSet2.hashCode(),
+            message = "Hash codes for different multi-sets should not be equal"
         )
     }
 }
