@@ -1,6 +1,13 @@
 package dev.toolkt.collections.multi_sets
 
 interface MultiSet<E> : Collection<E> {
+    interface Entry<E> {
+        val element: E
+        val count: Int
+    }
+
+    val entrySet: Set<Entry<E>>
+
     fun getCount(element: E): Int
 }
 

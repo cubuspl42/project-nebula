@@ -16,6 +16,8 @@ fun <E : Comparable<E>> MultiSet<E>.verifyContent(
      */
     unexpectedElements: Set<E>,
 ) {
+    // Verify `size`
+
     val expectedSize = expectedCountByElement.values.sum()
 
     assertEquals(
@@ -24,13 +26,18 @@ fun <E : Comparable<E>> MultiSet<E>.verifyContent(
         message = "Actual size does not match expected size",
     )
 
-    val actualCountByElement: Map<E, Int> = this.getCountByElement()
+    // Verify iterable content
+
+    val actualCountByElementFromIterator: Map<E, Int> = this.toList().getCountByElement()
 
     assertEquals(
         expected = expectedCountByElement,
-        actual = actualCountByElement,
+        actual = actualCountByElementFromIterator,
         message = "Actual count by element does not match expected count by element",
     )
+
+
+    // Verify `getCount`
 
     expectedCountByElement.forEach { (element, expectedCount) ->
         val actualCount = this.getCount(element)
@@ -42,16 +49,30 @@ fun <E : Comparable<E>> MultiSet<E>.verifyContent(
         )
     }
 
+    // Verify `contains`
+
     assertTrue(
         actual = expectedCountByElement.all { (element, _) -> this.contains(element) },
     )
 
     assertTrue(
-        actual = unexpectedElements.none { actualCountByElement.containsKey(it) },
+        actual = unexpectedElements.none { actualCountByElementFromIterator.containsKey(it) },
     )
 
     assertTrue(
         actual = unexpectedElements.none { this.contains(it) },
+    )
+
+    // Verify `entrySet`
+
+    val actualCountByElementFromEntrySet = this.entrySet.associate { entry ->
+        entry.element to entry.count
+    }
+
+    assertEquals(
+        expected = expectedCountByElement,
+        actual = actualCountByElementFromEntrySet,
+        message = "Actual count by element from entrySet does not match expected count by element",
     )
 }
 

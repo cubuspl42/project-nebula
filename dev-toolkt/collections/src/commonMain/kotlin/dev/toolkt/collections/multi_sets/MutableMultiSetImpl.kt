@@ -19,13 +19,42 @@ class MutableMultiSetImpl<E>() : AbstractMutableCollection<E>(), MutableMultiSet
         }
     }
 
+    private data class EntryImpl<E>(
+        override val element: E,
+        override val count: Int,
+    ) : MultiSet.Entry<E>
+
+    private inner class EntrySetImpl : AbstractSet<MultiSet.Entry<E>>() {
+        private inner class IteratorImpl(
+            private val innerIterator: Iterator<Map.Entry<E, MutableCount>>,
+        ) : Iterator<MultiSet.Entry<E>> {
+            override fun next(): MultiSet.Entry<E> {
+                val nextInnerEntry = innerIterator.next()
+
+                return EntryImpl(
+                    element = nextInnerEntry.key,
+                    count = nextInnerEntry.value.get(),
+                )
+            }
+
+            override fun hasNext(): Boolean = innerIterator.hasNext()
+        }
+
+        override val size: Int
+            get() = this@MutableMultiSetImpl.size
+
+        override fun iterator(): Iterator<MultiSet.Entry<E>> = IteratorImpl(
+            innerIterator = _mutableCountByElement.entries.iterator(),
+        )
+    }
+
     private inner class MutableIteratorImpl(
-        private val entryIterator: MutableIterator<Map.Entry<E, MutableCount>>,
+        private val innerEntryIterator: MutableIterator<Map.Entry<E, MutableCount>>,
     ) : MutableIterator<E> {
         /**
          * The entry currently being visited by the iterator.
          */
-        private var _currentlyVisitedEntry: Map.Entry<E, MutableCount>? = null
+        private var _currentInnerEntry: Map.Entry<E, MutableCount>? = null
 
         /**
          * The number of remaining visits for the currently visited entry.
@@ -42,7 +71,7 @@ class MutableMultiSetImpl<E>() : AbstractMutableCollection<E>(), MutableMultiSet
                 throw IllegalStateException("remove() has already been called after the last next()")
             }
 
-            when (val currentlyVisitedEntry = _currentlyVisitedEntry) {
+            when (val currentlyVisitedEntry = _currentInnerEntry) {
                 null -> {
                     throw IllegalStateException("next() has not been called yet")
                 }
@@ -57,7 +86,7 @@ class MutableMultiSetImpl<E>() : AbstractMutableCollection<E>(), MutableMultiSet
                     mutableCount.decrease()
 
                     if (mutableCount.get() == 0) {
-                        entryIterator.remove()
+                        innerEntryIterator.remove()
                     }
 
                     _size -= 1
@@ -67,7 +96,7 @@ class MutableMultiSetImpl<E>() : AbstractMutableCollection<E>(), MutableMultiSet
         }
 
         override fun next(): E {
-            val nextElement = when (val currentlyVisitedEntry = _currentlyVisitedEntry) {
+            val nextElement = when (val currentlyVisitedEntry = _currentInnerEntry) {
                 null -> {
                     nextFromNextEntry()
                 }
@@ -94,17 +123,17 @@ class MutableMultiSetImpl<E>() : AbstractMutableCollection<E>(), MutableMultiSet
             return nextElement
         }
 
-        override fun hasNext(): Boolean = when (_currentlyVisitedEntry) {
-            null -> entryIterator.hasNext()
+        override fun hasNext(): Boolean = when (_currentInnerEntry) {
+            null -> innerEntryIterator.hasNext()
 
             else -> when {
                 _remainingVisitCount > 0 -> true
-                else -> entryIterator.hasNext()
+                else -> innerEntryIterator.hasNext()
             }
         }
 
         private fun nextFromNextEntry(): E {
-            val nextEntry = entryIterator.next()
+            val nextEntry = innerEntryIterator.next()
             val (element, mutableCount) = nextEntry
 
             val initialCount = mutableCount.get()
@@ -113,7 +142,7 @@ class MutableMultiSetImpl<E>() : AbstractMutableCollection<E>(), MutableMultiSet
                 throw IllegalStateException("Element count is zero")
             }
 
-            _currentlyVisitedEntry = nextEntry
+            _currentInnerEntry = nextEntry
             _remainingVisitCount = initialCount - 1
 
             return element
@@ -140,13 +169,16 @@ class MutableMultiSetImpl<E>() : AbstractMutableCollection<E>(), MutableMultiSet
 
     private val _mutableCountByElement: MutableMap<E, MutableCount> = mutableMapOf()
 
+    override val entrySet: Set<MultiSet.Entry<E>>
+        get() = EntrySetImpl()
+
     private var _size = 0
 
     override val size: Int
         get() = _size
 
     override fun iterator(): MutableIterator<E> = MutableIteratorImpl(
-        entryIterator = _mutableCountByElement.entries.iterator(),
+        innerEntryIterator = _mutableCountByElement.entries.iterator(),
     )
 
     override fun add(element: E): Boolean {
@@ -180,8 +212,3 @@ class MutableMultiSetImpl<E>() : AbstractMutableCollection<E>(), MutableMultiSet
         else -> mutableCount.get()
     }
 }
-
-private fun <T> repeated(
-    value: T,
-    count: Int,
-): Sequence<T> = generateSequence { value }.take(count)
