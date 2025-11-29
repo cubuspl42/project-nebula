@@ -31,3 +31,25 @@ fun <E> multiSetOf(
 fun <E> emptyMultiSet(): MutableMultiSet<E> = MutableMultiSetImpl.of<E>(emptyList())
 
 fun <E> Collection<E>.toMultiSet(): MultiSet<E> = MutableMultiSetImpl.of(this)
+
+operator fun <E> MultiSet<E>.plus(
+    other: MultiSet<E>,
+): MultiSet<E> {
+    val result = mutableMultiSetOf<E>()
+
+    entrySet.forEach { entry ->
+        result.add(
+            element = entry.element,
+            count = entry.count,
+        )
+    }
+
+    other.entrySet.forEach { entry ->
+        result.add(
+            element = entry.element,
+            count = entry.count,
+        )
+    }
+
+    return result
+}
