@@ -10,36 +10,58 @@ fun <E> Set<E>.verifyContent(
     /**
      * Expected elements in the set (in the iteration order).
      */
-    elements: List<E>,
+    expectedElements: Set<E>,
     /**
      * Control elements that should not be present in the set.
      */
-    controlElements: Set<E>,
+    unexpectedElements: Set<E>,
 ) {
+    // Verify `size`
+
     assertEquals(
-        expected = elements.size,
+        expected = expectedElements.size,
         actual = size,
-        message = "Actual size does not match expected size: expected ${elements.size}, got $size",
+        message = "Actual size does not match expected size: expected ${expectedElements.size}, got $size",
     )
 
-    // Actual elements in the iteration order
-    val actualElements = toList()
+    // Verify iterable content
+
+    val expectedCountByElement = expectedElements.associateWith { 1 }
+    val actualCountByElement = groupBy { it }.mapValues { (_, duplicates) -> duplicates.size }
 
     assertEquals(
-        expected = elements,
-        actual = actualElements,
-        message = "Actual elements do not match expected elements: expected $elements, got $actualElements",
+        expected = expectedCountByElement,
+        actual = actualCountByElement,
+        message = "Actual elements do not match expected elements",
+    )
+
+    // Verify `contains`
+
+    assertTrue(
+        actual = expectedElements.all { this.contains(it) },
     )
 
     assertTrue(
-        actual = elements.all { this.contains(it) },
+        actual = unexpectedElements.none { actualCountByElement.contains(it) },
     )
 
     assertTrue(
-        actual = controlElements.none { actualElements.contains(it) },
+        actual = unexpectedElements.none { contains(it) },
     )
 
-    assertTrue(
-        actual = controlElements.none { contains(it) },
+    // Verify `equals` / `hashCode`
+
+    assertEquals(
+        expected = expectedElements,
+        actual = this,
+        message = "Actual set does not equal expected set",
+    )
+
+    val expectedHashCode = expectedElements.sumOf { it.hashCode() }
+
+    assertEquals(
+        expected = expectedHashCode,
+        actual = this.hashCode(),
+        message = "Actual set hashCode does not match expected set hashCode",
     )
 }

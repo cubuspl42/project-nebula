@@ -14,8 +14,8 @@ class MutableTreeSet_tests {
         val set = mutableTreeSetOf<Int>()
 
         set.verifyContent(
-            elements = emptyList(),
-            controlElements = setOf(10, 20, 30),
+            expectedElements = emptySet(),
+            unexpectedElements = setOf(10, 20, 30),
         )
     }
 
@@ -44,8 +44,8 @@ class MutableTreeSet_tests {
         )
 
         set.verifyContent(
-            elements = listOf(10),
-            controlElements = setOf(20, 30),
+            expectedElements = setOf(10),
+            unexpectedElements = setOf(20, 30),
         )
     }
 
@@ -66,8 +66,8 @@ class MutableTreeSet_tests {
         )
 
         set.verifyContent(
-            elements = listOf(10, 15, 20, 30),
-            controlElements = setOf(-10, 40, 50),
+            expectedElements = setOf(10, 15, 20, 30),
+            unexpectedElements = setOf(-10, 40, 50),
         )
     }
 
@@ -84,8 +84,8 @@ class MutableTreeSet_tests {
         )
 
         set.verifyContent(
-            elements = listOf(10, 15, 20, 30),
-            controlElements = setOf(-10, 40, 50),
+            expectedElements = setOf(10, 15, 20, 30),
+            unexpectedElements = setOf(-10, 40, 50),
         )
     }
 
@@ -107,8 +107,8 @@ class MutableTreeSet_tests {
         )
 
         set.verifyContent(
-            elements = listOf(10, 15, 20, 25, 30),
-            controlElements = setOf(-10, 40, 50),
+            expectedElements = setOf(10, 15, 20, 25, 30),
+            unexpectedElements = setOf(-10, 40, 50),
         )
     }
 
@@ -129,8 +129,8 @@ class MutableTreeSet_tests {
         )
 
         set.verifyContent(
-            elements = listOf(10, 30),
-            controlElements = setOf(20, 40, 50),
+            expectedElements = setOf(10, 30),
+            unexpectedElements = setOf(20, 40, 50),
         )
 
         assertTrue(
@@ -138,8 +138,8 @@ class MutableTreeSet_tests {
         )
 
         set.verifyContent(
-            elements = listOf(30),
-            controlElements = setOf(10, 20, 40, 50),
+            expectedElements = setOf(30),
+            unexpectedElements = setOf(10, 20, 40, 50),
         )
 
         assertTrue(
@@ -147,8 +147,8 @@ class MutableTreeSet_tests {
         )
 
         set.verifyContent(
-            elements = emptyList(),
-            controlElements = setOf(10, 20, 30, 40, 50),
+            expectedElements = emptySet(),
+            unexpectedElements = setOf(10, 20, 30, 40, 50),
         )
     }
 
@@ -176,8 +176,8 @@ class MutableTreeSet_tests {
         )
 
         set.verifyContent(
-            elements = listOf(10, 20, 30),
-            controlElements = setOf(15, -20),
+            expectedElements = setOf(10, 20, 30),
+            unexpectedElements = setOf(15, -20),
         )
     }
 
@@ -198,8 +198,8 @@ class MutableTreeSet_tests {
         )
 
         set.verifyContent(
-            elements = listOf(10, 20, 30),
-            controlElements = setOf(40, 50),
+            expectedElements = setOf(10, 20, 30),
+            unexpectedElements = setOf(40, 50),
         )
     }
 }

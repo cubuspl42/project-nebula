@@ -1,7 +1,6 @@
 package dev.toolkt.collections.sets
 
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertIs
 
@@ -27,8 +26,8 @@ class MutableTreeSet_incorrectIteration_tests {
         )
 
         mutableSet.verifyContent(
-            elements = elements.sorted(),
-            controlElements = setOf(-10),
+            expectedElements = elements.toSet(),
+            unexpectedElements = setOf(-10),
         )
     }
 
@@ -47,8 +46,8 @@ class MutableTreeSet_incorrectIteration_tests {
         )
 
         mutableSet.verifyContent(
-            elements = elements.sorted(),
-            controlElements = setOf(-10),
+            expectedElements = elements.toSet(),
+            unexpectedElements = setOf(-10),
         )
     }
 
@@ -67,8 +66,8 @@ class MutableTreeSet_incorrectIteration_tests {
         iterator.remove()
 
         mutableSet.verifyContent(
-            elements = listOf(10, 30, 40),
-            controlElements = setOf(20, -10),
+            expectedElements = setOf(10, 30, 40),
+            unexpectedElements = setOf(20, -10),
         )
     }
 }

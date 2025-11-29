@@ -37,8 +37,8 @@ class MutableTreeSet_mutatingIteration_tests {
         )
 
         mutableSet.verifyContent(
-            elements = listOf(*evenElements),
-            controlElements = setOf(*oddElements, -10),
+            expectedElements = setOf(*evenElements),
+            unexpectedElements = setOf(*oddElements, -10),
         )
     }
 
@@ -68,8 +68,8 @@ class MutableTreeSet_mutatingIteration_tests {
         )
 
         mutableSet.verifyContent(
-            elements = emptyList(),
-            controlElements = setOf(*elements, -10),
+            expectedElements = emptySet(),
+            unexpectedElements = setOf(*elements, -10),
         )
     }
 }
