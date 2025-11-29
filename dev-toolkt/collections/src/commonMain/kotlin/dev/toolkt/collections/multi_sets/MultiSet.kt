@@ -67,3 +67,27 @@ operator fun <E> MultiSet<E>.plus(
 
     return result
 }
+
+operator fun <E> MultiSet<E>.minus(
+    other: MultiSet<E>,
+): MultiSet<E> {
+    val result = mutableMultiSetOf<E>()
+
+    entrySet.forEach { entry ->
+        val element = entry.element
+        val count = entry.count
+
+        val otherCount = other.getCount(element)
+
+        val newCount = count - otherCount
+
+        if (newCount > 0) {
+            result.add(
+                element = element,
+                count = newCount,
+            )
+        }
+    }
+
+    return result
+}

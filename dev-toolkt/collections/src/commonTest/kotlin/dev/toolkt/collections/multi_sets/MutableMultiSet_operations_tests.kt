@@ -30,6 +30,61 @@ class MutableMultiSet_operations_tests {
     }
 
     @Test
+    fun test_minus_nonCoerced() {
+        val minuendMultiSet = MultiSet.ofCounts(
+            'A' to 5,
+            'B' to 3,
+            'C' to 6,
+            'D' to 1,
+        )
+
+        val subtrahendMultiSet = MultiSet.ofCounts(
+            'A' to 3,
+            'B' to 2,
+            'C' to 2,
+            'D' to 1,
+        )
+
+        val differenceMultiSet = minuendMultiSet - subtrahendMultiSet
+
+        assertEquals(
+            expected = MultiSet.ofCounts(
+                'A' to 2,
+                'B' to 1,
+                'C' to 4,
+            ),
+            actual = differenceMultiSet,
+        )
+    }
+
+    @Test
+    fun test_minus_coerced() {
+        val minuendMultiSet = MultiSet.ofCounts(
+            'A' to 5,
+            'B' to 3,
+            'C' to 6,
+            'D' to 1,
+        )
+
+        val subtrahendMultiSet = MultiSet.ofCounts(
+            'A' to 6,
+            'B' to 2,
+            'C' to 2,
+            'D' to 3,
+        )
+
+        val differenceMultiSet = minuendMultiSet - subtrahendMultiSet
+
+        assertEquals(
+            expected = MultiSet.ofCounts(
+                'B' to 1,
+                'C' to 4,
+            ),
+            actual = differenceMultiSet,
+        )
+    }
+
+    @Test
     fun test_containsWhole_superSet() {
         val superMultiSet = MultiSet.ofCounts(
             1 to 4,
