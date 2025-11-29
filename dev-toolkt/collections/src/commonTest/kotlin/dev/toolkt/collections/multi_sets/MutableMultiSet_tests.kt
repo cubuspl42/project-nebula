@@ -1,6 +1,7 @@
 package dev.toolkt.collections.multi_sets
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -47,7 +48,7 @@ class MutableMultiSet_tests {
     }
 
     @Test
-    fun test_add_empty() {
+    fun test_addOne_empty() {
         val multiSet = mutableMultiSetOf<Int>()
 
         assertTrue(
@@ -63,7 +64,7 @@ class MutableMultiSet_tests {
     }
 
     @Test
-    fun test_add_nonEmpty() {
+    fun test_addOne_new() {
         val multiSet = mutableMultiSetOf(10, 20, 30)
 
         assertTrue(
@@ -83,7 +84,7 @@ class MutableMultiSet_tests {
 
 
     @Test
-    fun test_add_duplicate() {
+    fun test_addOne_duplicate() {
         val multiSet = mutableMultiSetOf(10, 20, 30)
 
         assertTrue(
@@ -97,6 +98,104 @@ class MutableMultiSet_tests {
                 30 to 1,
             ),
             unexpectedElements = setOf(-10, 40, 50),
+        )
+    }
+
+    @Test
+    fun test_addMany_new() {
+        val multiSet = mutableMultiSetOf(10, 20, 30)
+
+        val oldCount = multiSet.add(
+            element = 40,
+            count = 3,
+        )
+
+        assertEquals(
+            expected = 0,
+            actual = oldCount,
+        )
+
+        multiSet.verifyContent(
+            expectedCountByElement = mapOf(
+                10 to 1,
+                20 to 1,
+                30 to 1,
+                40 to 3,
+            ),
+            unexpectedElements = setOf(-10, 50),
+        )
+    }
+
+    @Test
+    fun test_addMany_duplicate() {
+        val multiSet = mutableMultiSetOf(10, 20, 30)
+
+        val oldCount = multiSet.add(
+            element = 20,
+            count = 3,
+        )
+
+        assertEquals(
+            expected = 1,
+            actual = oldCount,
+        )
+
+        multiSet.verifyContent(
+            expectedCountByElement = mapOf(
+                10 to 1,
+                20 to 4,
+                30 to 1,
+            ),
+            unexpectedElements = setOf(-10, 50),
+        )
+    }
+
+
+    @Test
+    fun test_addZero_new() {
+        val multiSet = mutableMultiSetOf(10, 20, 30)
+
+        val oldCount = multiSet.add(
+            element = 40,
+            count = 0,
+        )
+
+        assertEquals(
+            expected = 0,
+            actual = oldCount,
+        )
+
+        multiSet.verifyContent(
+            expectedCountByElement = mapOf(
+                10 to 1,
+                20 to 1,
+                30 to 1,
+            ),
+            unexpectedElements = setOf(-10, 50),
+        )
+    }
+
+    @Test
+    fun test_addZero_duplicate() {
+        val multiSet = mutableMultiSetOf(10, 20, 30)
+
+        val oldCount = multiSet.add(
+            element = 20,
+            count = 0,
+        )
+
+        assertEquals(
+            expected = 1,
+            actual = oldCount,
+        )
+
+        multiSet.verifyContent(
+            expectedCountByElement = mapOf(
+                10 to 1,
+                20 to 1,
+                30 to 1,
+            ),
+            unexpectedElements = setOf(-10, 50),
         )
     }
 

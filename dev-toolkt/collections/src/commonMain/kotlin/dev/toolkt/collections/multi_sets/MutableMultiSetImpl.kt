@@ -6,16 +6,12 @@ class MutableMultiSetImpl<E>() : AbstractMutableCollection<E>(), MutableMultiSet
 
         fun get(): Int = _count
 
-        fun increase() {
-            _count += 1
+        fun increase(delta: Int = 1) {
+            _count += delta
         }
 
-        fun decrease() {
-            if (_count == 0) {
-                throw IllegalStateException("MutableCount cannot be decreased below zero")
-            }
-
-            _count -= 1
+        fun decrease(delta: Int = 1) {
+            _count = (_count - delta).coerceAtLeast(0)
         }
     }
 
@@ -191,6 +187,28 @@ class MutableMultiSetImpl<E>() : AbstractMutableCollection<E>(), MutableMultiSet
         _size += 1
 
         return true
+    }
+
+    override fun add(element: E, count: Int): Int {
+        require(count >= 0) {
+            "Count must be non-negative, but was $count"
+        }
+
+        if (count == 0) {
+            return getCount(element = element)
+        }
+
+        val mutableCount = _mutableCountByElement.getOrPut(element) {
+            MutableCount()
+        }
+
+        val oldCount = mutableCount.get()
+
+        mutableCount.increase(delta = count)
+
+        _size += count
+
+        return oldCount
     }
 
     override fun remove(element: E): Boolean {

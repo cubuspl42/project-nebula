@@ -6,6 +6,19 @@ interface MultiSet<E> : Collection<E> {
         val count: Int
     }
 
+    companion object {
+        fun <E> ofCounts(
+            vararg pairs: Pair<E, Int>,
+        ): MultiSet<E> = mutableMultiSetOf<E>().apply {
+            pairs.forEach { (element, count) ->
+                add(
+                    element = element,
+                    count = count,
+                )
+            }
+        }
+    }
+
     val entrySet: Set<Entry<E>>
 
     fun getCount(element: E): Int
