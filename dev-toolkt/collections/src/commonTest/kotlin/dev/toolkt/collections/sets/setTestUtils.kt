@@ -32,6 +32,10 @@ fun <E> Set<E>.verifyContent(
     )
 
     assertTrue(
+        actual = elements.all { this.contains(it) },
+    )
+
+    assertTrue(
         actual = controlElements.none { actualElements.contains(it) },
     )
 
