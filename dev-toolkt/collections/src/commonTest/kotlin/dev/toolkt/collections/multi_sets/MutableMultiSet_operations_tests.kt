@@ -2,6 +2,8 @@ package dev.toolkt.collections.multi_sets
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 @Suppress("ClassName")
 class MutableMultiSet_operations_tests {
@@ -24,6 +26,46 @@ class MutableMultiSet_operations_tests {
                 8 to 1,
             ),
             actual = sumMultiSet,
+        )
+    }
+
+    @Test
+    fun test_containsWhole_superSet() {
+        val superMultiSet = MultiSet.ofCounts(
+            1 to 4,
+            2 to 2,
+            3 to 5,
+        )
+
+        val subMultiSet = MultiSet.ofCounts(
+            1 to 3,
+            2 to 2,
+            3 to 1,
+        )
+
+        assertTrue(
+            superMultiSet.containsWhole(subMultiSet)
+        )
+
+        assertFalse(
+            subMultiSet.containsWhole(superMultiSet),
+        )
+    }
+
+    @Test
+    fun test_containsWhole_same() {
+        val multiSet = MultiSet.ofCounts(
+            1 to 4,
+            2 to 2,
+            3 to 5,
+        )
+
+        assertTrue(
+            multiSet.containsWhole(multiSet),
+        )
+
+        assertTrue(
+            multiSet.containsWhole(multiSet)
         )
     }
 }

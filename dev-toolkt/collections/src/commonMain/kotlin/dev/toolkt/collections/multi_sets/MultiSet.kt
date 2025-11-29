@@ -28,9 +28,23 @@ fun <E> multiSetOf(
     vararg elements: E,
 ): MultiSet<E> = MutableMultiSetImpl.of(elements)
 
-fun <E> emptyMultiSet(): MutableMultiSet<E> = MutableMultiSetImpl.of<E>(emptyList())
+fun <E> emptyMultiSet(): MutableMultiSet<E> = MutableMultiSetImpl.of(emptyList())
 
 fun <E> Collection<E>.toMultiSet(): MultiSet<E> = MutableMultiSetImpl.of(this)
+
+/**
+ * Returns `true` if this multi-set contains at least as many occurrences of each element as the [other] multi-set.
+ */
+fun <E> MultiSet<E>.containsWhole(
+    other: MultiSet<E>,
+): Boolean = other.entrySet.all { otherEntry ->
+    val element = otherEntry.element
+    val otherCount = otherEntry.count
+
+    val thisCount = getCount(element)
+
+    thisCount >= otherCount
+}
 
 operator fun <E> MultiSet<E>.plus(
     other: MultiSet<E>,
