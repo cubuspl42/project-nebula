@@ -17,18 +17,19 @@ interface ReactiveBagVertex<out ElementT> : ReactiveCollectionVertex<ElementT> {
                 element = element,
             )
         }
+
+        fun <TransformedElementT> map(
+            transform: (ElementT) -> TransformedElementT,
+        ): Entry<TransformedElementT> = Entry(
+            key = key,
+            element = transform(element),
+        )
     }
 
     data class BagChange<out ElementT>(
         val addedEntries: Collection<Entry<ElementT>>,
         val removedEntries: Collection<Entry<ElementT>>,
     ) {
-        init {
-            require(addedEntries.isNotEmpty() || removedEntries.isNotEmpty()) {
-                "A change must have at least one added or removed entry."
-            }
-        }
-
         companion object {
             fun <ElementT> ofSetChange(
                 setChange: SetChange<ElementT>,
@@ -53,6 +54,19 @@ interface ReactiveBagVertex<out ElementT> : ReactiveCollectionVertex<ElementT> {
                 )
             }
         }
+
+        init {
+            require(addedEntries.isNotEmpty() || removedEntries.isNotEmpty()) {
+                "A change must have at least one added or removed entry."
+            }
+        }
+
+        fun <TransformedElementT> map(
+            transform: (ElementT) -> TransformedElementT,
+        ): BagChange<TransformedElementT> = BagChange(
+            addedEntries = addedEntries.map { it.map(transform) },
+            removedEntries = removedEntries.map { it.map(transform) },
+        )
 
         val sizeDelta: Int
             get() = addedEntries.size - removedEntries.size

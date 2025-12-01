@@ -15,7 +15,6 @@ import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.h
 import dev.toolkt.reactive.internal.utils.weak_bag.MutableBag
 import kotlin.jvm.JvmInline
 
-// Thought: -> AbstractAutonomousReactiveSetVertex
 abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex<ElementT>, CommittableVertex {
     @JvmInline
     private value class ObserverHandleImpl<ElementT>(

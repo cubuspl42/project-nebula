@@ -1,0 +1,390 @@
+package dev.toolkt.reactive.test_utils.collections.reactive_bag
+
+import dev.toolkt.collections.multi_sets.MultiSet
+import dev.toolkt.collections.multi_sets.containsWhole
+import dev.toolkt.collections.multi_sets.emptyMultiSet
+import dev.toolkt.collections.multi_sets.minus
+import dev.toolkt.collections.multi_sets.plus
+import dev.toolkt.collections.multi_sets.toMultiSet
+import dev.toolkt.reactive.collections.ReactiveBag
+import dev.toolkt.reactive.internal.Transactions
+import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
+import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagChange
+import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserver
+import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserverHandle
+import dev.toolkt.reactive.test_utils.TestInputStimulation
+import kotlin.jvm.JvmInline
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+internal object ReactiveBagTestUtils {
+    class ObservingVerifier<ElementT>(
+        private val subjectVertex: ReactiveBagVertex<ElementT>,
+    ) : BagObserver<ElementT> {
+        @JvmInline
+        value class ReceivedChange<out ElementT>(
+            val receivedChange: BagChange<ElementT>?,
+        )
+
+        sealed class ReceivedChangeVerifier<in ElementT> {
+            data object ExpectingNoChangeAtAll : ReceivedChangeVerifier<Any?>() {
+                override fun verify(
+                    oldKeys: Set<Any?>,
+                    receivedChange: ReceivedChange<Any?>?,
+                ) {
+                    assertNull(
+                        actual = receivedChange,
+                        message = "Expected no change at all, but received a change",
+                    )
+                }
+            }
+
+            data object ExpectingIneffectiveChange : ReceivedChangeVerifier<Any?>() {
+                override fun verify(
+                    oldKeys: Set<Any?>,
+                    receivedChange: ReceivedChange<Any?>?,
+                ) {
+                    assertEquals(
+                        expected = ReceivedChange(
+                            receivedChange = null,
+                        ),
+                        actual = receivedChange,
+                        message = "Expected an ineffective change",
+                    )
+                }
+            }
+
+            data class ExpectingEffectiveChange<ElementT>(
+                val expectedAddedElements: MultiSet<ElementT>,
+                val expectedRemovedElements: MultiSet<ElementT>,
+            ) : ReceivedChangeVerifier<Any?>() {
+                override fun verify(
+                    oldKeys: Set<Any?>,
+                    receivedChange: ReceivedChange<Any?>?,
+                ) {
+                    val receivedBagChange = assertNotNull(
+                        actual = receivedChange?.receivedChange,
+                        message = "Expected an effective change, but received none",
+                    )
+
+                    val actualAddedEntries = receivedBagChange.addedEntries
+                    val actualAddedKeys = actualAddedEntries.toKeySet()
+                    val actualAddedElements = actualAddedEntries.toElementMultiset()
+
+                    assertEquals(
+                        expected = actualAddedEntries.size,
+                        actual = actualAddedKeys.size,
+                        message = "Added entries contain duplicate keys",
+                    )
+
+                    actualAddedKeys.forEach { addedKey ->
+                        assertFalse(
+                            actual = oldKeys.contains(addedKey),
+                            message = "Added entry key $addedKey was already present in old keys",
+                        )
+                    }
+
+                    assertEquals(
+                        expected = expectedAddedElements,
+                        actual = actualAddedElements,
+                        message = "Added elements did not match expected added elements",
+                    )
+
+
+                    val actualRemovedEntries = receivedBagChange.removedEntries
+                    val actualRemovedKeys = actualRemovedEntries.map { it.key }.toSet()
+                    val actualRemovedElements = actualRemovedEntries.map { it.element }.toMultiSet()
+
+                    assertEquals(
+                        expected = actualRemovedEntries.size,
+                        actual = actualRemovedKeys.size,
+                        message = "Removed entries contain duplicate keys",
+                    )
+
+                    actualRemovedKeys.forEach { removedKey ->
+                        assertTrue(
+                            actual = oldKeys.contains(removedKey),
+                            message = "Removed entry key $removedKey was not present in old keys",
+                        )
+                    }
+
+                    assertEquals(
+                        expected = expectedRemovedElements,
+                        actual = actualRemovedElements,
+                        message = "Removed elements did not match expected removed elements",
+                    )
+                }
+            }
+
+            abstract fun verify(
+                oldKeys: Set<Any?>,
+                receivedChange: ReceivedChange<ElementT>?,
+            )
+        }
+
+        private var receivedChange: ReceivedChange<ElementT>? = null
+
+        private var upstreamObserverHandle: BagObserverHandle? = Transactions.execute { propagationContext ->
+            subjectVertex.registerBagObserver(
+                propagationContext = propagationContext,
+                observer = this,
+            )
+        }
+
+        /**
+         * Verify that, under the given [inputStimulation], the subject reactive bag changes meeting the expectations.
+         */
+        fun verifyChangesAsExpected(
+            inputStimulation: TestInputStimulation,
+            expectedOldElements: MultiSet<ElementT>,
+            expectedAddedElements: MultiSet<ElementT>,
+            expectedRemovedElements: MultiSet<ElementT>,
+        ) {
+            if (!expectedOldElements.containsWhole(expectedRemovedElements)) {
+                throw IllegalArgumentException("Expected old elements must contain all expected removed elements")
+            }
+
+            verifyTransaction(
+                inputStimulation = inputStimulation,
+                expectedOldElements = expectedOldElements,
+                receivedChangeVerifier = ReceivedChangeVerifier.ExpectingEffectiveChange(
+                    expectedAddedElements = expectedAddedElements,
+                    expectedRemovedElements = expectedRemovedElements,
+                ),
+            )
+        }
+
+        /**
+         * Verify that, in spite of the given [inputStimulation], the subject reactive bag does not change. This utility is
+         * meant for verifying complete silence. If even a single emission notification is propagated by the subject
+         * reactiveBag's vertex during the transaction (even if it's later corrected), the verification will fail.
+         */
+        fun verifyDoesNotChangeAtAll(
+            inputStimulation: TestInputStimulation,
+            expectedUnaffectedElements: MultiSet<ElementT>,
+        ) {
+            verifyTransaction(
+                inputStimulation = inputStimulation,
+                expectedOldElements = expectedUnaffectedElements,
+                receivedChangeVerifier = ReceivedChangeVerifier.ExpectingNoChangeAtAll,
+            )
+        }
+
+        /**
+         * Verify that, in spite of the given [inputStimulation], the subject reactive bag does not effectively change. This
+         * utility is meant for testing change revoking. If not even a single change notification (later revoked) is
+         * propagated by the subject reactive bag's vertex during the transaction, the verification will fail.
+         */
+        fun verifyDoesNotChangeEffectively(
+            inputStimulation: TestInputStimulation,
+            expectedUnaffectedElements: MultiSet<ElementT>,
+        ) {
+            verifyTransaction(
+                inputStimulation = inputStimulation,
+                expectedOldElements = expectedUnaffectedElements,
+                receivedChangeVerifier = ReceivedChangeVerifier.ExpectingIneffectiveChange,
+            )
+        }
+
+        private fun verifyTransaction(
+            inputStimulation: TestInputStimulation,
+            expectedOldElements: MultiSet<ElementT>,
+            receivedChangeVerifier: ReceivedChangeVerifier<ElementT>,
+        ) {
+            val preSampledEntries = Transactions.execute {
+                subjectVertex.getOldBagView().toMultiSet()
+            }
+
+            val preSampledKeys = preSampledEntries.toKeySet()
+            val preSampledElements = preSampledEntries.toElementMultiset()
+
+            assertEquals(
+                expected = preSampledEntries.size,
+                actual = preSampledKeys.size,
+                message = "Pre-change sampled entries contain duplicate keys",
+            )
+
+            assertEquals(
+                expected = expectedOldElements,
+                actual = preSampledElements,
+                message = "Pre-change sampled elements mismatch",
+            )
+
+            // Clear the change potentially received in separate transactions
+            this.receivedChange = null
+
+            val intraSampledEntries = Transactions.execute(
+                propagate = { propagationContext ->
+                    inputStimulation.stimulate(
+                        propagationContext = propagationContext,
+                    )
+
+                    subjectVertex.getOldBagView().toMultiSet()
+                },
+            )
+
+            val actualReceivedChange = this.receivedChange
+
+            // Clear the change, as it's not needed after the verification
+            this.receivedChange = null
+
+            receivedChangeVerifier.verify(
+                oldKeys = preSampledKeys,
+                receivedChange = actualReceivedChange,
+            )
+
+            assertEquals(
+                expected = preSampledEntries,
+                actual = intraSampledEntries,
+                message = "Intra-change sampled entries mismatch",
+            )
+
+            val addedEntries = actualReceivedChange?.receivedChange?.addedEntries?.toMultiSet() ?: emptyMultiSet()
+            val removedEntries = actualReceivedChange?.receivedChange?.removedEntries?.toMultiSet() ?: emptyMultiSet()
+
+            // The expected new entries are built based on the actual received entries, as the actual received entry
+            // (the key consistency and the actual elements) are already verified
+            val expectedNewEntries = preSampledEntries + addedEntries - removedEntries
+
+            val postSampledEntries = Transactions.execute {
+                subjectVertex.getOldBagView().toMultiSet()
+            }
+
+            assertEquals(
+                expected = expectedNewEntries,
+                actual = postSampledEntries,
+                message = "Post-change sampled entries mismatch",
+            )
+        }
+
+        fun stop() {
+            val upstreamObserverHandle =
+                this.upstreamObserverHandle ?: throw IllegalStateException("Verifier is already stopped")
+
+            subjectVertex.unregisterBagObserver(
+                handle = upstreamObserverHandle,
+            )
+
+            this.upstreamObserverHandle = null
+        }
+
+        override fun handleChange(
+            propagationContext: Transactions.PropagationContext,
+            change: BagChange<ElementT>?,
+        ) {
+            receivedChange = ReceivedChange(
+                receivedChange = change,
+            )
+        }
+    }
+
+    fun <ElementT> observeForVerification(
+        subjectReactiveBag: ReactiveBag<ElementT>,
+    ): ObservingVerifier<ElementT> = ObservingVerifier(
+        subjectVertex = subjectReactiveBag.vertex,
+    )
+
+    /**
+     * Verify that the [subjectReactiveBag] is still warm and its elements match [expectedElements].
+     */
+    fun <ElementT> verifySampledElements(
+        subjectReactiveBag: ReactiveBag<ElementT>,
+        expectedElements: MultiSet<ElementT>,
+    ) {
+        val subjectVertex = subjectReactiveBag.vertex
+
+        val sampledEntries = Transactions.execute {
+            subjectVertex.getOldBagView().toList()
+        }
+
+        val sampledKeys = sampledEntries.toKeySet()
+        val sampledElements = sampledEntries.toElementMultiset()
+
+        assertEquals(
+            expected = sampledEntries.size,
+            actual = sampledKeys.size,
+            message = "Sampled entries contain duplicate keys",
+        )
+
+        assertEquals(
+            expected = expectedElements,
+            actual = sampledElements,
+            message = "Sampled elements did not match expected elements",
+        )
+    }
+
+    /**
+     * A helper wrapper for [ObservingVerifier.verifyChangesAsExpected], which observes the [subjectReactiveBag] for the
+     * purpose of a single change verification.
+     */
+    fun <ElementT> verifyChangesAsExpected(
+        subjectReactiveBag: ReactiveBag<ElementT>,
+        inputStimulation: TestInputStimulation,
+        expectedOldElements: MultiSet<ElementT>,
+        expectedAddedElements: MultiSet<ElementT>,
+        expectedRemovedElements: MultiSet<ElementT>,
+    ) {
+        val observingVerifier = observeForVerification(
+            subjectReactiveBag = subjectReactiveBag,
+        )
+
+        observingVerifier.verifyChangesAsExpected(
+            inputStimulation = inputStimulation,
+            expectedOldElements = expectedOldElements,
+            expectedAddedElements = expectedAddedElements,
+            expectedRemovedElements = expectedRemovedElements,
+        )
+
+        observingVerifier.stop()
+    }
+
+    /**
+     * A helper wrapper for [ObservingVerifier.verifyDoesNotChangeAtAll], which observes the [subjectReactiveBag] for the
+     * purpose of a single change verification.
+     */
+    fun <ElementT> verifyDoesNotChangeAtAll(
+        subjectReactiveBag: ReactiveBag<ElementT>,
+        inputStimulation: TestInputStimulation,
+        expectedUnaffectedElements: MultiSet<ElementT>,
+    ) {
+        val observingVerifier = observeForVerification(
+            subjectReactiveBag = subjectReactiveBag,
+        )
+
+        observingVerifier.verifyDoesNotChangeAtAll(
+            inputStimulation = inputStimulation,
+            expectedUnaffectedElements = expectedUnaffectedElements,
+        )
+
+        observingVerifier.stop()
+    }
+
+    /**
+     * A helper wrapper for [ObservingVerifier.verifyDoesNotChangeEffectively], which observes the [subjectReactiveBag]
+     * for the purpose of a single change verification.
+     */
+    fun <ElementT> verifyDoesNotChangeEffectively(
+        subjectReactiveBag: ReactiveBag<ElementT>,
+        inputStimulation: TestInputStimulation,
+        expectedUnaffectedElements: MultiSet<ElementT>,
+    ) {
+        val observingVerifier = observeForVerification(
+            subjectReactiveBag = subjectReactiveBag,
+        )
+
+        observingVerifier.verifyDoesNotChangeEffectively(
+            inputStimulation = inputStimulation,
+            expectedUnaffectedElements = expectedUnaffectedElements,
+        )
+
+        observingVerifier.stop()
+    }
+}
+
+private fun <ElementT> Iterable<ReactiveBagVertex.Entry<ElementT>>.toKeySet(): Set<Any?> = map { it.key }.toSet()
+
+private fun <ElementT> Iterable<ReactiveBagVertex.Entry<ElementT>>.toElementMultiset(): MultiSet<ElementT> =
+    map { it.element }.toMultiSet()

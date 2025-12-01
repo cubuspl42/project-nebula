@@ -1,0 +1,142 @@
+package dev.toolkt.reactive.internal.collections.reactive_bag.abstract_vertices
+
+import dev.toolkt.reactive.internal.CommittableVertex
+import dev.toolkt.reactive.internal.Transactions
+import dev.toolkt.reactive.internal.cell.CellVertex
+import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
+import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagChange
+import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserver
+import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserverHandle
+import dev.toolkt.reactive.internal.utils.weak_bag.MutableBag
+import kotlin.jvm.JvmInline
+
+abstract class AbstractWarmReactiveBagVertex<ElementT>() : ReactiveBagVertex<ElementT>, CommittableVertex {
+    @JvmInline
+    private value class ObserverHandleImpl<ElementT>(
+        val internalHandle: MutableBag.Handle<BagObserver<ElementT>>,
+    ) : BagObserverHandle
+
+    private val _registeredObservers: MutableBag<BagObserver<ElementT>> = MutableBag()
+
+    private var _ongoingBagChange: BagChange<ElementT>? = null
+
+    private var _isEnqueuedForCommitment = false
+
+    final override fun buildSizeVertex(): CellVertex<Int> = TODO()
+
+    final override val ongoingBagChange: BagChange<ElementT>?
+        get() = _ongoingBagChange
+
+    final override fun registerBagObserver(
+        propagationContext: Transactions.PropagationContext,
+        observer: BagObserver<ElementT>,
+    ): BagObserverHandle = registerObserverImpl(
+        propagationContext = propagationContext,
+        observer = observer,
+    )
+
+    final override fun unregisterBagObserver(
+        handle: BagObserverHandle,
+    ) {
+        unregisterObserverImpl(handle)
+    }
+
+    final override fun commit() {
+        commit(
+            ongoingBagChange = _ongoingBagChange,
+        )
+
+        _ongoingBagChange = null
+        _isEnqueuedForCommitment = false
+    }
+
+    protected fun exposeAndPropagateChange(
+        propagationContext: Transactions.PropagationContext,
+        change: BagChange<ElementT>?,
+    ) {
+        exposeChange(
+            propagationContext = propagationContext,
+            change = change,
+        )
+
+        propagateChange(
+            propagationContext = propagationContext,
+            change = change,
+        )
+    }
+
+    protected fun exposeChange(
+        propagationContext: Transactions.PropagationContext,
+        change: BagChange<ElementT>?,
+    ) {
+        _ongoingBagChange = change
+
+        if (!_isEnqueuedForCommitment) {
+            propagationContext.enqueueForCommitment(this)
+
+            _isEnqueuedForCommitment = true
+        }
+    }
+
+    protected fun clearExposedChange() {
+        _ongoingBagChange = null
+    }
+
+    private fun registerObserverImpl(
+        propagationContext: Transactions.PropagationContext,
+        observer: BagObserver<ElementT>,
+    ): ObserverHandleImpl<ElementT> {
+        val internalHandle = _registeredObservers.add(observer)
+
+        if (_registeredObservers.size == 1) {
+            onFirstObserverActivated(
+                propagationContext = propagationContext,
+            )
+        }
+
+        return ObserverHandleImpl(
+            internalHandle = internalHandle,
+        )
+    }
+
+    private fun unregisterObserverImpl(
+        handle: BagObserverHandle,
+    ) {
+        @Suppress("UNCHECKED_CAST") val handleImpl =
+            handle as? ObserverHandleImpl<ElementT> ?: throw IllegalArgumentException("Invalid handle")
+
+        _registeredObservers.remove(handleImpl.internalHandle)
+
+        if (_registeredObservers.size == 0) {
+            onLastObserverDeactivated()
+        }
+    }
+
+    private fun propagateChange(
+        propagationContext: Transactions.PropagationContext,
+        change: BagChange<ElementT>?,
+    ) {
+        _registeredObservers.forEach { observer ->
+            observer.handleChange(
+                propagationContext = propagationContext,
+                change = change,
+            )
+
+            // Do not remove the observer
+            false
+        }
+    }
+
+    protected open fun onFirstObserverActivated(
+        propagationContext: Transactions.PropagationContext,
+    ) {
+    }
+
+    protected open fun onLastObserverDeactivated() {
+    }
+
+    protected open fun commit(
+        ongoingBagChange: BagChange<ElementT>?,
+    ) {
+    }
+}

@@ -1,6 +1,7 @@
 package dev.toolkt.reactive.collections
 
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
+import dev.toolkt.reactive.internal.collections.reactive_bag.operated_vertices.MappedWarmReactiveBagVertex
 
 interface ReactiveBag<out ElementT> : ReactiveCollection<ElementT> {
     class Ordinary<out ElementT> internal constructor(
@@ -13,5 +14,8 @@ interface ReactiveBag<out ElementT> : ReactiveCollection<ElementT> {
 fun <ElementT, TransformedElementT> ReactiveBag<ElementT>.map(
     transform: (ElementT) -> TransformedElementT,
 ): ReactiveBag<TransformedElementT> = ReactiveBag.Ordinary(
-    vertex = TODO(),
+    vertex = MappedWarmReactiveBagVertex(
+        sourceVertex = vertex,
+        transform = transform,
+    ),
 )
