@@ -16,7 +16,7 @@ val <ElementT> ReactiveTaggedCollection<ElementT>.size: Cell<Int>
         vertex = vertex.buildSizeVertex(),
     )
 
-fun <ElementT, TransformedElementT> ReactiveTaggedCollection<ElementT>.map(
+fun <ElementT, TransformedElementT> ReactiveTaggedCollection<ElementT>.mapTagged(
     transform: (ElementT) -> TransformedElementT,
 ): ReactiveTaggedBag<TransformedElementT> = ReactiveTaggedBag.Ordinary(
     vertex = MappedWarmReactiveBagVertex(
