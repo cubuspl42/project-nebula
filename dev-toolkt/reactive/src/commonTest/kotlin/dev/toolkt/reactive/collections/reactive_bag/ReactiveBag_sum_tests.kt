@@ -1,0 +1,104 @@
+package dev.toolkt.reactive.collections.reactive_bag
+
+import dev.toolkt.reactive.collections.ReactiveSet
+import dev.toolkt.reactive.collections.sum
+import dev.toolkt.reactive.test_utils.TestInputStimulation
+import dev.toolkt.reactive.test_utils.cell.CellTestUtils
+import dev.toolkt.reactive.test_utils.collections.reactive_set.ReactiveSetTestUtils
+import kotlin.test.Test
+
+@Suppress("ClassName")
+class ReactiveBag_sum_tests {
+    @Test
+    fun test_atRest_sourceConst() {
+        val sourceReactiveSet = ReactiveSet.Const(
+            constElements = setOf(1, 2, 3, 4),
+        )
+
+        val subjectCell = sourceReactiveSet.sum()
+
+        CellTestUtils.verifyAtRest(
+            subjectCell = subjectCell,
+            expectedValue = 10,
+        )
+    }
+
+    @Test
+    fun test_atRest() {
+        val sourceReactiveSet = ReactiveSetTestUtils.createInputReactiveSet(
+            initialElements = setOf(1, 2, 3, 4),
+        )
+
+        val subjectCell = sourceReactiveSet.sum()
+
+        CellTestUtils.verifyAtRest(
+            subjectCell = subjectCell,
+            expectedValue = 10,
+        )
+    }
+
+    @Test
+    fun test_change() {
+        val sourceReactiveSet = ReactiveSetTestUtils.createInputReactiveSet(
+            initialElements = setOf(1, 2, 3, 4),
+        )
+
+        val subjectCell = sourceReactiveSet.sum()
+
+        CellTestUtils.verifyUpdatesAsExpected(
+            subjectCell = subjectCell,
+            inputStimulation = sourceReactiveSet.change(
+                elementsToAdd = setOf(5, 6),
+                elementsToRemove = setOf(2, 3),
+            ),
+            expectedOldValue = 10,
+            expectedNewValue = 16,
+        )
+    }
+
+    @Test
+    fun test_change_revoked() {
+        val sourceReactiveSet = ReactiveSetTestUtils.createInputReactiveSet(
+            initialElements = setOf(1, 2, 3, 4),
+        )
+
+        val subjectCell = sourceReactiveSet.sum()
+
+        CellTestUtils.verifyDoesNotUpdateEffectively(
+            subjectCell = subjectCell,
+            inputStimulation = TestInputStimulation.combine(
+                sourceReactiveSet.change(
+                    elementsToAdd = setOf(5, 6),
+                    elementsToRemove = setOf(2, 3),
+                ),
+                sourceReactiveSet.revokeChange(),
+            ),
+            expectedUnaffectedValue = 10,
+        )
+    }
+
+    @Test
+    fun test_change_corrected() {
+        val sourceReactiveSet = ReactiveSetTestUtils.createInputReactiveSet(
+            initialElements = setOf(1, 2, 3, 4),
+        )
+
+        val subjectCell = sourceReactiveSet.sum()
+
+        CellTestUtils.verifyUpdatesAsExpected(
+            subjectCell = subjectCell,
+            inputStimulation = TestInputStimulation.combine(
+                sourceReactiveSet.change(
+                    elementsToAdd = setOf(5, 6),
+                    elementsToRemove = setOf(2, 3),
+                ),
+                sourceReactiveSet.correctChange(
+                    correctedElementsToAdd = setOf(7),
+                    correctedElementsToRemove = setOf(4),
+                ),
+            ),
+            expectedOldValue = 10,
+            expectedNewValue = 13,
+        )
+    }
+}

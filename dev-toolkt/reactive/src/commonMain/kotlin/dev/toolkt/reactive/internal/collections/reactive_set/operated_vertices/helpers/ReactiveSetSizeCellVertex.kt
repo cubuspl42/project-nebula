@@ -36,3 +36,4 @@ class ReactiveSetSizeCellVertex<ElementT>(
 
     override fun buildOldValue(oldContentView: Set<ElementT>): Int = oldContentView.size
 }
+
