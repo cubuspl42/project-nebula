@@ -4,7 +4,7 @@ import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex.Update
 
 abstract class AbstractStatelessCellVertex<ValueT> : AbstractAutonomousCellVertex<ValueT>() {
-    final override fun onFirstObserverActivated(
+    final override fun onFirstObserverRegistered(
         propagationContext: Transactions.PropagationContext,
     ) {
         val updateOnActivation = activate(
@@ -17,7 +17,7 @@ abstract class AbstractStatelessCellVertex<ValueT> : AbstractAutonomousCellVerte
         )
     }
 
-    final override fun onLastObserverDeactivated() {
+    final override fun onLastObserverUnregistered() {
         deactivate()
 
         clearExposedUpdate()

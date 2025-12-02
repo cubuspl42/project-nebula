@@ -4,7 +4,7 @@ import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetChange
 
 abstract class AbstractStatelessWarmReactiveSetVertex<ElementT> : AbstractWarmReactiveSetVertex<ElementT>() {
-    final override fun onFirstObserverActivated(
+    final override fun onFirstObserverRegistered(
         propagationContext: Transactions.PropagationContext,
     ) {
         val changeOnActivation = activate(
@@ -17,7 +17,7 @@ abstract class AbstractStatelessWarmReactiveSetVertex<ElementT> : AbstractWarmRe
         )
     }
 
-    final override fun onLastObserverDeactivated() {
+    final override fun onLastObserverUnregistered() {
         deactivate()
 
         clearExposedChange()

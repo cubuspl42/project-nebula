@@ -4,7 +4,7 @@ import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.event_stream.EventStreamVertex
 
 abstract class AbstractStatelessEventStreamVertex<EventT> : AbstractLiveEventStreamVertex<EventT>() {
-    final override fun onFirstSubscriberActivated(
+    final override fun onFirstSubscriberRegistered(
         propagationContext: Transactions.PropagationContext,
     ) {
         val emissionOnActivation = activate(
@@ -17,7 +17,7 @@ abstract class AbstractStatelessEventStreamVertex<EventT> : AbstractLiveEventStr
         )
     }
 
-    final override fun onLastSubscriberDeactivated() {
+    final override fun onLastSubscriberUnregistered() {
         deactivate()
 
         clearExposedEmission()

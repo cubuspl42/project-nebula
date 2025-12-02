@@ -31,7 +31,7 @@ abstract class AbstractAutonomousCellVertex<ValueT>() : WarmCellVertex<ValueT>, 
         val internalHandle = _registeredObservers.add(observer)
 
         if (_registeredObservers.size == 1) {
-            onFirstObserverActivated(
+            onFirstObserverRegistered(
                 propagationContext = propagationContext,
             )
         }
@@ -50,7 +50,7 @@ abstract class AbstractAutonomousCellVertex<ValueT>() : WarmCellVertex<ValueT>, 
         _registeredObservers.remove(handleImpl.internalHandle)
 
         if (_registeredObservers.size == 0) {
-            onLastObserverDeactivated()
+            onLastObserverUnregistered()
         }
     }
 
@@ -118,12 +118,12 @@ abstract class AbstractAutonomousCellVertex<ValueT>() : WarmCellVertex<ValueT>, 
         }
     }
 
-    protected open fun onFirstObserverActivated(
+    protected open fun onFirstObserverRegistered(
         propagationContext: Transactions.PropagationContext,
     ) {
     }
 
-    protected open fun onLastObserverDeactivated() {
+    protected open fun onLastObserverUnregistered() {
     }
 
     protected open fun commit(

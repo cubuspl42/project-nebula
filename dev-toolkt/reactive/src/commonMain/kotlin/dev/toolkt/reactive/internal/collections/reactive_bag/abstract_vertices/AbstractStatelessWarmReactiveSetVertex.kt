@@ -4,7 +4,7 @@ import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionChange
 
 abstract class AbstractStatelessWarmReactiveBagVertex<ElementT> : AbstractWarmReactiveBagVertex<ElementT>() {
-    final override fun onFirstObserverActivated(
+    final override fun onFirstObserverRegistered(
         propagationContext: Transactions.PropagationContext,
     ) {
         val changeOnActivation = activate(
@@ -17,7 +17,7 @@ abstract class AbstractStatelessWarmReactiveBagVertex<ElementT> : AbstractWarmRe
         )
     }
 
-    final override fun onLastObserverDeactivated() {
+    final override fun onLastObserverUnregistered() {
         deactivate()
 
         clearExposedChange()

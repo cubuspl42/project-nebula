@@ -31,7 +31,7 @@ abstract class AbstractLiveEventStreamVertex<EventT> : LiveEventStreamVertex<Eve
         val internalHandle = _registeredSubscribers.add(subscriber)
 
         if (_registeredSubscribers.size == 1) {
-            onFirstSubscriberActivated(
+            onFirstSubscriberRegistered(
                 propagationContext = propagationContext,
             )
         }
@@ -50,7 +50,7 @@ abstract class AbstractLiveEventStreamVertex<EventT> : LiveEventStreamVertex<Eve
         _registeredSubscribers.remove(handleImpl.internalHandle)
 
         if (_registeredSubscribers.size == 0) {
-            onLastSubscriberDeactivated()
+            onLastSubscriberUnregistered()
         }
     }
 
@@ -110,12 +110,12 @@ abstract class AbstractLiveEventStreamVertex<EventT> : LiveEventStreamVertex<Eve
         }
     }
 
-    protected open fun onFirstSubscriberActivated(
+    protected open fun onFirstSubscriberRegistered(
         propagationContext: Transactions.PropagationContext,
     ) {
     }
 
-    protected open fun onLastSubscriberDeactivated() {
+    protected open fun onLastSubscriberUnregistered() {
     }
 
     protected open fun commit(

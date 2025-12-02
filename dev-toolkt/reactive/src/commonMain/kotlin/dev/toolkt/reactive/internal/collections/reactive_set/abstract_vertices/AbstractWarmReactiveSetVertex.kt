@@ -127,7 +127,7 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
         val internalHandle = _registeredObservers.add(observer)
 
         if (_registeredObservers.size == 1) {
-            onFirstObserverActivated(
+            onFirstObserverRegistered(
                 propagationContext = propagationContext,
             )
         }
@@ -146,7 +146,7 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
         _registeredObservers.remove(handleImpl.internalHandle)
 
         if (_registeredObservers.size == 0) {
-            onLastObserverDeactivated()
+            onLastObserverUnregistered()
         }
     }
 
@@ -165,12 +165,12 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
         }
     }
 
-    protected open fun onFirstObserverActivated(
+    protected open fun onFirstObserverRegistered(
         propagationContext: Transactions.PropagationContext,
     ) {
     }
 
-    protected open fun onLastObserverDeactivated() {
+    protected open fun onLastObserverUnregistered() {
     }
 
     protected open fun commit(
