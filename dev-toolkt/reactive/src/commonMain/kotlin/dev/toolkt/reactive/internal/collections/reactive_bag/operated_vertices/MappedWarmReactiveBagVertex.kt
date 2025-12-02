@@ -5,6 +5,7 @@ import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagChange
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserver
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserverHandle
+import dev.toolkt.reactive.internal.collections.TaggedEntry
 import dev.toolkt.reactive.internal.collections.reactive_bag.abstract_vertices.AbstractStatelessWarmReactiveBagVertex
 
 class MappedWarmReactiveBagVertex<ElementT, TransformedElementT>(
@@ -65,7 +66,7 @@ class MappedWarmReactiveBagVertex<ElementT, TransformedElementT>(
         this.upstreamObserverHandle = null
     }
 
-    override fun getOldBagView(): Collection<ReactiveBagVertex.Entry<TransformedElementT>> =
+    override fun getOldBagView(): Collection<TaggedEntry<TransformedElementT>> =
         sourceVertex.getOldBagView().map { entry ->
             entry.map(transform)
         }

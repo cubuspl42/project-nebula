@@ -3,6 +3,7 @@ package dev.toolkt.reactive.internal.collections.reactive_bag.operated_vertices.
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
+import dev.toolkt.reactive.internal.collections.TaggedEntry
 import dev.toolkt.reactive.internal.collections.reactive_bag.abstract_vertices.AbstractReactiveBagProxyCellVertex
 
 class ReactiveBagSumCellVertex(
@@ -37,7 +38,7 @@ class ReactiveBagSumCellVertex(
     }
 
     override fun buildOldValue(
-        oldContentView: Collection<ReactiveBagVertex.Entry<Int>>,
+        oldContentView: Collection<TaggedEntry<Int>>,
     ): Int {
         return oldContentView.sumOf { it.element }
     }

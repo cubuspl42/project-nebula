@@ -4,6 +4,7 @@ import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserverHandle
+import dev.toolkt.reactive.internal.collections.TaggedEntry
 import dev.toolkt.reactive.internal.collections.reactive_set.utils.NewContentSetView
 
 sealed interface ReactiveSetVertex<out ElementT> : ReactiveBagVertex<ElementT> {
@@ -63,8 +64,8 @@ sealed interface ReactiveSetVertex<out ElementT> : ReactiveBagVertex<ElementT> {
     companion object {
         fun <ElementT> buildOldBagView(
             oldSetView: Set<ElementT>,
-        ): List<ReactiveBagVertex.Entry<ElementT>> = oldSetView.map {
-            ReactiveBagVertex.Entry.ofSetElement(it)
+        ): List<TaggedEntry<ElementT>> = oldSetView.map {
+            TaggedEntry.ofSetElement(it)
         }
     }
 

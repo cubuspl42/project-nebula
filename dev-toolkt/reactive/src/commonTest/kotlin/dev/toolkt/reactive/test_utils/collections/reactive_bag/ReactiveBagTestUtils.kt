@@ -12,6 +12,7 @@ import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagChange
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserver
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserverHandle
+import dev.toolkt.reactive.internal.collections.TaggedEntry
 import dev.toolkt.reactive.test_utils.TestInputStimulation
 import kotlin.jvm.JvmInline
 import kotlin.test.assertEquals
@@ -95,7 +96,7 @@ internal object ReactiveBagTestUtils {
 
 
                     val actualRemovedEntries = receivedBagChange.removedEntries
-                    val actualRemovedKeys = actualRemovedEntries.map { it.key }.toSet()
+                    val actualRemovedKeys = actualRemovedEntries.map { it.tag }.toSet()
                     val actualRemovedElements = actualRemovedEntries.map { it.element }.toMultiSet()
 
                     assertEquals(
@@ -384,7 +385,7 @@ internal object ReactiveBagTestUtils {
     }
 }
 
-private fun <ElementT> Iterable<ReactiveBagVertex.Entry<ElementT>>.toKeySet(): Set<Any?> = map { it.key }.toSet()
+private fun <ElementT> Iterable<TaggedEntry<ElementT>>.toKeySet(): Set<Any?> = map { it.tag }.toSet()
 
-private fun <ElementT> Iterable<ReactiveBagVertex.Entry<ElementT>>.toElementMultiset(): MultiSet<ElementT> =
+private fun <ElementT> Iterable<TaggedEntry<ElementT>>.toElementMultiset(): MultiSet<ElementT> =
     map { it.element }.toMultiSet()

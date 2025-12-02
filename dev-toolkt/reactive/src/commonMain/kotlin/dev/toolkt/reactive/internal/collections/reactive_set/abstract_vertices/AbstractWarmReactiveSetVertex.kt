@@ -5,6 +5,7 @@ import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserverHandle
+import dev.toolkt.reactive.internal.collections.TaggedEntry
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetChange
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetObserver
@@ -57,7 +58,7 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
         )
     }
 
-    final override fun getOldBagView(): Collection<ReactiveBagVertex.Entry<ElementT>> =
+    final override fun getOldBagView(): Collection<TaggedEntry<ElementT>> =
         ReactiveSetVertex.buildOldBagView(
             oldSetView = getOldSetView(),
         )

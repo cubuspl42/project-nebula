@@ -5,6 +5,7 @@ import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.cell.PureCellVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserverHandle
+import dev.toolkt.reactive.internal.collections.TaggedEntry
 import dev.toolkt.reactive.internal.collections.reactive_set.FrozenReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetObserverHandle
@@ -12,7 +13,7 @@ import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.S
 abstract class AbstractFrozenReactiveSetVertex<ElementT> : FrozenReactiveSetVertex<ElementT> {
     private object NoopSetObserverHandle : SetObserverHandle
 
-    final override fun getOldBagView(): Collection<ReactiveBagVertex.Entry<ElementT>> =
+    final override fun getOldBagView(): Collection<TaggedEntry<ElementT>> =
         ReactiveSetVertex.buildOldBagView(
             oldSetView = getOldSetView(),
         )

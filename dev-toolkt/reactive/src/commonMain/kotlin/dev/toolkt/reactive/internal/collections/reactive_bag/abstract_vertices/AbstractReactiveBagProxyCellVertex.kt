@@ -5,7 +5,7 @@ import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractCachingCellVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserverHandle
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.Entry
+import dev.toolkt.reactive.internal.collections.TaggedEntry
 
 abstract class AbstractReactiveBagProxyCellVertex<ElementT, ValueT>(
     private val sourceVertex: ReactiveBagVertex<ElementT>,
@@ -97,6 +97,6 @@ abstract class AbstractReactiveBagProxyCellVertex<ElementT, ValueT>(
     ): CellVertex.Update<ValueT>?
 
     abstract fun buildOldValue(
-        oldContentView: Collection<Entry<ElementT>>,
+        oldContentView: Collection<TaggedEntry<ElementT>>,
     ): ValueT
 }

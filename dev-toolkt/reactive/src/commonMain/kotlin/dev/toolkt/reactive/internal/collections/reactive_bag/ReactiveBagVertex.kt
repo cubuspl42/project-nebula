@@ -2,49 +2,29 @@ package dev.toolkt.reactive.internal.collections.reactive_bag
 
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex
+import dev.toolkt.reactive.internal.collections.TaggedEntry
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetChange
 
 interface ReactiveBagVertex<out ElementT> : ReactiveCollectionVertex<ElementT> {
-    data class Entry<out ElementT>(
-        val key: Any?,
-        val element: ElementT,
-    ) {
-        companion object {
-            fun <ElementT> ofSetElement(
-                element: ElementT,
-            ): Entry<ElementT> = Entry(
-                key = element,
-                element = element,
-            )
-        }
-
-        fun <TransformedElementT> map(
-            transform: (ElementT) -> TransformedElementT,
-        ): Entry<TransformedElementT> = Entry(
-            key = key,
-            element = transform(element),
-        )
-    }
-
     data class BagChange<out ElementT>(
-        val addedEntries: Collection<Entry<ElementT>>,
-        val removedEntries: Collection<Entry<ElementT>>,
+        val addedEntries: Collection<TaggedEntry<ElementT>>,
+        val removedEntries: Collection<TaggedEntry<ElementT>>,
     ) {
         companion object {
             fun <ElementT> ofSetChange(
                 setChange: SetChange<ElementT>,
             ): BagChange<ElementT> = BagChange(
                 addedEntries = setChange.addedElements.map {
-                    Entry.ofSetElement(it)
+                    TaggedEntry.ofSetElement(it)
                 },
                 removedEntries = setChange.removedElements.map {
-                    Entry.ofSetElement(it)
+                    TaggedEntry.ofSetElement(it)
                 },
             )
 
             fun <ElementT> of(
-                addedEntries: Collection<Entry<ElementT>>,
-                removedEntries: Collection<Entry<ElementT>>,
+                addedEntries: Collection<TaggedEntry<ElementT>>,
+                removedEntries: Collection<TaggedEntry<ElementT>>,
             ): BagChange<ElementT>? = when {
                 addedEntries.isEmpty() && removedEntries.isEmpty() -> null
 
@@ -92,5 +72,5 @@ interface ReactiveBagVertex<out ElementT> : ReactiveCollectionVertex<ElementT> {
 
     val ongoingBagChange: BagChange<ElementT>?
 
-    fun getOldBagView(): Collection<Entry<ElementT>>
+    fun getOldBagView(): Collection<TaggedEntry<ElementT>>
 }
