@@ -196,7 +196,7 @@ internal object ReactiveTaggedBagTestUtils {
             receivedChangeVerifier: ReceivedChangeVerifier<ElementT>,
         ) {
             val preSampledEntries = Transactions.execute {
-                subjectVertex.getOldCollectionView().toMultiSet()
+                subjectVertex.getOldContentView().toMultiSet()
             }
 
             val preSampledKeys = preSampledEntries.toKeySet()
@@ -223,7 +223,7 @@ internal object ReactiveTaggedBagTestUtils {
                         propagationContext = propagationContext,
                     )
 
-                    subjectVertex.getOldCollectionView().toMultiSet()
+                    subjectVertex.getOldContentView().toMultiSet()
                 },
             )
 
@@ -251,7 +251,7 @@ internal object ReactiveTaggedBagTestUtils {
             val expectedNewEntries = preSampledEntries + addedEntries - removedEntries
 
             val postSampledEntries = Transactions.execute {
-                subjectVertex.getOldCollectionView().toMultiSet()
+                subjectVertex.getOldContentView().toMultiSet()
             }
 
             assertEquals(
@@ -298,7 +298,7 @@ internal object ReactiveTaggedBagTestUtils {
         val subjectVertex = subjectReactiveTaggedBag.vertex
 
         val sampledEntries = Transactions.execute {
-            subjectVertex.getOldCollectionView().toList()
+            subjectVertex.getOldContentView().toList()
         }
 
         val sampledKeys = sampledEntries.toKeySet()

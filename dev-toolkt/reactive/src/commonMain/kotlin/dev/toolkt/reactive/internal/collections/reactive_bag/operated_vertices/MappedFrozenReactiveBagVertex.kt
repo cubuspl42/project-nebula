@@ -7,5 +7,5 @@ class MappedFrozenReactiveBagVertex<ElementT, TransformedElementT>(
     private val sourceVertex: ReactiveBagVertex<ElementT>,
     private val transform: (ElementT) -> TransformedElementT,
 ) : AbstractFrozenReactiveBagVertex<TransformedElementT>() {
-    override fun getOldCollectionView(): Collection<TransformedElementT> = sourceVertex.getOldCollectionView().map(transform)
+    override fun getOldContentView(): Collection<TransformedElementT> = sourceVertex.getOldContentView().map(transform)
 }

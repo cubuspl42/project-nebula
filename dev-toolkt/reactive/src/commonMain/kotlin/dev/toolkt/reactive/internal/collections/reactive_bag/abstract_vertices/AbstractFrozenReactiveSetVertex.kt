@@ -21,7 +21,7 @@ abstract class AbstractFrozenReactiveBagVertex<ElementT> : ReactiveBagVertex<Ele
     }
 
     final override fun buildSizeVertex(): CellVertex<Int> = PureCellVertex(
-        value = getOldCollectionView().size
+        value = getOldContentView().size
     )
 
     final override val ongoingCollectionChange: Nothing?

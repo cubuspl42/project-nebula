@@ -16,5 +16,5 @@ abstract class AbstractStatefulWarmReactiveSetVertex<ElementT>(
         }
     }
 
-    final override fun getOldSetView(): MutableSet<ElementT> = _stableElements
+    final override fun getOldContentView(): Set<ElementT> = _stableElements
 }

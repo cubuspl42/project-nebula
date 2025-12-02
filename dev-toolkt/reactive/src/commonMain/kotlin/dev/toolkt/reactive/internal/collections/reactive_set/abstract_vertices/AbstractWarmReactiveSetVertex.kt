@@ -44,8 +44,6 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
         )
     }
 
-    final override fun getOldCollectionView(): Collection<ElementT> = getOldSetView()
-
     override val ongoingCollectionChange: CollectionChange<ElementT>?
         get() = ongoingSetChange?.let {
             ReactiveBagVertex.BagChange.ofSetChange(
@@ -74,7 +72,6 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
         propagationContext = propagationContext,
         observer = observer,
     )
-
 
     final override fun unregisterSetObserver(
         handle: SetObserverHandle,

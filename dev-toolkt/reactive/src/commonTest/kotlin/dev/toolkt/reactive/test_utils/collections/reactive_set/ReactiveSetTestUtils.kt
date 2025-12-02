@@ -70,7 +70,7 @@ internal object ReactiveSetTestUtils {
 
         val subjectVertex = subjectReactiveSet.vertex
 
-        val sampledOldElements = subjectVertex.getOldSetView().toSet()
+        val sampledOldElements = subjectVertex.getOldContentView().toSet()
 
         assertEquals(
             expected = expectedOldElements,
@@ -200,7 +200,7 @@ internal object ReactiveSetTestUtils {
             )
 
             val preSampledElements = Transactions.execute {
-                subjectVertex.getOldSetView().toSet()
+                subjectVertex.getOldContentView().toSet()
             }
 
             assertEquals(
@@ -218,7 +218,7 @@ internal object ReactiveSetTestUtils {
                         propagationContext = propagationContext,
                     )
 
-                    subjectVertex.getOldSetView().toSet()
+                    subjectVertex.getOldContentView().toSet()
                 },
             )
 
@@ -234,7 +234,7 @@ internal object ReactiveSetTestUtils {
             )
 
             val postSampledElements = Transactions.execute {
-                subjectVertex.getOldSetView().toSet()
+                subjectVertex.getOldContentView().toSet()
             }
 
             assertEquals(
@@ -291,7 +291,7 @@ internal object ReactiveSetTestUtils {
         )
 
         val sampledElements = Transactions.execute {
-            subjectVertex.getOldSetView().toSet()
+            subjectVertex.getOldContentView().toSet()
         }
 
         assertEquals(
@@ -316,7 +316,7 @@ internal object ReactiveSetTestUtils {
         )
 
         val sampledElements = Transactions.execute {
-            subjectVertex.getOldSetView().toSet()
+            subjectVertex.getOldContentView().toSet()
         }
 
         assertEquals(

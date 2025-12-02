@@ -30,7 +30,7 @@ interface ReactiveCollectionVertex<out ElementT> : Vertex {
 
     val ongoingCollectionChange: CollectionChange<ElementT>?
 
-    fun getOldCollectionView(): Collection<ElementT>
+    fun getOldContentView(): Collection<ElementT>
 
     fun buildSizeVertex(): CellVertex<Int>
 }

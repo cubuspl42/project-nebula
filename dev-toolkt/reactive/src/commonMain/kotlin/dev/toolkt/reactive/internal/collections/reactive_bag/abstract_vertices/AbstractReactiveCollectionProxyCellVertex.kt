@@ -89,7 +89,7 @@ abstract class AbstractReactiveCollectionProxyCellVertex<ElementT, ValueT>(
     final override fun computeOldValue(
         propagationContext: Transactions.PropagationContext,
     ): ValueT = buildOldValue(
-        oldContentView = sourceVertex.getOldCollectionView(),
+        oldContentView = sourceVertex.getOldContentView(),
     )
 
     abstract fun buildUpdate(

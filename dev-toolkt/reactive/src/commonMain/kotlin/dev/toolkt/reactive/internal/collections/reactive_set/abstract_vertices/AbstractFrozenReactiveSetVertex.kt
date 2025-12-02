@@ -13,8 +13,6 @@ import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.S
 abstract class AbstractFrozenReactiveSetVertex<ElementT> : FrozenReactiveSetVertex<ElementT> {
     private object NoopSetObserverHandle : SetObserverHandle
 
-    final override fun getOldCollectionView(): Collection<ElementT> = getOldSetView()
-
     final override fun registerCollectionObserver(
         propagationContext: Transactions.PropagationContext,
         observer: CollectionObserver<ElementT>,
@@ -43,11 +41,11 @@ abstract class AbstractFrozenReactiveSetVertex<ElementT> : FrozenReactiveSetVert
     final override fun buildContainsVertex(
         element: ElementT,
     ): CellVertex<Boolean> = PureCellVertex(
-        value = getOldSetView().contains(element),
+        value = getOldContentView().contains(element),
     )
 
     final override fun buildSizeVertex(): CellVertex<Int> = PureCellVertex(
-        value = getOldSetView().size
+        value = getOldContentView().size
     )
 
     final override val ongoingSetChange: Nothing?
