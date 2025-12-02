@@ -6,7 +6,7 @@ import dev.toolkt.collections.multi_sets.emptyMultiSet
 import dev.toolkt.collections.multi_sets.minus
 import dev.toolkt.collections.multi_sets.plus
 import dev.toolkt.collections.multi_sets.toMultiSet
-import dev.toolkt.reactive.collections.ReactiveBag
+import dev.toolkt.reactive.collections.ReactiveTaggedBag
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagChange
@@ -282,19 +282,19 @@ internal object ReactiveBagTestUtils {
     }
 
     fun <ElementT> observeForVerification(
-        subjectReactiveBag: ReactiveBag<ElementT>,
+        subjectReactiveTaggedBag: ReactiveTaggedBag<ElementT>,
     ): ObservingVerifier<ElementT> = ObservingVerifier(
-        subjectVertex = subjectReactiveBag.vertex,
+        subjectVertex = subjectReactiveTaggedBag.vertex,
     )
 
     /**
-     * Verify that the [subjectReactiveBag] is still warm and its elements match [expectedElements].
+     * Verify that the [subjectReactiveTaggedBag] is still warm and its elements match [expectedElements].
      */
     fun <ElementT> verifySampledElements(
-        subjectReactiveBag: ReactiveBag<ElementT>,
+        subjectReactiveTaggedBag: ReactiveTaggedBag<ElementT>,
         expectedElements: MultiSet<ElementT>,
     ) {
-        val subjectVertex = subjectReactiveBag.vertex
+        val subjectVertex = subjectReactiveTaggedBag.vertex
 
         val sampledEntries = Transactions.execute {
             subjectVertex.getOldBagView().toList()
@@ -317,18 +317,18 @@ internal object ReactiveBagTestUtils {
     }
 
     /**
-     * A helper wrapper for [ObservingVerifier.verifyChangesAsExpected], which observes the [subjectReactiveBag] for the
+     * A helper wrapper for [ObservingVerifier.verifyChangesAsExpected], which observes the [subjectReactiveTaggedBag] for the
      * purpose of a single change verification.
      */
     fun <ElementT> verifyChangesAsExpected(
-        subjectReactiveBag: ReactiveBag<ElementT>,
+        subjectReactiveTaggedBag: ReactiveTaggedBag<ElementT>,
         inputStimulation: TestInputStimulation,
         expectedOldElements: MultiSet<ElementT>,
         expectedAddedElements: MultiSet<ElementT>,
         expectedRemovedElements: MultiSet<ElementT>,
     ) {
         val observingVerifier = observeForVerification(
-            subjectReactiveBag = subjectReactiveBag,
+            subjectReactiveTaggedBag = subjectReactiveTaggedBag,
         )
 
         observingVerifier.verifyChangesAsExpected(
@@ -342,16 +342,16 @@ internal object ReactiveBagTestUtils {
     }
 
     /**
-     * A helper wrapper for [ObservingVerifier.verifyDoesNotChangeAtAll], which observes the [subjectReactiveBag] for the
+     * A helper wrapper for [ObservingVerifier.verifyDoesNotChangeAtAll], which observes the [subjectReactiveTaggedBag] for the
      * purpose of a single change verification.
      */
     fun <ElementT> verifyDoesNotChangeAtAll(
-        subjectReactiveBag: ReactiveBag<ElementT>,
+        subjectReactiveTaggedBag: ReactiveTaggedBag<ElementT>,
         inputStimulation: TestInputStimulation,
         expectedUnaffectedElements: MultiSet<ElementT>,
     ) {
         val observingVerifier = observeForVerification(
-            subjectReactiveBag = subjectReactiveBag,
+            subjectReactiveTaggedBag = subjectReactiveTaggedBag,
         )
 
         observingVerifier.verifyDoesNotChangeAtAll(
@@ -363,16 +363,16 @@ internal object ReactiveBagTestUtils {
     }
 
     /**
-     * A helper wrapper for [ObservingVerifier.verifyDoesNotChangeEffectively], which observes the [subjectReactiveBag]
+     * A helper wrapper for [ObservingVerifier.verifyDoesNotChangeEffectively], which observes the [subjectReactiveTaggedBag]
      * for the purpose of a single change verification.
      */
     fun <ElementT> verifyDoesNotChangeEffectively(
-        subjectReactiveBag: ReactiveBag<ElementT>,
+        subjectReactiveTaggedBag: ReactiveTaggedBag<ElementT>,
         inputStimulation: TestInputStimulation,
         expectedUnaffectedElements: MultiSet<ElementT>,
     ) {
         val observingVerifier = observeForVerification(
-            subjectReactiveBag = subjectReactiveBag,
+            subjectReactiveTaggedBag = subjectReactiveTaggedBag,
         )
 
         observingVerifier.verifyDoesNotChangeEffectively(

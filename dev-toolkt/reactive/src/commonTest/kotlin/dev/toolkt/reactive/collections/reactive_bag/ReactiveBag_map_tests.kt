@@ -22,7 +22,7 @@ class ReactiveBag_map_tests {
         }
 
         ReactiveBagTestUtils.verifySampledElements(
-            subjectReactiveBag = subjectReactiveBag,
+            subjectReactiveTaggedBag = subjectReactiveBag,
             expectedElements = multiSetOf("AA", "BB", "BB", "CC", "CC", "DD"),
         )
     }
@@ -38,7 +38,7 @@ class ReactiveBag_map_tests {
         }
 
         ReactiveBagTestUtils.verifySampledElements(
-            subjectReactiveBag = subjectReactiveBag,
+            subjectReactiveTaggedBag = subjectReactiveBag,
             expectedElements = multiSetOf("AA", "BB", "BB", "CC", "CC", "DD"),
         )
     }
@@ -54,7 +54,7 @@ class ReactiveBag_map_tests {
         }
 
         ReactiveBagTestUtils.verifyChangesAsExpected(
-            subjectReactiveBag = subjectReactiveBag,
+            subjectReactiveTaggedBag = subjectReactiveBag,
             inputStimulation = sourceReactiveSet.change(
                 elementsToAdd = setOf(3.05, 5.77, 6.11),
                 elementsToRemove = setOf(3.11, 4.97, 5.01),
@@ -76,7 +76,7 @@ class ReactiveBag_map_tests {
         }
 
         ReactiveBagTestUtils.verifyDoesNotChangeEffectively(
-            subjectReactiveBag = subjectReactiveBag,
+            subjectReactiveTaggedBag = subjectReactiveBag,
             inputStimulation = TestInputStimulation.combine(
                 sourceReactiveSet.change(
                     elementsToAdd = setOf(3.05, 5.77, 6.11),
@@ -99,7 +99,7 @@ class ReactiveBag_map_tests {
         }
 
         ReactiveBagTestUtils.verifyChangesAsExpected(
-            subjectReactiveBag = subjectReactiveBag,
+            subjectReactiveTaggedBag = subjectReactiveBag,
             inputStimulation = TestInputStimulation.combine(
                 sourceReactiveSet.change(
                     elementsToAdd = setOf(3.05, 5.77, 6.11),
