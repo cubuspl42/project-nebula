@@ -3,13 +3,17 @@ package dev.toolkt.reactive.internal.collections
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.Vertex
 import dev.toolkt.reactive.internal.cell.CellVertex
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagChange
 
 interface ReactiveCollectionVertex<out ElementT> : Vertex {
+    interface CollectionChange<out ElementT> {
+        val addedElements: Collection<ElementT>
+        val removedElements: Collection<ElementT>
+    }
+
     interface CollectionObserver<in ElementT> {
         fun handleChange(
             propagationContext: Transactions.PropagationContext,
-            change: BagChange<ElementT>?,
+            change: CollectionChange<ElementT>?,
         )
     }
 
@@ -24,7 +28,7 @@ interface ReactiveCollectionVertex<out ElementT> : Vertex {
         handle: CollectionObserverHandle,
     )
 
-    val ongoingCollectionChange: BagChange<ElementT>?
+    val ongoingCollectionChange: CollectionChange<ElementT>?
 
     fun getOldCollectionView(): Collection<ElementT>
 

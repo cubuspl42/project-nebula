@@ -3,6 +3,7 @@ package dev.toolkt.reactive.internal.collections.reactive_set.abstract_vertices
 import dev.toolkt.reactive.internal.CommittableVertex
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionChange
 import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserver
 import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserverHandle
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
@@ -59,7 +60,7 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
 
     final override fun getOldCollectionView(): Collection<ElementT> = getOldSetView()
 
-    override val ongoingCollectionChange: ReactiveBagVertex.BagChange<ElementT>?
+    override val ongoingCollectionChange: CollectionChange<ElementT>?
         get() = ongoingSetChange?.let {
             ReactiveBagVertex.BagChange.ofSetChange(
                 setChange = it,

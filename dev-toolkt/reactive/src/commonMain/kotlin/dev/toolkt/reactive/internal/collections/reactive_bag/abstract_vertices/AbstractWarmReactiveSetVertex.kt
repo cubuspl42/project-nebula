@@ -3,10 +3,10 @@ package dev.toolkt.reactive.internal.collections.reactive_bag.abstract_vertices
 import dev.toolkt.reactive.internal.CommittableVertex
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionChange
 import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserver
 import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserverHandle
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagChange
 import dev.toolkt.reactive.internal.utils.weak_bag.MutableBag
 import kotlin.jvm.JvmInline
 
@@ -18,13 +18,13 @@ abstract class AbstractWarmReactiveBagVertex<ElementT>() : ReactiveBagVertex<Ele
 
     private val _registeredObservers: MutableBag<CollectionObserver<ElementT>> = MutableBag()
 
-    private var _ongoingBagChange: BagChange<ElementT>? = null
+    private var _ongoingBagChange: CollectionChange<ElementT>? = null
 
     private var _isEnqueuedForCommitment = false
 
     final override fun buildSizeVertex(): CellVertex<Int> = TODO()
 
-    final override val ongoingCollectionChange: BagChange<ElementT>?
+    final override val ongoingCollectionChange: CollectionChange<ElementT>?
         get() = _ongoingBagChange
 
     final override fun registerCollectionObserver(
@@ -52,7 +52,7 @@ abstract class AbstractWarmReactiveBagVertex<ElementT>() : ReactiveBagVertex<Ele
 
     protected fun exposeAndPropagateChange(
         propagationContext: Transactions.PropagationContext,
-        change: BagChange<ElementT>?,
+        change: CollectionChange<ElementT>?,
     ) {
         exposeChange(
             propagationContext = propagationContext,
@@ -67,7 +67,7 @@ abstract class AbstractWarmReactiveBagVertex<ElementT>() : ReactiveBagVertex<Ele
 
     protected fun exposeChange(
         propagationContext: Transactions.PropagationContext,
-        change: BagChange<ElementT>?,
+        change: CollectionChange<ElementT>?,
     ) {
         _ongoingBagChange = change
 
@@ -114,7 +114,7 @@ abstract class AbstractWarmReactiveBagVertex<ElementT>() : ReactiveBagVertex<Ele
 
     private fun propagateChange(
         propagationContext: Transactions.PropagationContext,
-        change: BagChange<ElementT>?,
+        change: CollectionChange<ElementT>?,
     ) {
         _registeredObservers.forEach { observer ->
             observer.handleChange(
@@ -136,7 +136,7 @@ abstract class AbstractWarmReactiveBagVertex<ElementT>() : ReactiveBagVertex<Ele
     }
 
     protected open fun commit(
-        ongoingBagChange: BagChange<ElementT>?,
+        ongoingBagChange: CollectionChange<ElementT>?,
     ) {
     }
 }

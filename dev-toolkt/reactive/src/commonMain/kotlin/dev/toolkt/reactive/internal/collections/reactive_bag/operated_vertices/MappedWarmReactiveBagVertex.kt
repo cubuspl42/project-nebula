@@ -2,10 +2,11 @@ package dev.toolkt.reactive.internal.collections.reactive_bag.operated_vertices
 
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionChange
 import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserver
 import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserverHandle
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagChange
 import dev.toolkt.reactive.internal.collections.reactive_bag.abstract_vertices.AbstractStatelessWarmReactiveBagVertex
+import dev.toolkt.reactive.internal.collections.reactive_bag.map
 
 class MappedWarmReactiveBagVertex<ElementT, TransformedElementT>(
     private val sourceVertex: ReactiveCollectionVertex<ElementT>,
@@ -18,7 +19,7 @@ class MappedWarmReactiveBagVertex<ElementT, TransformedElementT>(
      */
     override fun handleChange(
         propagationContext: Transactions.PropagationContext,
-        change: BagChange<ElementT>?,
+        change: CollectionChange<ElementT>?,
     ) {
         when (change) {
             null -> {
@@ -41,7 +42,7 @@ class MappedWarmReactiveBagVertex<ElementT, TransformedElementT>(
 
     override fun activate(
         propagationContext: Transactions.PropagationContext,
-    ): BagChange<TransformedElementT>? {
+    ): CollectionChange<TransformedElementT>? {
         if (upstreamObserverHandle != null) {
             throw IllegalStateException("Vertex seems to be already active")
         }

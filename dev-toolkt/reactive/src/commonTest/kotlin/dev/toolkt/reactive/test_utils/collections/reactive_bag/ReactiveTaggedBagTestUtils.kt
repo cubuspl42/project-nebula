@@ -9,10 +9,10 @@ import dev.toolkt.collections.multi_sets.toMultiSet
 import dev.toolkt.reactive.collections.ReactiveTaggedBag
 import dev.toolkt.reactive.collections.ReactiveTaggedCollectionVertex
 import dev.toolkt.reactive.internal.Transactions
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionChange
 import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserver
 import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserverHandle
 import dev.toolkt.reactive.internal.collections.TaggedEntry
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagChange
 import dev.toolkt.reactive.test_utils.TestInputStimulation
 import kotlin.jvm.JvmInline
 import kotlin.test.assertEquals
@@ -27,7 +27,7 @@ internal object ReactiveTaggedBagTestUtils {
     ) : CollectionObserver<TaggedEntry<ElementT>> {
         @JvmInline
         value class ReceivedChange<out ElementT>(
-            val receivedChange: BagChange<TaggedEntry<ElementT>>?,
+            val receivedChange: CollectionChange<TaggedEntry<ElementT>>?,
         )
 
         sealed class ReceivedChangeVerifier<in ElementT> {
@@ -71,7 +71,7 @@ internal object ReactiveTaggedBagTestUtils {
                         message = "Expected an effective change, but received none",
                     )
 
-                    val actualAddedEntries = receivedBagChange.addedEntries
+                    val actualAddedEntries = receivedBagChange.addedElements
                     val actualAddedKeys = actualAddedEntries.toKeySet()
                     val actualAddedElements = actualAddedEntries.toElementMultiset()
 
@@ -95,7 +95,7 @@ internal object ReactiveTaggedBagTestUtils {
                     )
 
 
-                    val actualRemovedEntries = receivedBagChange.removedEntries
+                    val actualRemovedEntries = receivedBagChange.removedElements
                     val actualRemovedKeys = actualRemovedEntries.map { it.tag }.toSet()
                     val actualRemovedElements = actualRemovedEntries.map { it.element }.toMultiSet()
 
@@ -243,8 +243,8 @@ internal object ReactiveTaggedBagTestUtils {
                 message = "Intra-change sampled entries mismatch",
             )
 
-            val addedEntries = actualReceivedChange?.receivedChange?.addedEntries?.toMultiSet() ?: emptyMultiSet()
-            val removedEntries = actualReceivedChange?.receivedChange?.removedEntries?.toMultiSet() ?: emptyMultiSet()
+            val addedEntries = actualReceivedChange?.receivedChange?.addedElements?.toMultiSet() ?: emptyMultiSet()
+            val removedEntries = actualReceivedChange?.receivedChange?.removedElements?.toMultiSet() ?: emptyMultiSet()
 
             // The expected new entries are built based on the actual received entries, as the actual received entry
             // (the key consistency and the actual elements) are already verified
@@ -274,7 +274,7 @@ internal object ReactiveTaggedBagTestUtils {
 
         override fun handleChange(
             propagationContext: Transactions.PropagationContext,
-            change: BagChange<TaggedEntry<ElementT>>?,
+            change: CollectionChange<TaggedEntry<ElementT>>?,
         ) {
             receivedChange = ReceivedChange(
                 receivedChange = change,

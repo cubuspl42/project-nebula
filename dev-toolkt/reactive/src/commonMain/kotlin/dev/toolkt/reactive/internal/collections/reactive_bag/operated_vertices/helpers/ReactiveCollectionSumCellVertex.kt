@@ -3,7 +3,7 @@ package dev.toolkt.reactive.internal.collections.reactive_bag.operated_vertices.
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionChange
 import dev.toolkt.reactive.internal.collections.reactive_bag.abstract_vertices.AbstractReactiveCollectionProxyCellVertex
 
 class ReactiveCollectionSumCellVertex(
@@ -13,10 +13,10 @@ class ReactiveCollectionSumCellVertex(
 ) {
     override fun buildUpdate(
         propagationContext: Transactions.PropagationContext,
-        sourceChange: ReactiveBagVertex.BagChange<Int>,
+        sourceChange: CollectionChange<Int>,
     ): CellVertex.Update<Int>? {
-        val positiveDelta = sourceChange.addedEntries.sum()
-        val negativeDelta = sourceChange.removedEntries.sum()
+        val positiveDelta = sourceChange.addedElements.sum()
+        val negativeDelta = sourceChange.removedElements.sum()
 
         val totalDelta = positiveDelta - negativeDelta
 

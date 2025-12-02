@@ -1,7 +1,7 @@
 package dev.toolkt.reactive.internal.collections.reactive_bag.abstract_vertices
 
 import dev.toolkt.reactive.internal.Transactions
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagChange
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionChange
 
 abstract class AbstractStatelessWarmReactiveBagVertex<ElementT> : AbstractWarmReactiveBagVertex<ElementT>() {
     final override fun onFirstObserverActivated(
@@ -25,7 +25,7 @@ abstract class AbstractStatelessWarmReactiveBagVertex<ElementT> : AbstractWarmRe
 
     abstract fun activate(
         propagationContext: Transactions.PropagationContext,
-    ): BagChange<ElementT>?
+    ): CollectionChange<ElementT>?
 
     abstract fun deactivate()
 }

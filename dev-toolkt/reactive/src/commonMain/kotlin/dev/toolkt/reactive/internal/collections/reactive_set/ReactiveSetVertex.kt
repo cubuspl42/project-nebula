@@ -2,17 +2,17 @@ package dev.toolkt.reactive.internal.collections.reactive_set
 
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionChange
 import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserverHandle
 import dev.toolkt.reactive.internal.collections.TaggedEntry
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.utils.NewContentSetView
 
-sealed interface ReactiveSetVertex<out ElementT> : ReactiveBagVertex<ElementT> {
-    // TODO: Implement `ReactiveCollectionVertex.Change`
+sealed interface ReactiveSetVertex<out ElementT> : ReactiveCollectionVertex<ElementT> {
     data class SetChange<out ElementT>(
-        val addedElements: Set<ElementT>,
-        val removedElements: Set<ElementT>,
-    ) {
+        override val addedElements: Set<ElementT>,
+        override val removedElements: Set<ElementT>,
+    ) : CollectionChange<ElementT> {
         init {
             require(addedElements.isNotEmpty() || removedElements.isNotEmpty()) {
                 "A SetChange must have at least one added or removed element."
@@ -47,7 +47,7 @@ sealed interface ReactiveSetVertex<out ElementT> : ReactiveBagVertex<ElementT> {
     interface SetObserver<in ElementT> {
         fun handleChange(
             propagationContext: Transactions.PropagationContext,
-            change: ReactiveSetVertex.SetChange<ElementT>?,
+            change: SetChange<ElementT>?,
         )
     }
 

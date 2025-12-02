@@ -4,9 +4,9 @@ import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractCachingCellVertex
 import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionChange
 import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserver
 import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserverHandle
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
 
 abstract class AbstractReactiveCollectionProxyCellVertex<ElementT, ValueT>(
     private val sourceVertex: ReactiveCollectionVertex<ElementT>,
@@ -17,7 +17,7 @@ abstract class AbstractReactiveCollectionProxyCellVertex<ElementT, ValueT>(
 
     final override fun handleChange(
         propagationContext: Transactions.PropagationContext,
-        change: ReactiveBagVertex.BagChange<ElementT>?,
+        change: CollectionChange<ElementT>?,
     ) {
         when (change) {
             null -> {
@@ -94,7 +94,7 @@ abstract class AbstractReactiveCollectionProxyCellVertex<ElementT, ValueT>(
 
     abstract fun buildUpdate(
         propagationContext: Transactions.PropagationContext,
-        sourceChange: ReactiveBagVertex.BagChange<ElementT>,
+        sourceChange: CollectionChange<ElementT>,
     ): CellVertex.Update<ValueT>?
 
     abstract fun buildOldValue(
