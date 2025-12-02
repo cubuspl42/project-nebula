@@ -3,20 +3,20 @@ package dev.toolkt.reactive.internal.collections.reactive_bag.abstract_vertices
 import dev.toolkt.reactive.internal.CommittableVertex
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserver
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserverHandle
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagChange
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserver
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserverHandle
 import dev.toolkt.reactive.internal.utils.weak_bag.MutableBag
 import kotlin.jvm.JvmInline
 
 abstract class AbstractWarmReactiveBagVertex<ElementT>() : ReactiveBagVertex<ElementT>, CommittableVertex {
     @JvmInline
     private value class ObserverHandleImpl<ElementT>(
-        val internalHandle: MutableBag.Handle<BagObserver<ElementT>>,
-    ) : BagObserverHandle
+        val internalHandle: MutableBag.Handle<CollectionObserver<ElementT>>,
+    ) : CollectionObserverHandle
 
-    private val _registeredObservers: MutableBag<BagObserver<ElementT>> = MutableBag()
+    private val _registeredObservers: MutableBag<CollectionObserver<ElementT>> = MutableBag()
 
     private var _ongoingBagChange: BagChange<ElementT>? = null
 
@@ -24,19 +24,19 @@ abstract class AbstractWarmReactiveBagVertex<ElementT>() : ReactiveBagVertex<Ele
 
     final override fun buildSizeVertex(): CellVertex<Int> = TODO()
 
-    final override val ongoingBagChange: BagChange<ElementT>?
+    final override val ongoingCollectionChange: BagChange<ElementT>?
         get() = _ongoingBagChange
 
-    final override fun registerBagObserver(
+    final override fun registerCollectionObserver(
         propagationContext: Transactions.PropagationContext,
-        observer: BagObserver<ElementT>,
-    ): BagObserverHandle = registerObserverImpl(
+        observer: CollectionObserver<ElementT>,
+    ): CollectionObserverHandle = registerObserverImpl(
         propagationContext = propagationContext,
         observer = observer,
     )
 
-    final override fun unregisterBagObserver(
-        handle: BagObserverHandle,
+    final override fun unregisterCollectionObserver(
+        handle: CollectionObserverHandle,
     ) {
         unregisterObserverImpl(handle)
     }
@@ -84,7 +84,7 @@ abstract class AbstractWarmReactiveBagVertex<ElementT>() : ReactiveBagVertex<Ele
 
     private fun registerObserverImpl(
         propagationContext: Transactions.PropagationContext,
-        observer: BagObserver<ElementT>,
+        observer: CollectionObserver<ElementT>,
     ): ObserverHandleImpl<ElementT> {
         val internalHandle = _registeredObservers.add(observer)
 
@@ -100,7 +100,7 @@ abstract class AbstractWarmReactiveBagVertex<ElementT>() : ReactiveBagVertex<Ele
     }
 
     private fun unregisterObserverImpl(
-        handle: BagObserverHandle,
+        handle: CollectionObserverHandle,
     ) {
         @Suppress("UNCHECKED_CAST") val handleImpl =
             handle as? ObserverHandleImpl<ElementT> ?: throw IllegalArgumentException("Invalid handle")

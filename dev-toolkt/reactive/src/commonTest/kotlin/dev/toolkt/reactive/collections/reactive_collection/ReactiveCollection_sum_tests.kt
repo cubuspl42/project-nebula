@@ -1,4 +1,4 @@
-package dev.toolkt.reactive.collections.reactive_bag
+package dev.toolkt.reactive.collections.reactive_collection
 
 import dev.toolkt.reactive.collections.ReactiveSet
 import dev.toolkt.reactive.collections.sum
@@ -8,7 +8,7 @@ import dev.toolkt.reactive.test_utils.collections.reactive_set.ReactiveSetTestUt
 import kotlin.test.Test
 
 @Suppress("ClassName")
-class ReactiveBag_sum_tests {
+class ReactiveCollection_sum_tests {
     @Test
     fun test_atRest_sourceConst() {
         val sourceReactiveSet = ReactiveSet.Const(

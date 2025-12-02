@@ -2,12 +2,13 @@ package dev.toolkt.reactive.internal.collections.reactive_set
 
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserverHandle
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserverHandle
 import dev.toolkt.reactive.internal.collections.TaggedEntry
+import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.utils.NewContentSetView
 
 sealed interface ReactiveSetVertex<out ElementT> : ReactiveBagVertex<ElementT> {
+    // TODO: Implement `ReactiveCollectionVertex.Change`
     data class SetChange<out ElementT>(
         val addedElements: Set<ElementT>,
         val removedElements: Set<ElementT>,
@@ -50,7 +51,7 @@ sealed interface ReactiveSetVertex<out ElementT> : ReactiveBagVertex<ElementT> {
         )
     }
 
-    interface SetObserverHandle : BagObserverHandle
+    interface SetObserverHandle : CollectionObserverHandle
 
     fun registerSetObserver(
         propagationContext: Transactions.PropagationContext,

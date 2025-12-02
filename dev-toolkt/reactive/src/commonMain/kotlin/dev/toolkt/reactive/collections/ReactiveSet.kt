@@ -1,6 +1,8 @@
 package dev.toolkt.reactive.collections
 
 import dev.toolkt.reactive.Cell
+import dev.toolkt.reactive.internal.collections.TaggedEntry
+import dev.toolkt.reactive.internal.collections.reactive_bag.operated_vertices.MappedWarmReactiveBagVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.FrozenReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.PureReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex
@@ -8,7 +10,7 @@ import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVert
 import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.FilteredFrozenReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.FilteredWarmReactiveSetVertex
 
-interface ReactiveSet<out ElementT> : ReactiveTaggedBag<ElementT> {
+interface ReactiveSet<out ElementT> : ReactiveCollection<ElementT> {
     class Const<out ElementT>(
         constElements: Set<ElementT>,
     ) : ReactiveSet<ElementT> {
@@ -28,6 +30,19 @@ fun <ElementT> ReactiveSet<ElementT>.contains(
     element: @UnsafeVariance ElementT,
 ): Cell<Boolean> = Cell.Ordinary(
     vertex = vertex.buildContainsVertex(element)
+)
+
+fun <ElementT, TransformedElementT> ReactiveSet<ElementT>.mapTagged(
+    transform: (ElementT) -> TransformedElementT,
+): ReactiveTaggedBag<TransformedElementT> = ReactiveTaggedBag.Ordinary(
+    vertex = MappedWarmReactiveBagVertex(
+        sourceVertex = vertex,
+    ) { element ->
+        TaggedEntry(
+            tag = element,
+            element = transform(element),
+        )
+    },
 )
 
 fun <ElementT> ReactiveSet<ElementT>.filter(

@@ -1,33 +1,31 @@
 package dev.toolkt.reactive.collections
 
-import dev.toolkt.reactive.Cell
+import dev.toolkt.reactive.internal.collections.TaggedEntry
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
-import dev.toolkt.reactive.internal.collections.reactive_bag.operated_vertices.MappedWarmReactiveBagVertex
-import dev.toolkt.reactive.internal.collections.reactive_bag.operated_vertices.helpers.ReactiveBagSumCellVertex
+import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagChange
+import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetChange
 
-interface ReactiveTaggedBag<out ElementT> : ReactiveCollection<ElementT> {
+typealias ReactiveTaggedBagVertex<ElementT> = ReactiveBagVertex<TaggedEntry<ElementT>>
+
+interface ReactiveTaggedBag<out ElementT> : ReactiveTaggedCollection<ElementT> {
     class Ordinary<out ElementT> internal constructor(
-        override val vertex: ReactiveBagVertex<ElementT>,
+        override val vertex: ReactiveTaggedBagVertex<ElementT>,
     ) : ReactiveTaggedBag<ElementT>
 
-    override val vertex: ReactiveBagVertex<ElementT>
+    companion object {
+        fun <ElementT> ofSetChange(
+            setChange: SetChange<ElementT>,
+        ): BagChange<TaggedEntry<ElementT>> = BagChange(
+            addedEntries = setChange.addedElements.map {
+                TaggedEntry.ofSetElement(it)
+            },
+            removedEntries = setChange.removedElements.map {
+                TaggedEntry.ofSetElement(it)
+            },
+        )
+    }
+
+    override val vertex: ReactiveTaggedBagVertex<ElementT>
 }
 
-fun ReactiveTaggedBag<Int>.sum(): Cell<Int> = Cell.Ordinary(
-    vertex = ReactiveBagSumCellVertex(
-        sourceVertex = vertex,
-    ),
-)
-
-fun <ElementT> ReactiveTaggedBag<ElementT>.sumOf(
-    selector: (ElementT) -> Int,
-): Cell<Int> = map(selector).sum()
-
-fun <ElementT, TransformedElementT> ReactiveTaggedBag<ElementT>.map(
-    transform: (ElementT) -> TransformedElementT,
-): ReactiveTaggedBag<TransformedElementT> = ReactiveTaggedBag.Ordinary(
-    vertex = MappedWarmReactiveBagVertex(
-        sourceVertex = vertex,
-        transform = transform,
-    ),
-)
+fun <ElementT> ReactiveTaggedBag<ElementT>.untagged(): ReactiveBag<ElementT> = TODO()

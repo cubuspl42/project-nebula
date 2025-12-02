@@ -3,16 +3,17 @@ package dev.toolkt.reactive.internal.collections.reactive_bag.abstract_vertices
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractCachingCellVertex
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserver
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserverHandle
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserverHandle
-import dev.toolkt.reactive.internal.collections.TaggedEntry
 
-abstract class AbstractReactiveBagProxyCellVertex<ElementT, ValueT>(
-    private val sourceVertex: ReactiveBagVertex<ElementT>,
+abstract class AbstractReactiveCollectionProxyCellVertex<ElementT, ValueT>(
+    private val sourceVertex: ReactiveCollectionVertex<ElementT>,
 ) : AbstractCachingCellVertex<ValueT>(
     cacheType = CacheType.Active,
-), ReactiveBagVertex.BagObserver<ElementT> {
-    private var upstreamObserverHandle: BagObserverHandle? = null
+), CollectionObserver<ElementT> {
+    private var upstreamObserverHandle: CollectionObserverHandle? = null
 
     final override fun handleChange(
         propagationContext: Transactions.PropagationContext,
@@ -62,12 +63,12 @@ abstract class AbstractReactiveBagProxyCellVertex<ElementT, ValueT>(
             throw IllegalStateException("Vertex seems to be already active")
         }
 
-        upstreamObserverHandle = sourceVertex.registerBagObserver(
+        upstreamObserverHandle = sourceVertex.registerCollectionObserver(
             propagationContext = propagationContext,
             observer = this,
         )
 
-        return sourceVertex.ongoingBagChange?.let { sourceOngoingChange ->
+        return sourceVertex.ongoingCollectionChange?.let { sourceOngoingChange ->
             buildUpdate(
                 propagationContext = propagationContext, sourceChange = sourceOngoingChange
             )
@@ -78,7 +79,7 @@ abstract class AbstractReactiveBagProxyCellVertex<ElementT, ValueT>(
         val upstreamObserverHandle =
             this.upstreamObserverHandle ?: throw IllegalStateException("Vertex doesn't seem to be active")
 
-        sourceVertex.unregisterBagObserver(
+        sourceVertex.unregisterCollectionObserver(
             handle = upstreamObserverHandle,
         )
 
@@ -88,7 +89,7 @@ abstract class AbstractReactiveBagProxyCellVertex<ElementT, ValueT>(
     final override fun computeOldValue(
         propagationContext: Transactions.PropagationContext,
     ): ValueT = buildOldValue(
-        oldContentView = sourceVertex.getOldBagView(),
+        oldContentView = sourceVertex.getOldCollectionView(),
     )
 
     abstract fun buildUpdate(
@@ -97,6 +98,6 @@ abstract class AbstractReactiveBagProxyCellVertex<ElementT, ValueT>(
     ): CellVertex.Update<ValueT>?
 
     abstract fun buildOldValue(
-        oldContentView: Collection<TaggedEntry<ElementT>>,
+        oldContentView: Collection<ElementT>,
     ): ValueT
 }

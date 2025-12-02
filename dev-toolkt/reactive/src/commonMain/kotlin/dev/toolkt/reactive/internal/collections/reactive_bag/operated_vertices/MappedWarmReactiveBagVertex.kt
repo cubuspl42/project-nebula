@@ -1,18 +1,17 @@
 package dev.toolkt.reactive.internal.collections.reactive_bag.operated_vertices
 
 import dev.toolkt.reactive.internal.Transactions
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserver
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserverHandle
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagChange
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserver
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserverHandle
-import dev.toolkt.reactive.internal.collections.TaggedEntry
 import dev.toolkt.reactive.internal.collections.reactive_bag.abstract_vertices.AbstractStatelessWarmReactiveBagVertex
 
 class MappedWarmReactiveBagVertex<ElementT, TransformedElementT>(
-    private val sourceVertex: ReactiveBagVertex<ElementT>,
+    private val sourceVertex: ReactiveCollectionVertex<ElementT>,
     private val transform: (ElementT) -> TransformedElementT,
-) : AbstractStatelessWarmReactiveBagVertex<TransformedElementT>(), BagObserver<ElementT> {
-    private var upstreamObserverHandle: BagObserverHandle? = null
+) : AbstractStatelessWarmReactiveBagVertex<TransformedElementT>(), CollectionObserver<ElementT> {
+    private var upstreamObserverHandle: CollectionObserverHandle? = null
 
     /**
      * Handle the change of the source cell.
@@ -23,7 +22,7 @@ class MappedWarmReactiveBagVertex<ElementT, TransformedElementT>(
     ) {
         when (change) {
             null -> {
-                if (ongoingBagChange != null) {
+                if (ongoingCollectionChange != null) {
                     exposeAndPropagateChange(
                         propagationContext = propagationContext,
                         change = null,
@@ -47,27 +46,24 @@ class MappedWarmReactiveBagVertex<ElementT, TransformedElementT>(
             throw IllegalStateException("Vertex seems to be already active")
         }
 
-        upstreamObserverHandle = sourceVertex.registerBagObserver(
+        upstreamObserverHandle = sourceVertex.registerCollectionObserver(
             propagationContext = propagationContext,
             observer = this,
         )
 
-        return sourceVertex.ongoingBagChange?.map(transform)
+        return sourceVertex.ongoingCollectionChange?.map(transform)
     }
 
     override fun deactivate() {
         val upstreamObserverHandle =
             this.upstreamObserverHandle ?: throw IllegalStateException("Vertex doesn't seem to be active")
 
-        sourceVertex.unregisterBagObserver(
+        sourceVertex.unregisterCollectionObserver(
             handle = upstreamObserverHandle,
         )
 
         this.upstreamObserverHandle = null
     }
 
-    override fun getOldBagView(): Collection<TaggedEntry<TransformedElementT>> =
-        sourceVertex.getOldBagView().map { entry ->
-            entry.map(transform)
-        }
+    override fun getOldCollectionView(): Collection<TransformedElementT> = sourceVertex.getOldCollectionView().map(transform)
 }

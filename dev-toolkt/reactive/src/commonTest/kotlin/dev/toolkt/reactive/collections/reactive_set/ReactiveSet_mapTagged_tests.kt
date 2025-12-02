@@ -1,27 +1,27 @@
-package dev.toolkt.reactive.collections.reactive_bag
+package dev.toolkt.reactive.collections.reactive_set
 
 import dev.toolkt.collections.multi_sets.multiSetOf
 import dev.toolkt.reactive.collections.ReactiveSet
-import dev.toolkt.reactive.collections.map
+import dev.toolkt.reactive.collections.mapTagged
 import dev.toolkt.reactive.test_utils.TestInputStimulation
-import dev.toolkt.reactive.test_utils.collections.reactive_bag.ReactiveBagTestUtils
+import dev.toolkt.reactive.test_utils.collections.reactive_bag.ReactiveTaggedBagTestUtils
 import dev.toolkt.reactive.test_utils.collections.reactive_set.ReactiveSetTestUtils
 import kotlin.math.roundToInt
 import kotlin.test.Test
 
 @Suppress("ClassName")
-class ReactiveBag_map_tests {
+class ReactiveSet_mapTagged_tests {
     @Test
     fun test_passiveSample_sourceConst() {
         val sourceReactiveSet = ReactiveSet.Const(
             constElements = setOf("aA", "bB", "Bb", "cC", "Cc", "dD"),
         )
 
-        val subjectReactiveBag = sourceReactiveSet.map {
+        val subjectReactiveBag = sourceReactiveSet.mapTagged {
             it.uppercase()
         }
 
-        ReactiveBagTestUtils.verifySampledElements(
+        ReactiveTaggedBagTestUtils.verifySampledElements(
             subjectReactiveTaggedBag = subjectReactiveBag,
             expectedElements = multiSetOf("AA", "BB", "BB", "CC", "CC", "DD"),
         )
@@ -33,11 +33,11 @@ class ReactiveBag_map_tests {
             initialElements = setOf("aA", "bB", "Bb", "cC", "Cc", "dD"),
         )
 
-        val subjectReactiveBag = sourceReactiveSet.map {
+        val subjectReactiveBag = sourceReactiveSet.mapTagged {
             it.uppercase()
         }
 
-        ReactiveBagTestUtils.verifySampledElements(
+        ReactiveTaggedBagTestUtils.verifySampledElements(
             subjectReactiveTaggedBag = subjectReactiveBag,
             expectedElements = multiSetOf("AA", "BB", "BB", "CC", "CC", "DD"),
         )
@@ -49,11 +49,11 @@ class ReactiveBag_map_tests {
             initialElements = setOf(0.92, 1.18, 2.92, 3.11, 4.97, 5.01),
         )
 
-        val subjectReactiveBag = sourceReactiveSet.map {
+        val subjectReactiveBag = sourceReactiveSet.mapTagged {
             it.roundToInt()
         }
 
-        ReactiveBagTestUtils.verifyChangesAsExpected(
+        ReactiveTaggedBagTestUtils.verifyChangesAsExpected(
             subjectReactiveTaggedBag = subjectReactiveBag,
             inputStimulation = sourceReactiveSet.change(
                 elementsToAdd = setOf(3.05, 5.77, 6.11),
@@ -71,11 +71,11 @@ class ReactiveBag_map_tests {
             initialElements = setOf(0.92, 1.18, 2.92, 3.11, 4.97, 5.01),
         )
 
-        val subjectReactiveBag = sourceReactiveSet.map {
+        val subjectReactiveBag = sourceReactiveSet.mapTagged {
             it.roundToInt()
         }
 
-        ReactiveBagTestUtils.verifyDoesNotChangeEffectively(
+        ReactiveTaggedBagTestUtils.verifyDoesNotChangeEffectively(
             subjectReactiveTaggedBag = subjectReactiveBag,
             inputStimulation = TestInputStimulation.combine(
                 sourceReactiveSet.change(
@@ -94,11 +94,11 @@ class ReactiveBag_map_tests {
             initialElements = setOf(0.92, 1.18, 2.92, 3.11, 4.97, 5.01),
         )
 
-        val subjectReactiveBag = sourceReactiveSet.map {
+        val subjectReactiveBag = sourceReactiveSet.mapTagged {
             it.roundToInt()
         }
 
-        ReactiveBagTestUtils.verifyChangesAsExpected(
+        ReactiveTaggedBagTestUtils.verifyChangesAsExpected(
             subjectReactiveTaggedBag = subjectReactiveBag,
             inputStimulation = TestInputStimulation.combine(
                 sourceReactiveSet.change(

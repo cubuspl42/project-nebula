@@ -2,21 +2,21 @@ package dev.toolkt.reactive.internal.collections.reactive_bag.operated_vertices.
 
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
-import dev.toolkt.reactive.internal.collections.TaggedEntry
-import dev.toolkt.reactive.internal.collections.reactive_bag.abstract_vertices.AbstractReactiveBagProxyCellVertex
+import dev.toolkt.reactive.internal.collections.reactive_bag.abstract_vertices.AbstractReactiveCollectionProxyCellVertex
 
-class ReactiveBagSumCellVertex(
-    sourceVertex: ReactiveBagVertex<Int>,
-) : AbstractReactiveBagProxyCellVertex<Int, Int>(
+class ReactiveCollectionSumCellVertex(
+    sourceVertex: ReactiveCollectionVertex<Int>,
+) : AbstractReactiveCollectionProxyCellVertex<Int, Int>(
     sourceVertex = sourceVertex,
 ) {
     override fun buildUpdate(
         propagationContext: Transactions.PropagationContext,
         sourceChange: ReactiveBagVertex.BagChange<Int>,
     ): CellVertex.Update<Int>? {
-        val positiveDelta = sourceChange.addedEntries.sumOf { it.element }
-        val negativeDelta = sourceChange.removedEntries.sumOf { it.element }
+        val positiveDelta = sourceChange.addedEntries.sum()
+        val negativeDelta = sourceChange.removedEntries.sum()
 
         val totalDelta = positiveDelta - negativeDelta
 
@@ -38,8 +38,6 @@ class ReactiveBagSumCellVertex(
     }
 
     override fun buildOldValue(
-        oldContentView: Collection<TaggedEntry<Int>>,
-    ): Int {
-        return oldContentView.sumOf { it.element }
-    }
+        oldContentView: Collection<Int>,
+    ): Int = oldContentView.sum()
 }

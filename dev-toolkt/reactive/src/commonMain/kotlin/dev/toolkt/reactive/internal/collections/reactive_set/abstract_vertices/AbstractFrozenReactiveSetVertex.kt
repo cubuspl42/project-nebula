@@ -3,9 +3,9 @@ package dev.toolkt.reactive.internal.collections.reactive_set.abstract_vertices
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.cell.PureCellVertex
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserver
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserverHandle
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserverHandle
-import dev.toolkt.reactive.internal.collections.TaggedEntry
 import dev.toolkt.reactive.internal.collections.reactive_set.FrozenReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetObserverHandle
@@ -13,18 +13,15 @@ import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.S
 abstract class AbstractFrozenReactiveSetVertex<ElementT> : FrozenReactiveSetVertex<ElementT> {
     private object NoopSetObserverHandle : SetObserverHandle
 
-    final override fun getOldBagView(): Collection<TaggedEntry<ElementT>> =
-        ReactiveSetVertex.buildOldBagView(
-            oldSetView = getOldSetView(),
-        )
+    final override fun getOldCollectionView(): Collection<ElementT> = getOldSetView()
 
-    final override fun registerBagObserver(
+    final override fun registerCollectionObserver(
         propagationContext: Transactions.PropagationContext,
-        observer: ReactiveBagVertex.BagObserver<ElementT>,
-    ): BagObserverHandle = NoopSetObserverHandle
+        observer: CollectionObserver<ElementT>,
+    ): CollectionObserverHandle = NoopSetObserverHandle
 
-    final override fun unregisterBagObserver(
-        handle: BagObserverHandle,
+    final override fun unregisterCollectionObserver(
+        handle: CollectionObserverHandle,
     ) {
     }
 
@@ -40,7 +37,7 @@ abstract class AbstractFrozenReactiveSetVertex<ElementT> : FrozenReactiveSetVert
     ) {
     }
 
-    final override val ongoingBagChange: ReactiveBagVertex.BagChange<ElementT>?
+    final override val ongoingCollectionChange: ReactiveBagVertex.BagChange<ElementT>?
         get() = null
 
     final override fun buildContainsVertex(

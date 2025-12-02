@@ -3,10 +3,9 @@ package dev.toolkt.reactive.internal.collections.reactive_set.abstract_vertices
 import dev.toolkt.reactive.internal.CommittableVertex
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserver
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserverHandle
 import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserverHandle
-import dev.toolkt.reactive.internal.collections.TaggedEntry
-import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetChange
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetObserver
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetObserverHandle
@@ -28,10 +27,10 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
 
     private var _isEnqueuedForCommitment = false
 
-    final override fun registerBagObserver(
+    final override fun registerCollectionObserver(
         propagationContext: Transactions.PropagationContext,
-        observer: ReactiveBagVertex.BagObserver<ElementT>,
-    ): BagObserverHandle = registerSetObserver(
+        observer: CollectionObserver<ElementT>,
+    ): CollectionObserverHandle = registerSetObserver(
         propagationContext = propagationContext,
         observer = object : SetObserver<ElementT> {
             override fun handleChange(
@@ -50,20 +49,17 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
         },
     )
 
-    final override fun unregisterBagObserver(
-        handle: BagObserverHandle,
+    final override fun unregisterCollectionObserver(
+        handle: CollectionObserverHandle,
     ) {
         unregisterObserverImpl(
             handle = handle,
         )
     }
 
-    final override fun getOldBagView(): Collection<TaggedEntry<ElementT>> =
-        ReactiveSetVertex.buildOldBagView(
-            oldSetView = getOldSetView(),
-        )
+    final override fun getOldCollectionView(): Collection<ElementT> = getOldSetView()
 
-    override val ongoingBagChange: ReactiveBagVertex.BagChange<ElementT>?
+    override val ongoingCollectionChange: ReactiveBagVertex.BagChange<ElementT>?
         get() = ongoingSetChange?.let {
             ReactiveBagVertex.BagChange.ofSetChange(
                 setChange = it,
@@ -158,7 +154,7 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
     }
 
     private fun unregisterObserverImpl(
-        handle: BagObserverHandle,
+        handle: CollectionObserverHandle,
     ) {
         @Suppress("UNCHECKED_CAST") val handleImpl =
             handle as? ObserverHandleImpl<ElementT> ?: throw IllegalArgumentException("Invalid handle")

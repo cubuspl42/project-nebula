@@ -7,12 +7,12 @@ import dev.toolkt.collections.multi_sets.minus
 import dev.toolkt.collections.multi_sets.plus
 import dev.toolkt.collections.multi_sets.toMultiSet
 import dev.toolkt.reactive.collections.ReactiveTaggedBag
+import dev.toolkt.reactive.collections.ReactiveTaggedCollectionVertex
 import dev.toolkt.reactive.internal.Transactions
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagChange
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserver
-import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagObserverHandle
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserver
+import dev.toolkt.reactive.internal.collections.ReactiveCollectionVertex.CollectionObserverHandle
 import dev.toolkt.reactive.internal.collections.TaggedEntry
+import dev.toolkt.reactive.internal.collections.reactive_bag.ReactiveBagVertex.BagChange
 import dev.toolkt.reactive.test_utils.TestInputStimulation
 import kotlin.jvm.JvmInline
 import kotlin.test.assertEquals
@@ -21,13 +21,13 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-internal object ReactiveBagTestUtils {
+internal object ReactiveTaggedBagTestUtils {
     class ObservingVerifier<ElementT>(
-        private val subjectVertex: ReactiveBagVertex<ElementT>,
-    ) : BagObserver<ElementT> {
+        private val subjectVertex: ReactiveTaggedCollectionVertex<ElementT>,
+    ) : CollectionObserver<TaggedEntry<ElementT>> {
         @JvmInline
         value class ReceivedChange<out ElementT>(
-            val receivedChange: BagChange<ElementT>?,
+            val receivedChange: BagChange<TaggedEntry<ElementT>>?,
         )
 
         sealed class ReceivedChangeVerifier<in ElementT> {
@@ -61,10 +61,10 @@ internal object ReactiveBagTestUtils {
             data class ExpectingEffectiveChange<ElementT>(
                 val expectedAddedElements: MultiSet<ElementT>,
                 val expectedRemovedElements: MultiSet<ElementT>,
-            ) : ReceivedChangeVerifier<Any?>() {
+            ) : ReceivedChangeVerifier<ElementT>() {
                 override fun verify(
                     oldKeys: Set<Any?>,
-                    receivedChange: ReceivedChange<Any?>?,
+                    receivedChange: ReceivedChange<ElementT>?,
                 ) {
                     val receivedBagChange = assertNotNull(
                         actual = receivedChange?.receivedChange,
@@ -128,8 +128,8 @@ internal object ReactiveBagTestUtils {
 
         private var receivedChange: ReceivedChange<ElementT>? = null
 
-        private var upstreamObserverHandle: BagObserverHandle? = Transactions.execute { propagationContext ->
-            subjectVertex.registerBagObserver(
+        private var upstreamObserverHandle: CollectionObserverHandle? = Transactions.execute { propagationContext ->
+            subjectVertex.registerCollectionObserver(
                 propagationContext = propagationContext,
                 observer = this,
             )
@@ -196,7 +196,7 @@ internal object ReactiveBagTestUtils {
             receivedChangeVerifier: ReceivedChangeVerifier<ElementT>,
         ) {
             val preSampledEntries = Transactions.execute {
-                subjectVertex.getOldBagView().toMultiSet()
+                subjectVertex.getOldCollectionView().toMultiSet()
             }
 
             val preSampledKeys = preSampledEntries.toKeySet()
@@ -223,7 +223,7 @@ internal object ReactiveBagTestUtils {
                         propagationContext = propagationContext,
                     )
 
-                    subjectVertex.getOldBagView().toMultiSet()
+                    subjectVertex.getOldCollectionView().toMultiSet()
                 },
             )
 
@@ -251,7 +251,7 @@ internal object ReactiveBagTestUtils {
             val expectedNewEntries = preSampledEntries + addedEntries - removedEntries
 
             val postSampledEntries = Transactions.execute {
-                subjectVertex.getOldBagView().toMultiSet()
+                subjectVertex.getOldCollectionView().toMultiSet()
             }
 
             assertEquals(
@@ -265,7 +265,7 @@ internal object ReactiveBagTestUtils {
             val upstreamObserverHandle =
                 this.upstreamObserverHandle ?: throw IllegalStateException("Verifier is already stopped")
 
-            subjectVertex.unregisterBagObserver(
+            subjectVertex.unregisterCollectionObserver(
                 handle = upstreamObserverHandle,
             )
 
@@ -274,7 +274,7 @@ internal object ReactiveBagTestUtils {
 
         override fun handleChange(
             propagationContext: Transactions.PropagationContext,
-            change: BagChange<ElementT>?,
+            change: BagChange<TaggedEntry<ElementT>>?,
         ) {
             receivedChange = ReceivedChange(
                 receivedChange = change,
@@ -298,7 +298,7 @@ internal object ReactiveBagTestUtils {
         val subjectVertex = subjectReactiveTaggedBag.vertex
 
         val sampledEntries = Transactions.execute {
-            subjectVertex.getOldBagView().toList()
+            subjectVertex.getOldCollectionView().toList()
         }
 
         val sampledKeys = sampledEntries.toKeySet()
