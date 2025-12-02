@@ -285,7 +285,7 @@ internal object ReactiveTaggedBagTestUtils {
     fun <ElementT> observeForVerification(
         subjectReactiveTaggedBag: ReactiveTaggedBag<ElementT>,
     ): ObservingVerifier<ElementT> = ObservingVerifier(
-        subjectVertex = subjectReactiveTaggedBag.vertex,
+        subjectVertex = subjectReactiveTaggedBag.taggedVertex,
     )
 
     /**
@@ -295,7 +295,7 @@ internal object ReactiveTaggedBagTestUtils {
         subjectReactiveTaggedBag: ReactiveTaggedBag<ElementT>,
         expectedElements: MultiSet<ElementT>,
     ) {
-        val subjectVertex = subjectReactiveTaggedBag.vertex
+        val subjectVertex = subjectReactiveTaggedBag.taggedVertex
 
         val sampledEntries = Transactions.execute {
             subjectVertex.getOldContentView().toList()

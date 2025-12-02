@@ -35,7 +35,7 @@ fun <ElementT> ReactiveSet<ElementT>.contains(
 fun <ElementT, TransformedElementT> ReactiveSet<ElementT>.mapTagged(
     transform: (ElementT) -> TransformedElementT,
 ): ReactiveTaggedBag<TransformedElementT> = ReactiveTaggedBag.Ordinary(
-    vertex = MappedWarmReactiveBagVertex(
+    taggedVertex = MappedWarmReactiveBagVertex(
         sourceVertex = vertex,
     ) { element ->
         TaggedEntry(

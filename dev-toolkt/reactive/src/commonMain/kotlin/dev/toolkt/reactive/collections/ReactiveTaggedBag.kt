@@ -7,10 +7,10 @@ typealias ReactiveTaggedBagVertex<ElementT> = ReactiveBagVertex<TaggedEntry<Elem
 
 interface ReactiveTaggedBag<out ElementT> : ReactiveTaggedCollection<ElementT> {
     class Ordinary<out ElementT> internal constructor(
-        override val vertex: ReactiveTaggedBagVertex<ElementT>,
+        override val taggedVertex: ReactiveTaggedBagVertex<ElementT>,
     ) : ReactiveTaggedBag<ElementT>
 
-    override val vertex: ReactiveTaggedBagVertex<ElementT>
+    override val taggedVertex: ReactiveTaggedBagVertex<ElementT>
 }
 
 fun <ElementT> ReactiveTaggedBag<ElementT>.untagged(): ReactiveBag<ElementT> = TODO()

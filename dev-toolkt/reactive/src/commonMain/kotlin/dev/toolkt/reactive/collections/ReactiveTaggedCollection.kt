@@ -8,19 +8,19 @@ import dev.toolkt.reactive.internal.collections.reactive_bag.operated_vertices.M
 typealias ReactiveTaggedCollectionVertex<ElementT> = ReactiveCollectionVertex<TaggedEntry<ElementT>>
 
 interface ReactiveTaggedCollection<out ElementT> {
-    val vertex: ReactiveTaggedCollectionVertex<ElementT>
+    val taggedVertex: ReactiveTaggedCollectionVertex<ElementT>
 }
 
 val <ElementT> ReactiveTaggedCollection<ElementT>.size: Cell<Int>
     get() = Cell.Ordinary(
-        vertex = vertex.buildSizeVertex(),
+        vertex = taggedVertex.buildSizeVertex(),
     )
 
 fun <ElementT, TransformedElementT> ReactiveTaggedCollection<ElementT>.mapTagged(
     transform: (ElementT) -> TransformedElementT,
 ): ReactiveTaggedBag<TransformedElementT> = ReactiveTaggedBag.Ordinary(
-    vertex = MappedWarmReactiveBagVertex(
-        sourceVertex = vertex,
+    taggedVertex = MappedWarmReactiveBagVertex(
+        sourceVertex = taggedVertex,
     ) { taggedEntry ->
         taggedEntry.map(transform)
     },
