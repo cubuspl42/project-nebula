@@ -33,21 +33,7 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
         observer: CollectionObserver<ElementT>,
     ): CollectionObserverHandle = registerSetObserver(
         propagationContext = propagationContext,
-        observer = object : SetObserver<ElementT> {
-            override fun handleChange(
-                propagationContext: Transactions.PropagationContext,
-                change: SetChange<ElementT>?,
-            ) {
-                observer.handleChange(
-                    propagationContext = propagationContext,
-                    change = change?.let {
-                        ReactiveBagVertex.BagChange.ofSetChange(
-                            setChange = it,
-                        )
-                    },
-                )
-            }
-        },
+        observer = observer.toSetObserver(),
     )
 
     final override fun unregisterCollectionObserver(
@@ -195,3 +181,16 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
     ) {
     }
 }
+
+private fun <ElementT> CollectionObserver<ElementT>.toSetObserver(): SetObserver<ElementT> =
+    object : SetObserver<ElementT> {
+        override fun handleChange(
+            propagationContext: Transactions.PropagationContext,
+            change: SetChange<ElementT>?,
+        ) {
+            this@toSetObserver.handleChange(
+                propagationContext = propagationContext,
+                change = change,
+            )
+        }
+    }
