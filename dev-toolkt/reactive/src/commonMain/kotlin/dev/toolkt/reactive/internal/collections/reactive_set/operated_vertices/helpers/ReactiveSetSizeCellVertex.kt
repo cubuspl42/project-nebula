@@ -5,6 +5,7 @@ import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.abstract_vertices.AbstractReactiveSetProxyCellVertex
+import kotlin.jvm.JvmInline
 
 class ReactiveSetSizeCellVertex<ElementT>(
     sourceVertex: WarmReactiveSetVertex<ElementT>,
@@ -34,6 +35,7 @@ class ReactiveSetSizeCellVertex<ElementT>(
         }
     }
 
-    override fun buildOldValue(oldContentView: Set<ElementT>): Int = oldContentView.size
+    override fun computeOldValue(
+        oldContentView: Set<ElementT>,
+    ): Int = oldContentView.size
 }
-

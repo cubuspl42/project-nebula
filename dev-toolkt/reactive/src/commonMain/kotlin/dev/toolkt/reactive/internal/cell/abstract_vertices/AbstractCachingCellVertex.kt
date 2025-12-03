@@ -17,6 +17,10 @@ abstract class AbstractCachingCellVertex<ValueT>(
         val cachedOldValue: ValueT,
     ) : CellVertex.ObserverHandle
 
+    /**
+     * A cache for the old cell's value. Depending on the [cacheType], it may be maintained only for the duration of a
+     * single transaction, or as long as the cell is active.
+     */
     private var _oldValueCache: OldValueCache<ValueT>? = null
 
     final override fun getOldValue(

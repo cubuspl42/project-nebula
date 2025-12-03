@@ -27,7 +27,7 @@ class ReactiveSetContainsCellVertex<ElementT>(
         else -> null
     }
 
-    override fun buildOldValue(
+    override fun computeOldValue(
         oldContentView: Set<ElementT>,
     ): Boolean = oldContentView.contains(element)
 }

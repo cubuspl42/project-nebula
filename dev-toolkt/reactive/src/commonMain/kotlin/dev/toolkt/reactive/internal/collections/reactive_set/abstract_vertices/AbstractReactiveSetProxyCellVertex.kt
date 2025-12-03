@@ -87,7 +87,7 @@ abstract class AbstractReactiveSetProxyCellVertex<ElementT, ValueT>(
 
     final override fun computeOldValue(
         propagationContext: Transactions.PropagationContext,
-    ): ValueT = buildOldValue(
+    ): ValueT = computeOldValue(
         oldContentView = sourceVertex.getOldContentView(),
     )
 
@@ -96,7 +96,7 @@ abstract class AbstractReactiveSetProxyCellVertex<ElementT, ValueT>(
         sourceChange: ReactiveSetVertex.SetChange<ElementT>,
     ): CellVertex.Update<ValueT>?
 
-    abstract fun buildOldValue(
+    abstract fun computeOldValue(
         oldContentView: Set<ElementT>,
     ): ValueT
 }
