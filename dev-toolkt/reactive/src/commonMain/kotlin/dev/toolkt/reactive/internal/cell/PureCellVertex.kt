@@ -6,7 +6,7 @@ import dev.toolkt.reactive.internal.cell.abstract_vertices.AbstractFrozenCellVer
 class PureCellVertex<ValueT>(
     val value: ValueT,
 ) : AbstractFrozenCellVertex<ValueT>() {
-    override fun getOldValue(propagationContext: Transactions.PropagationContext): ValueT = value
-
-    override fun computeFrozenValue(): ValueT = value
+    override fun getOldValue(
+        propagationContext: Transactions.PropagationContext,
+    ): ValueT = value
 }

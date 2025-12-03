@@ -9,13 +9,14 @@ class Mapped2FrozenCellVertex<ValueT1, ValueT2, TransformedValueT>(
     private val sourceVertex2: FrozenCellVertex<ValueT2>,
     private val transform: (ValueT1, ValueT2) -> TransformedValueT,
 ) : AbstractFrozenCellVertex<TransformedValueT>() {
-    override fun getOldValue(propagationContext: Transactions.PropagationContext): TransformedValueT = transform(
-        sourceVertex1.getOldValue(propagationContext),
-        sourceVertex2.getOldValue(propagationContext),
-    )
-
-    override fun computeFrozenValue(): TransformedValueT = transform(
-        sourceVertex1.computeFrozenValue(),
-        sourceVertex2.computeFrozenValue(),
+    override fun getOldValue(
+        propagationContext: Transactions.PropagationContext,
+    ): TransformedValueT = transform(
+        sourceVertex1.getOldValue(
+            propagationContext = propagationContext,
+        ),
+        sourceVertex2.getOldValue(
+            propagationContext = propagationContext,
+        ),
     )
 }

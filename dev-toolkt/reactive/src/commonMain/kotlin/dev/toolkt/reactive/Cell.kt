@@ -116,7 +116,9 @@ interface Cell<out ValueT> {
 
             when (outerSourceVertex) {
                 is FrozenCellVertex -> {
-                    val computedCell: Cell<ValueT> = outerSourceVertex.computeFrozenValue()
+                    val computedCell: Cell<ValueT> = outerSourceVertex.getOldValue(
+                        propagationContext = propagationContext,
+                    )
 
                     computedCell.getVertex(
                         propagationContext = propagationContext,
