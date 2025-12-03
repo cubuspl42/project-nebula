@@ -66,5 +66,13 @@ class MappedWarmReactiveBagVertex<ElementT, TransformedElementT>(
         this.upstreamObserverHandle = null
     }
 
-    override fun getOldContentView(): Collection<TransformedElementT> = sourceVertex.getOldContentView().map(transform)
+    override fun getOldContentView(
+        propagationContext: Transactions.PropagationContext,
+    ): Collection<TransformedElementT> {
+        val oldContentView = sourceVertex.getOldContentView(
+            propagationContext = propagationContext,
+        )
+
+        return oldContentView.map(transform)
+    }
 }

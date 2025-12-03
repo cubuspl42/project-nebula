@@ -71,16 +71,23 @@ sealed interface ReactiveSetVertex<out ElementT> : ReactiveCollectionVertex<Elem
     }
 
     fun buildContainsVertex(
+        propagationContext: Transactions.PropagationContext,
         element: @UnsafeVariance ElementT,
     ): CellVertex<Boolean>
 
     val ongoingSetChange: SetChange<ElementT>?
 
-    override fun getOldContentView(): Set<ElementT>
+    override fun getOldContentView(
+        propagationContext: Transactions.PropagationContext,
+    ): Set<ElementT>
 }
 
-fun <ElementT> ReactiveSetVertex<ElementT>.getNewContentView(): Set<ElementT> {
-    val oldContentView = getOldContentView()
+fun <ElementT> ReactiveSetVertex<ElementT>.getNewContentView(
+    propagationContext: Transactions.PropagationContext,
+): Set<ElementT> {
+    val oldContentView = getOldContentView(
+        propagationContext = propagationContext,
+    )
 
     return when (val ongoingChange = this.ongoingSetChange) {
         null -> oldContentView

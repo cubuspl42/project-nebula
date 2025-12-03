@@ -12,7 +12,7 @@ import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.S
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetObserverHandle
 import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.helpers.ReactiveSetContainsCellVertex
-import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.helpers.ReactiveSetSizeCellVertex
+import dev.toolkt.reactive.internal.collections.reactive_set.operated_vertices.helpers.ReactiveSetSizeWarmCellVertex
 import dev.toolkt.reactive.internal.utils.weak_bag.MutableBag
 import kotlin.jvm.JvmInline
 
@@ -51,11 +51,14 @@ abstract class AbstractWarmReactiveSetVertex<ElementT>() : WarmReactiveSetVertex
             )
         }
 
-    final override fun buildSizeVertex(): CellVertex<Int> = ReactiveSetSizeCellVertex(
+    final override fun buildSizeVertex(
+        propagationContext: Transactions.PropagationContext,
+    ): CellVertex<Int> = ReactiveSetSizeWarmCellVertex(
         sourceVertex = this,
     )
 
     final override fun buildContainsVertex(
+        propagationContext: Transactions.PropagationContext,
         element: ElementT,
     ): CellVertex<Boolean> = ReactiveSetContainsCellVertex(
         sourceVertex = this,

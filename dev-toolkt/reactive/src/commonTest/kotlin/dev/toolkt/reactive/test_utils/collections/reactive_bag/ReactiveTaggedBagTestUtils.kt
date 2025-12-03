@@ -136,7 +136,8 @@ internal object ReactiveTaggedBagTestUtils {
         }
 
         /**
-         * Verify that, under the given [inputStimulation], the subject reactive bag changes meeting the expectations.
+         * Verify that, under the given [inputStimulation], the subject reactive tagged bag changes meeting the
+         * expectations.
          */
         fun verifyChangesAsExpected(
             inputStimulation: TestInputStimulation,
@@ -159,9 +160,10 @@ internal object ReactiveTaggedBagTestUtils {
         }
 
         /**
-         * Verify that, in spite of the given [inputStimulation], the subject reactive bag does not change. This utility is
-         * meant for verifying complete silence. If even a single emission notification is propagated by the subject
-         * reactiveBag's vertex during the transaction (even if it's later corrected), the verification will fail.
+         * Verify that, in spite of the given [inputStimulation], the subject reactive tagged bag does not change. This
+         * utility is meant for verifying complete silence. If even a single emission notification is propagated by the
+         * subject reactive tagged bag's vertex during the transaction (even if it's later corrected), the verification
+         * will fail.
          */
         fun verifyDoesNotChangeAtAll(
             inputStimulation: TestInputStimulation,
@@ -175,9 +177,10 @@ internal object ReactiveTaggedBagTestUtils {
         }
 
         /**
-         * Verify that, in spite of the given [inputStimulation], the subject reactive bag does not effectively change. This
-         * utility is meant for testing change revoking. If not even a single change notification (later revoked) is
-         * propagated by the subject reactive bag's vertex during the transaction, the verification will fail.
+         * Verify that, in spite of the given [inputStimulation], the subject reactive tagged bag does not effectively
+         * change. This utility is meant for testing change revoking. If not even a single change notification (later
+         * revoked) is propagated by the subject reactive tagged bag's vertex during the transaction, the verification
+         * will fail.
          */
         fun verifyDoesNotChangeEffectively(
             inputStimulation: TestInputStimulation,
@@ -195,8 +198,10 @@ internal object ReactiveTaggedBagTestUtils {
             expectedOldElements: MultiSet<ElementT>,
             receivedChangeVerifier: ReceivedChangeVerifier<ElementT>,
         ) {
-            val preSampledEntries = Transactions.execute {
-                subjectVertex.getOldContentView().toMultiSet()
+            val preSampledEntries = Transactions.execute { propagationContext ->
+                subjectVertex.getOldContentView(
+                    propagationContext = propagationContext,
+                ).toMultiSet()
             }
 
             val preSampledKeys = preSampledEntries.toKeySet()
@@ -223,7 +228,9 @@ internal object ReactiveTaggedBagTestUtils {
                         propagationContext = propagationContext,
                     )
 
-                    subjectVertex.getOldContentView().toMultiSet()
+                    subjectVertex.getOldContentView(
+                        propagationContext = propagationContext,
+                    ).toMultiSet()
                 },
             )
 
@@ -250,8 +257,10 @@ internal object ReactiveTaggedBagTestUtils {
             // (the key consistency and the actual elements) are already verified
             val expectedNewEntries = preSampledEntries + addedEntries - removedEntries
 
-            val postSampledEntries = Transactions.execute {
-                subjectVertex.getOldContentView().toMultiSet()
+            val postSampledEntries = Transactions.execute { propagationContext ->
+                subjectVertex.getOldContentView(
+                    propagationContext = propagationContext,
+                ).toMultiSet()
             }
 
             assertEquals(
@@ -297,8 +306,10 @@ internal object ReactiveTaggedBagTestUtils {
     ) {
         val subjectVertex = subjectReactiveTaggedBag.taggedVertex
 
-        val sampledEntries = Transactions.execute {
-            subjectVertex.getOldContentView().toList()
+        val sampledEntries = Transactions.execute { propagationContext ->
+            subjectVertex.getOldContentView(
+                propagationContext = propagationContext,
+            ).toList()
         }
 
         val sampledKeys = sampledEntries.toKeySet()

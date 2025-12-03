@@ -22,7 +22,9 @@ abstract class AbstractWarmReactiveBagVertex<ElementT>() : ReactiveBagVertex<Ele
 
     private var _isEnqueuedForCommitment = false
 
-    final override fun buildSizeVertex(): CellVertex<Int> = TODO()
+    final override fun buildSizeVertex(
+        propagationContext: Transactions.PropagationContext,
+    ): CellVertex<Int> = TODO()
 
     final override val ongoingCollectionChange: CollectionChange<ElementT>?
         get() = _ongoingBagChange

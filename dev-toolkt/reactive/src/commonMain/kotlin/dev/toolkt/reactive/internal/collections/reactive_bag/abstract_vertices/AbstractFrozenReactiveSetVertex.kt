@@ -1,5 +1,6 @@
 package dev.toolkt.reactive.internal.collections.reactive_bag.abstract_vertices
 
+import dev.toolkt.reactive.Cell
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.cell.PureCellVertex
@@ -20,9 +21,17 @@ abstract class AbstractFrozenReactiveBagVertex<ElementT> : ReactiveBagVertex<Ele
     ) {
     }
 
-    final override fun buildSizeVertex(): CellVertex<Int> = PureCellVertex(
-        value = getOldContentView().size
-    )
+    final override fun buildSizeVertex(
+        propagationContext: Transactions.PropagationContext,
+    ): CellVertex<Int> {
+        val oldContentView = getOldContentView(
+            propagationContext = propagationContext,
+        )
+
+        return PureCellVertex(
+            value = oldContentView.size
+        )
+    }
 
     final override val ongoingCollectionChange: Nothing?
         get() = null

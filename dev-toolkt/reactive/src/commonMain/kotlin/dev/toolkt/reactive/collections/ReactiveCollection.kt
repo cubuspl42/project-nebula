@@ -10,8 +10,10 @@ interface ReactiveCollection<out ElementT> {
 }
 
 val <ElementT> ReactiveCollection<ElementT>.size: Cell<Int>
-    get() = Cell.Ordinary {
-        vertex.buildSizeVertex()
+    get() = Cell.Ordinary { propagationContext ->
+        vertex.buildSizeVertex(
+            propagationContext = propagationContext,
+        )
     }
 
 fun <ElementT, TransformedElementT> ReactiveCollection<ElementT>.map(

@@ -1,5 +1,6 @@
 package dev.toolkt.reactive.internal.collections.reactive_set.abstract_vertices
 
+import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetChange
 import dev.toolkt.reactive.internal.collections.reactive_set.utils.applyTo
 
@@ -16,5 +17,7 @@ abstract class AbstractStatefulWarmReactiveSetVertex<ElementT>(
         }
     }
 
-    final override fun getOldContentView(): Set<ElementT> = _stableElements
+    final override fun getOldContentView(
+        propagationContext: Transactions.PropagationContext,
+    ): Set<ElementT> = _stableElements
 }

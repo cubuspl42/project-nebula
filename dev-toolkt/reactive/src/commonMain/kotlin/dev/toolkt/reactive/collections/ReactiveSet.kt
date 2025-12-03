@@ -28,8 +28,11 @@ interface ReactiveSet<out ElementT> : ReactiveCollection<ElementT> {
 
 fun <ElementT> ReactiveSet<ElementT>.contains(
     element: @UnsafeVariance ElementT,
-): Cell<Boolean> = Cell.Ordinary {
-    vertex.buildContainsVertex(element)
+): Cell<Boolean> = Cell.Ordinary { propagationContext ->
+    vertex.buildContainsVertex(
+        propagationContext = propagationContext,
+        element = element,
+    )
 }
 
 fun <ElementT, TransformedElementT> ReactiveSet<ElementT>.mapTagged(

@@ -39,14 +39,29 @@ abstract class AbstractFrozenReactiveSetVertex<ElementT> : FrozenReactiveSetVert
         get() = null
 
     final override fun buildContainsVertex(
+        propagationContext: Transactions.PropagationContext,
         element: ElementT,
-    ): CellVertex<Boolean> = PureCellVertex(
-        value = getOldContentView().contains(element),
-    )
+    ): CellVertex<Boolean> {
+        val oldContentView = getOldContentView(
+            propagationContext = propagationContext,
+        )
 
-    final override fun buildSizeVertex(): CellVertex<Int> = PureCellVertex(
-        value = getOldContentView().size
-    )
+        return PureCellVertex(
+            value = oldContentView.contains(element),
+        )
+    }
+
+    final override fun buildSizeVertex(
+        propagationContext: Transactions.PropagationContext,
+    ): CellVertex<Int> {
+        val oldContentView = getOldContentView(
+            propagationContext = propagationContext,
+        )
+
+        return PureCellVertex(
+            value = oldContentView.size
+        )
+    }
 
     final override val ongoingSetChange: Nothing?
         get() = null

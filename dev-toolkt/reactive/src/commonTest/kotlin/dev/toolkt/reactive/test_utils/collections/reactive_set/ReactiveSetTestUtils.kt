@@ -70,7 +70,9 @@ internal object ReactiveSetTestUtils {
 
         val subjectVertex = subjectReactiveSet.vertex
 
-        val sampledOldElements = subjectVertex.getOldContentView().toSet()
+        val sampledOldElements = subjectVertex.getOldContentView(
+            propagationContext = propagationContext,
+        ).toSet()
 
         assertEquals(
             expected = expectedOldElements,
@@ -107,13 +109,12 @@ internal object ReactiveSetTestUtils {
 
         private var receivedChange: ReceivedChange<ElementT>? = null
 
-        private var upstreamObserverHandle: SetObserverHandle? =
-            Transactions.execute { propagationContext ->
-                subjectVertex.registerSetObserver(
-                    propagationContext = propagationContext,
-                    observer = this,
-                )
-            }
+        private var upstreamObserverHandle: SetObserverHandle? = Transactions.execute { propagationContext ->
+            subjectVertex.registerSetObserver(
+                propagationContext = propagationContext,
+                observer = this,
+            )
+        }
 
         /**
          * Verify that, under the given [inputStimulation], the subject reactive set changes from [expectedOldElements] to
@@ -199,8 +200,10 @@ internal object ReactiveSetTestUtils {
                 message = "Subject reactive set vertex is already frozen",
             )
 
-            val preSampledElements = Transactions.execute {
-                subjectVertex.getOldContentView().toSet()
+            val preSampledElements = Transactions.execute { propagationContext ->
+                subjectVertex.getOldContentView(
+                    propagationContext = propagationContext,
+                ).toSet()
             }
 
             assertEquals(
@@ -218,7 +221,9 @@ internal object ReactiveSetTestUtils {
                         propagationContext = propagationContext,
                     )
 
-                    subjectVertex.getOldContentView().toSet()
+                    subjectVertex.getOldContentView(
+                        propagationContext = propagationContext,
+                    ).toSet()
                 },
             )
 
@@ -233,8 +238,10 @@ internal object ReactiveSetTestUtils {
                 message = "Intra-change sampled elements mismatch",
             )
 
-            val postSampledElements = Transactions.execute {
-                subjectVertex.getOldContentView().toSet()
+            val postSampledElements = Transactions.execute { propagationContext ->
+                subjectVertex.getOldContentView(
+                    propagationContext = propagationContext,
+                ).toSet()
             }
 
             assertEquals(
@@ -290,8 +297,10 @@ internal object ReactiveSetTestUtils {
             message = "Subject reactive set vertex is not warm as expected",
         )
 
-        val sampledElements = Transactions.execute {
-            subjectVertex.getOldContentView().toSet()
+        val sampledElements = Transactions.execute { propagationContext ->
+            subjectVertex.getOldContentView(
+                propagationContext = propagationContext,
+            ).toSet()
         }
 
         assertEquals(
@@ -315,8 +324,10 @@ internal object ReactiveSetTestUtils {
             message = "Subject reactive set vertex is not frozen as expected",
         )
 
-        val sampledElements = Transactions.execute {
-            subjectVertex.getOldContentView().toSet()
+        val sampledElements = Transactions.execute { propagationContext ->
+            subjectVertex.getOldContentView(
+                propagationContext = propagationContext,
+            ).toSet()
         }
 
         assertEquals(

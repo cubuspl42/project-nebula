@@ -1,7 +1,6 @@
 package dev.toolkt.reactive.test_utils.collections.reactive_set
 
 import dev.toolkt.reactive.collections.ReactiveSet
-import dev.toolkt.reactive.internal.CommittableVertex
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex
 import dev.toolkt.reactive.internal.collections.reactive_set.ReactiveSetVertex.SetChange
@@ -13,7 +12,7 @@ internal class TestInputReactiveSet<ElementT>(
 ) : ReactiveSet<ElementT> {
     private val _vertex = object : AbstractStatefulWarmReactiveSetVertex<ElementT>(
         initialElements = initialElements.toMutableSet(),
-    ), CommittableVertex {
+    ) {
         fun change(
             propagationContext: Transactions.PropagationContext,
             elementsToAdd: Set<ElementT>,
@@ -70,13 +69,15 @@ internal class TestInputReactiveSet<ElementT>(
                 throw IllegalArgumentException("Elements cannot be both added and removed: $intersection")
             }
 
-            val oldContent = getOldContentView()
+            val oldContentView = getOldContentView(
+                propagationContext = propagationContext,
+            )
 
-            if (elementsToAdd.any { oldContent.contains(it) }) {
+            if (elementsToAdd.any { oldContentView.contains(it) }) {
                 throw IllegalArgumentException("New elements contain elements already present in the set")
             }
 
-            if (elementsToRemove.any { !oldContent.contains(it) }) {
+            if (elementsToRemove.any { !oldContentView.contains(it) }) {
                 throw IllegalArgumentException("Elements to remove contain elements not present in the set")
             }
 

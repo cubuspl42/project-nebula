@@ -7,7 +7,7 @@ import dev.toolkt.reactive.internal.collections.reactive_set.WarmReactiveSetVert
 import dev.toolkt.reactive.internal.collections.reactive_set.abstract_vertices.AbstractReactiveSetProxyCellVertex
 import kotlin.jvm.JvmInline
 
-class ReactiveSetSizeCellVertex<ElementT>(
+class ReactiveSetSizeWarmCellVertex<ElementT>(
     sourceVertex: WarmReactiveSetVertex<ElementT>,
 ) : AbstractReactiveSetProxyCellVertex<ElementT, Int>(
     sourceVertex = sourceVertex,
