@@ -19,16 +19,23 @@ interface ReactiveBagVertex<out ElementT> : ReactiveCollectionVertex<ElementT> {
             )
 
             fun <ElementT> of(
-                addedEntries: Collection<ElementT>,
-                removedEntries: Collection<ElementT>,
+                addedElements: Collection<ElementT>,
+                removedElements: Collection<ElementT>,
             ): BagChange<ElementT>? = when {
-                addedEntries.isEmpty() && removedEntries.isEmpty() -> null
+                addedElements.isEmpty() && removedElements.isEmpty() -> null
 
                 else -> BagChange(
-                    addedElements = addedEntries,
-                    removedElements = removedEntries,
+                    addedElements = addedElements,
+                    removedElements = removedElements,
                 )
             }
+
+            fun <ElementT> merge(
+                subChanges: Sequence<BagChange<ElementT>>,
+            ): BagChange<ElementT>? = of(
+                addedElements = subChanges.flatMap { it.addedElements }.toList(),
+                removedElements = subChanges.flatMap { it.removedElements }.toList(),
+            )
         }
 
         init {

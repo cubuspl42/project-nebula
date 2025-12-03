@@ -52,6 +52,51 @@ abstract class AbstractWarmReactiveBagVertex<ElementT>() : ReactiveBagVertex<Ele
         _isEnqueuedForCommitment = false
     }
 
+    protected fun exposeAndPropagateEffectiveChange(
+        propagationContext: Transactions.PropagationContext,
+        change: CollectionChange<ElementT>,
+    ) {
+        exposeChange(
+            propagationContext = propagationContext,
+            change = change,
+        )
+
+        propagateChange(
+            propagationContext = propagationContext,
+            change = change,
+        )
+    }
+
+    protected fun exposeAndPossiblyPropagateCorrectedChange(
+        propagationContext: Transactions.PropagationContext,
+        change: CollectionChange<ElementT>?,
+    ) {
+        val previousOngoingChange = _ongoingBagChange
+
+        exposeChange(
+            propagationContext = propagationContext,
+            change = change,
+        )
+
+        when (change) {
+            null -> {
+                if (previousOngoingChange != null) {
+                    propagateChange(
+                        propagationContext = propagationContext,
+                        change = null,
+                    )
+                }
+            }
+
+            else -> {
+                propagateChange(
+                    propagationContext = propagationContext,
+                    change = change,
+                )
+            }
+        }
+    }
+
     protected fun exposeAndPropagateChange(
         propagationContext: Transactions.PropagationContext,
         change: CollectionChange<ElementT>?,

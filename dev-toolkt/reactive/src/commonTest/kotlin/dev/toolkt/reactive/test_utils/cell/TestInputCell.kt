@@ -1,7 +1,6 @@
 package dev.toolkt.reactive.test_utils.cell
 
 import dev.toolkt.reactive.Cell
-import dev.toolkt.reactive.internal.CommittableVertex
 import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.cell.CellVertex.Update
@@ -13,7 +12,7 @@ internal class TestInputCell<ValueT>(
 ) : Cell<ValueT> {
     private val _vertex = object : AbstractStatefulCellVertex<ValueT>(
         initialValue = initialValue,
-    ), CommittableVertex {
+    ) {
         fun update(
             propagationContext: Transactions.PropagationContext,
             newValue: ValueT,
