@@ -12,9 +12,9 @@ interface ReactiveTaggedCollection<out ElementT> {
 }
 
 val <ElementT> ReactiveTaggedCollection<ElementT>.size: Cell<Int>
-    get() = Cell.Ordinary(
-        vertex = taggedVertex.buildSizeVertex(),
-    )
+    get() = Cell.Ordinary {
+        taggedVertex.buildSizeVertex()
+    }
 
 fun <ElementT, TransformedElementT> ReactiveTaggedCollection<ElementT>.mapTagged(
     transform: (ElementT) -> TransformedElementT,

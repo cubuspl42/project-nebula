@@ -10,9 +10,9 @@ interface ReactiveCollection<out ElementT> {
 }
 
 val <ElementT> ReactiveCollection<ElementT>.size: Cell<Int>
-    get() = Cell.Ordinary(
-        vertex = vertex.buildSizeVertex(),
-    )
+    get() = Cell.Ordinary {
+        vertex.buildSizeVertex()
+    }
 
 fun <ElementT, TransformedElementT> ReactiveCollection<ElementT>.map(
     transform: (ElementT) -> TransformedElementT,
@@ -23,11 +23,11 @@ fun <ElementT, TransformedElementT> ReactiveCollection<ElementT>.map(
     ),
 )
 
-fun ReactiveCollection<Int>.sum(): Cell<Int> = Cell.Ordinary(
-    vertex = ReactiveCollectionSumCellVertex(
+fun ReactiveCollection<Int>.sum(): Cell<Int> = Cell.Ordinary {
+    ReactiveCollectionSumCellVertex(
         sourceVertex = vertex,
-    ),
-)
+    )
+}
 
 fun <ElementT> ReactiveBag<ElementT>.sumOf(
     selector: (ElementT) -> Int,

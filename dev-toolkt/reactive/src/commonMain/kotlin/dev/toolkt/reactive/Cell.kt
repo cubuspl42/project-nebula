@@ -24,9 +24,11 @@ interface Cell<out ValueT> {
     }
 
     class Ordinary<out ValueT> internal constructor(
-        private val vertex: CellVertex<ValueT>,
+        buildVertex: () -> CellVertex<ValueT>,
     ) : Cell<ValueT> {
-        override fun getVertex(): CellVertex<ValueT> = vertex
+        private val cachedVertex by lazy(buildVertex)
+
+        override fun getVertex(): CellVertex<ValueT> = cachedVertex
     }
 
     companion object {
@@ -38,8 +40,8 @@ interface Cell<out ValueT> {
             val sourceVertex1 = cell1.getVertex()
             val sourceVertex2 = cell2.getVertex()
 
-            return Cell.Ordinary(
-                vertex = when {
+            return Cell.Ordinary {
+                when {
                     sourceVertex1 is FrozenCellVertex && sourceVertex2 is FrozenCellVertex -> Mapped2FrozenCellVertex(
                         sourceVertex1 = sourceVertex1,
                         sourceVertex2 = sourceVertex2,
@@ -51,8 +53,8 @@ interface Cell<out ValueT> {
                         sourceVertex2 = sourceVertex2,
                         transform = transform,
                     )
-                },
-            )
+                }
+            }
         }
 
         fun <ValueT1, ValueT2, ValueT3, ResultT> map3(
@@ -86,11 +88,11 @@ interface Cell<out ValueT> {
         ): Cell<ValueT> = when (val outerSourceVertex = outerCell.getVertex()) {
             is FrozenCellVertex -> outerSourceVertex.computeFrozenValue()
 
-            is WarmCellVertex -> Ordinary(
-                vertex = SwitchedCellVertex(
+            is WarmCellVertex -> Ordinary {
+                SwitchedCellVertex(
                     outerSourceVertex,
-                ),
-            )
+                )
+            }
         }
 
         fun <ValueT> divert(
@@ -103,8 +105,8 @@ context(momentContext: MomentContext) fun <ValueT> Cell<ValueT>.sample(): ValueT
 
 fun <ValueT, TransformedValueT> Cell<ValueT>.map(
     transform: (ValueT) -> TransformedValueT,
-): Cell<TransformedValueT> = Cell.Ordinary(
-    vertex = when (val sourceVertex = this.getVertex()) {
+): Cell<TransformedValueT> = Cell.Ordinary {
+    when (val sourceVertex = this.getVertex()) {
         is FrozenCellVertex -> MappedFrozenCellVertex(
             sourceVertex = sourceVertex,
             transform = transform,
@@ -115,4 +117,4 @@ fun <ValueT, TransformedValueT> Cell<ValueT>.map(
             transform = transform,
         )
     }
-)
+}
