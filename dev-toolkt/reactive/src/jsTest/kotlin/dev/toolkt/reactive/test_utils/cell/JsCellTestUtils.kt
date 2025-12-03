@@ -12,7 +12,7 @@ internal object JsCellTestUtils {
             val subjectCell = buildCell()
 
             Pair(
-                PlatformWeakReference(subjectCell), PlatformWeakReference(subjectCell.vertex)
+                PlatformWeakReference(subjectCell), PlatformWeakReference(subjectCell.getVertex())
             )
         }
 

@@ -155,7 +155,7 @@ class SwitchedCellVertex<ValueT>(
                 val previousNewInnerSourceVertex = updatedInnerSourceVertex ?: stableInnerSourceVertex
 
                 val handledUpdatedInnerSourceCell: Cell<ValueT> = update.updatedValue
-                val handledUpdatedInnerSourceVertex = handledUpdatedInnerSourceCell.vertex
+                val handledUpdatedInnerSourceVertex = handledUpdatedInnerSourceCell.getVertex()
 
                 if (handledUpdatedInnerSourceVertex == previousNewInnerSourceVertex) {
                     // If the source inner vertex doesn't effectively change, we can just ignore the update.
@@ -219,9 +219,9 @@ class SwitchedCellVertex<ValueT>(
             propagationContext
         )
 
-        val stableInnerSourceVertex = stableInnerSourceCell.vertex
-        val updatedInnerSourceVertex = updatedInnerSourceCell?.vertex
-        val newInnerSourceVertex = newInnerSourceCell.vertex
+        val stableInnerSourceVertex = stableInnerSourceCell.getVertex()
+        val updatedInnerSourceVertex = updatedInnerSourceCell?.getVertex()
+        val newInnerSourceVertex = newInnerSourceCell.getVertex()
 
         // Store the links to the stable / updated source inner vertices
 
@@ -278,7 +278,7 @@ class SwitchedCellVertex<ValueT>(
                 // transformations.
                 val oldCell = outerSourceVertex.getOldValue(propagationContext)
 
-                oldCell.vertex
+                oldCell.getVertex()
             }
 
             // When the vertex is active, use the stored link

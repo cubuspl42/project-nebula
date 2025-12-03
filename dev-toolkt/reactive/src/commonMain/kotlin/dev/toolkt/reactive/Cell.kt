@@ -11,19 +11,23 @@ import dev.toolkt.reactive.internal.cell.operated_vertices.MappedWarmCellVertex
 import dev.toolkt.reactive.internal.cell.operated_vertices.SwitchedCellVertex
 
 interface Cell<out ValueT> {
-    val vertex: CellVertex<ValueT>
+    fun getVertex(): CellVertex<ValueT>
 
     class Const<out ValueT>(
         constValue: ValueT,
     ) : Cell<ValueT> {
-        override val vertex: CellVertex<ValueT> = PureCellVertex(
+        private val pureVertex = PureCellVertex(
             value = constValue,
         )
+
+        override fun getVertex(): CellVertex<ValueT> = pureVertex
     }
 
     class Ordinary<out ValueT> internal constructor(
-        override val vertex: CellVertex<ValueT>,
-    ) : Cell<ValueT>
+        private val vertex: CellVertex<ValueT>,
+    ) : Cell<ValueT> {
+        override fun getVertex(): CellVertex<ValueT> = vertex
+    }
 
     companion object {
         fun <ValueT1, ValueT2, ResultT> map2(
@@ -31,8 +35,8 @@ interface Cell<out ValueT> {
             cell2: Cell<ValueT2>,
             transform: (ValueT1, ValueT2) -> ResultT,
         ): Cell<ResultT> {
-            val sourceVertex1 = cell1.vertex
-            val sourceVertex2 = cell2.vertex
+            val sourceVertex1 = cell1.getVertex()
+            val sourceVertex2 = cell2.getVertex()
 
             return Cell.Ordinary(
                 vertex = when {
@@ -79,7 +83,7 @@ interface Cell<out ValueT> {
 
         fun <ValueT> switch(
             outerCell: Cell<Cell<ValueT>>,
-        ): Cell<ValueT> = when (val outerSourceVertex = outerCell.vertex) {
+        ): Cell<ValueT> = when (val outerSourceVertex = outerCell.getVertex()) {
             is FrozenCellVertex -> outerSourceVertex.computeFrozenValue()
 
             is WarmCellVertex -> Ordinary(
@@ -100,7 +104,7 @@ context(momentContext: MomentContext) fun <ValueT> Cell<ValueT>.sample(): ValueT
 fun <ValueT, TransformedValueT> Cell<ValueT>.map(
     transform: (ValueT) -> TransformedValueT,
 ): Cell<TransformedValueT> = Cell.Ordinary(
-    vertex = when (val sourceVertex = this.vertex) {
+    vertex = when (val sourceVertex = this.getVertex()) {
         is FrozenCellVertex -> MappedFrozenCellVertex(
             sourceVertex = sourceVertex,
             transform = transform,

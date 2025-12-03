@@ -96,6 +96,5 @@ internal class TestInputCell<ValueT>(
         }
     }
 
-    override val vertex: CellVertex<ValueT>
-        get() = _vertex
+    override fun getVertex(): CellVertex<ValueT> = _vertex
 }

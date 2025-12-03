@@ -45,7 +45,7 @@ internal object CellTestUtils {
             spawn()
         }
 
-        val ongoingUpdate = subjectCell.vertex.ongoingUpdate
+        val ongoingUpdate = subjectCell.getVertex().ongoingUpdate
 
         assertNull(
             actual = ongoingUpdate,
@@ -76,7 +76,7 @@ internal object CellTestUtils {
             spawn()
         }
 
-        val subjectVertex = subjectCell.vertex
+        val subjectVertex = subjectCell.getVertex()
 
         val sampledOldValue = subjectVertex.getOldValue(propagationContext)
 
@@ -266,7 +266,7 @@ internal object CellTestUtils {
     fun <ValueT> observeForVerification(
         subjectCell: Cell<ValueT>,
     ): ObservingVerifier<ValueT> = ObservingVerifier(
-        subjectVertex = subjectCell.vertex,
+        subjectVertex = subjectCell.getVertex(),
     )
 
     /**
@@ -277,7 +277,7 @@ internal object CellTestUtils {
         subjectCell: Cell<ValueT>,
         expectedValue: ValueT,
     ) {
-        val subjectVertex = subjectCell.vertex
+        val subjectVertex = subjectCell.getVertex()
 
         assertIs<WarmCellVertex<ValueT>>(
             value = subjectVertex,
@@ -327,7 +327,7 @@ internal object CellTestUtils {
         subjectCell: Cell<ValueT>,
         expectedFrozenValue: ValueT,
     ) {
-        val subjectVertex = subjectCell.vertex
+        val subjectVertex = subjectCell.getVertex()
 
         assertIs<FrozenCellVertex<ValueT>>(
             value = subjectVertex,
@@ -430,7 +430,7 @@ internal object CellTestUtils {
         subjectCell: Cell<ValueT>,
     ) {
         Transactions.execute { propagationContext ->
-            subjectCell.vertex.registerObserver(
+            subjectCell.getVertex().registerObserver(
                 propagationContext = propagationContext,
                 observer = NoopObserver,
             )
