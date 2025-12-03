@@ -1,5 +1,6 @@
 package dev.toolkt.reactive
 
+import dev.toolkt.reactive.internal.Transactions
 import dev.toolkt.reactive.internal.cell.CellVertex
 import dev.toolkt.reactive.internal.cell.FrozenCellVertex
 import dev.toolkt.reactive.internal.cell.PureCellVertex
@@ -11,7 +12,9 @@ import dev.toolkt.reactive.internal.cell.operated_vertices.MappedWarmCellVertex
 import dev.toolkt.reactive.internal.cell.operated_vertices.SwitchedCellVertex
 
 interface Cell<out ValueT> {
-    fun getVertex(): CellVertex<ValueT>
+    fun getVertex(
+        propagationContext: Transactions.PropagationContext,
+    ): CellVertex<ValueT>
 
     class Const<out ValueT>(
         constValue: ValueT,
@@ -20,15 +23,33 @@ interface Cell<out ValueT> {
             value = constValue,
         )
 
-        override fun getVertex(): CellVertex<ValueT> = pureVertex
+        override fun getVertex(
+            propagationContext: Transactions.PropagationContext,
+        ): CellVertex<ValueT> = pureVertex
     }
 
     class Ordinary<out ValueT> internal constructor(
-        buildVertex: () -> CellVertex<ValueT>,
+        private val buildVertex: (propagationContext: Transactions.PropagationContext) -> CellVertex<ValueT>,
     ) : Cell<ValueT> {
-        private val cachedVertex by lazy(buildVertex)
+        private var cachedVertex: CellVertex<ValueT>? = null
 
-        override fun getVertex(): CellVertex<ValueT> = cachedVertex
+        override fun getVertex(
+            propagationContext: Transactions.PropagationContext,
+        ): CellVertex<ValueT> {
+            when (val cachedVertex = this.cachedVertex) {
+                null -> {
+                    val builtVertex = buildVertex(propagationContext)
+
+                    this.cachedVertex = builtVertex
+
+                    return builtVertex
+                }
+
+                else -> {
+                    return cachedVertex
+                }
+            }
+        }
     }
 
     companion object {
@@ -36,24 +57,27 @@ interface Cell<out ValueT> {
             cell1: Cell<ValueT1>,
             cell2: Cell<ValueT2>,
             transform: (ValueT1, ValueT2) -> ResultT,
-        ): Cell<ResultT> {
-            val sourceVertex1 = cell1.getVertex()
-            val sourceVertex2 = cell2.getVertex()
+        ): Cell<ResultT> = Ordinary { propagationContext ->
+            val sourceVertex1 = cell1.getVertex(
+                propagationContext = propagationContext,
+            )
 
-            return Cell.Ordinary {
-                when {
-                    sourceVertex1 is FrozenCellVertex && sourceVertex2 is FrozenCellVertex -> Mapped2FrozenCellVertex(
-                        sourceVertex1 = sourceVertex1,
-                        sourceVertex2 = sourceVertex2,
-                        transform = transform,
-                    )
+            val sourceVertex2 = cell2.getVertex(
+                propagationContext = propagationContext,
+            )
 
-                    else -> Mapped2WarmCellVertex(
-                        sourceVertex1 = sourceVertex1,
-                        sourceVertex2 = sourceVertex2,
-                        transform = transform,
-                    )
-                }
+            when {
+                sourceVertex1 is FrozenCellVertex && sourceVertex2 is FrozenCellVertex -> Mapped2FrozenCellVertex(
+                    sourceVertex1 = sourceVertex1,
+                    sourceVertex2 = sourceVertex2,
+                    transform = transform,
+                )
+
+                else -> Mapped2WarmCellVertex(
+                    sourceVertex1 = sourceVertex1,
+                    sourceVertex2 = sourceVertex2,
+                    transform = transform,
+                )
             }
         }
 
@@ -85,12 +109,22 @@ interface Cell<out ValueT> {
 
         fun <ValueT> switch(
             outerCell: Cell<Cell<ValueT>>,
-        ): Cell<ValueT> = when (val outerSourceVertex = outerCell.getVertex()) {
-            is FrozenCellVertex -> outerSourceVertex.computeFrozenValue()
+        ): Cell<ValueT> = Ordinary { propagationContext ->
+            val outerSourceVertex = outerCell.getVertex(
+                propagationContext = propagationContext,
+            )
 
-            is WarmCellVertex -> Ordinary {
-                SwitchedCellVertex(
-                    outerSourceVertex,
+            when (outerSourceVertex) {
+                is FrozenCellVertex -> {
+                    val computedCell: Cell<ValueT> = outerSourceVertex.computeFrozenValue()
+
+                    computedCell.getVertex(
+                        propagationContext = propagationContext,
+                    )
+                }
+
+                is WarmCellVertex -> SwitchedCellVertex(
+                    outerSourceVertex = outerSourceVertex,
                 )
             }
         }
@@ -105,8 +139,12 @@ context(momentContext: MomentContext) fun <ValueT> Cell<ValueT>.sample(): ValueT
 
 fun <ValueT, TransformedValueT> Cell<ValueT>.map(
     transform: (ValueT) -> TransformedValueT,
-): Cell<TransformedValueT> = Cell.Ordinary {
-    when (val sourceVertex = this.getVertex()) {
+): Cell<TransformedValueT> = Cell.Ordinary { propagationContext ->
+    val sourceVertex = this.getVertex(
+        propagationContext = propagationContext,
+    )
+
+    when (sourceVertex) {
         is FrozenCellVertex -> MappedFrozenCellVertex(
             sourceVertex = sourceVertex,
             transform = transform,

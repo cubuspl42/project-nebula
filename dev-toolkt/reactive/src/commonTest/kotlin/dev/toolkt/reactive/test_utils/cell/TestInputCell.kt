@@ -96,5 +96,7 @@ internal class TestInputCell<ValueT>(
         }
     }
 
-    override fun getVertex(): CellVertex<ValueT> = _vertex
+    override fun getVertex(
+        propagationContext: Transactions.PropagationContext,
+    ): CellVertex<ValueT> = _vertex
 }
